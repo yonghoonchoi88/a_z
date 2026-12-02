@@ -37,8 +37,17 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    # 라이브러리
+    'rest_framework',
+
+    # 기존 앱
     'kimchi',
     'ai_gateway',
+
+    # 신규 앱
+    'mainpage',
+    'accounts',
 ]
 
 MIDDLEWARE = [
@@ -56,7 +65,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -104,9 +113,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'ko-kr' 
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Seoul' 
 
 USE_I18N = True
 
@@ -118,6 +127,9 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
@@ -127,3 +139,22 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# 커스텀 User 사용 (반드시 첫 migrate 전에 설정)
+AUTH_USER_MODEL = 'accounts.User'
+
+# DRF 기본 설정
+# - 지금은 세션 로그인(Django 기본 로그인) 사용
+# - 5번 JWT 단계에서 JWTAuthentication 으로 교체 예정
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.AllowAny",
+    ],
+}
+
+# AI 서버(FastAPI) 주소
+AI_SERVER_URL = "http://127.0.0.1:8001"
+AI_SERVER_TIMEOUT = 30   # 초
