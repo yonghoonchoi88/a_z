@@ -88,6 +88,7 @@ def login_api(request):
         {
             "id": user.pk,
             "username": user.username,
+            "is_staff": user.is_staff,
             "message": "로그인 되었습니다.",
         },
         status=status.HTTP_200_OK,
@@ -122,6 +123,7 @@ def me_api(request):
             "is_authenticated": True,
             "id": request.user.id,
             "username": request.user.username,
+            "is_staff": request.user.is_staff,   # 관리자면 화면에서 장치 켜기/끄기 가능
         })
 
     return Response({"is_authenticated": False})

@@ -218,3 +218,52 @@ button {
         max-width: 100%;
     }
 }
+
+/* ------------------------------
+   왼쪽 : ⑥ 검사 장치 선택 + 켜짐/꺼짐
+------------------------------ */
+.device-box {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.device-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.device-box select {
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    background: var(--figma-gray);
+    font: inherit;
+    font-size: 14px;
+}
+
+.device-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.device-toggle input {
+    width: 18px;
+    height: 18px;
+}
+
+.state-on {
+    color: var(--ok);
+}
+
+.state-off {
+    color: var(--ng);
+}

@@ -25,6 +25,18 @@
             <button type="button" id="inferBtn" class="btn btn-primary" disabled>AI 추론</button>
         </div>
         <p id="inferHint" class="hint">로그인 후 AI 추론을 사용할 수 있습니다.</p>
+
+        <!-- ⑥ 검사 장치 선택 + 켜짐/꺼짐 (로그인 후 표시, 켜고 끄기는 관리자만) -->
+        <div id="deviceBox" class="device-box" style="display: none;">
+            <label for="deviceSelect" class="device-label">검사 장치</label>
+            <select id="deviceSelect"></select>
+
+            <label class="device-toggle">
+                <input type="checkbox" id="deviceOnToggle">
+                <span id="deviceStateText"></span>
+            </label>
+            <p id="deviceHint" class="hint"></p>
+        </div>
     </div>
 
     <!-- ==================== 오른쪽 : 로그인 + 결과 ==================== -->
@@ -63,5 +75,6 @@
 
 {% block script %}
 <script src="{% static 'js/auth.js' %}"></script>
+<script src="{% static 'js/device.js' %}"></script>
 <script src="{% static 'js/inference.js' %}"></script>
 {% endblock %}

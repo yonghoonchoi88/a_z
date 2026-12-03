@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const resultBox = document.getElementById("resultBox");
 
     let isLoggedIn = false;
+    let isDeviceOn = true;   // device.js 가 알려주는 선택 장치 상태
 
     // 0~1 값을 % 로 표시
     function toPercent(value) {
@@ -28,6 +29,9 @@ document.addEventListener("DOMContentLoaded", function () {
             inferHint.textContent = "로그인 후 AI 추론을 사용할 수 있습니다.";
         } else if (!hasImage) {
             inferHint.textContent = "파일 불러오기로 이미지를 먼저 선택해주세요.";
+        } else if (!isDeviceOn) {
+            // 버튼은 막지 않음 → 서버가 꺼짐을 확인하고 실패로 처리 (7번부터 기록)
+            inferHint.textContent = "선택한 장치가 꺼져 있습니다. 추론하면 실패로 처리됩니다.";
         } else {
             inferHint.textContent = "";
         }
@@ -36,6 +40,12 @@ document.addEventListener("DOMContentLoaded", function () {
     // auth.js 에서 로그인 상태가 바뀌면 받음
     document.addEventListener("auth:changed", function (e) {
         isLoggedIn = e.detail.isAuthenticated;
+        updateInferButton();
+    });
+
+    // device.js 에서 장치를 바꾸거나 켜고 끄면 받음
+    document.addEventListener("device:changed", function (e) {
+        isDeviceOn = e.detail.isOn;
         updateInferButton();
     });
 
@@ -94,7 +104,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <p><strong>신뢰도:</strong> ${toPercent(data.confidence)}</p>
             <p><strong>검출 수:</strong> ${detections.length}개</p>
             ${detectionItems ? `<ul class="detection-list">${detectionItems}</ul>` : ""}
-            <p class="muted">파일: ${data.file_name} (${data.width} × ${data.height})</p>
+            <p class="muted">파일: ${data.file_name} (${data.width} × ${data.height}) · 장치: ${data.device_code}</p>
             <p class="muted">모델: ${data.model_name} · 분석 시간 ${data.inference_ms} ms</p>
         `;
     }
@@ -119,7 +129,13 @@ document.addEventListener("DOMContentLoaded", function () {
             const formData = new FormData();
             formData.append("image", file);
 
-            // FormData 를 보내면 axios 가 multipart/form-data
+            // ⑥ 에서 고른 장치 (고르지 않았으면 서버가 web-upload 로 처리)
+            const deviceCode = window.getSelectedDeviceCode ? window.getSelectedDeviceCode() : "";
+            if (deviceCode) {
+                formData.append("device_code", deviceCode);
+            }
+
+            // FormData 를 보내면 axios 가 multipart/form-data 헤더를 자동으로 붙입니다.
             const response = await api.post("/inspections/api/inference/", formData);
 
             renderResult(response.data);

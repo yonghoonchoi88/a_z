@@ -61,11 +61,12 @@ function getErrorMessage(error) {
 // ------------------------------
 // 로그인 상태가 바뀌었다고 다른 JS 에 알리기
 // auth.js 가 보내고 → inference.js 가 받아서 ② 버튼을 켜고 끔
+//                   → device.js 가 받아서 ⑥ 장치 목록을 불러옴 (isStaff 면 켜기/끄기 가능)
 // ------------------------------
-function notifyAuthChanged(isAuthenticated, username = "") {
+function notifyAuthChanged(isAuthenticated, username = "", isStaff = false) {
     document.dispatchEvent(
         new CustomEvent("auth:changed", {
-            detail: { isAuthenticated, username },
+            detail: { isAuthenticated, username, isStaff },
         })
     );
 }

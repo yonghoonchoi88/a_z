@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // ------------------------------
     // 로그인 상태에 따라 화면 바꾸기
     // ------------------------------
-    function renderAuth(isAuthenticated, username = "") {
+    function renderAuth(isAuthenticated, username = "", isStaff = false) {
         if (isAuthenticated) {
             loginBox.style.display = "none";
             userBox.style.display = "block";
@@ -24,8 +24,8 @@ document.addEventListener("DOMContentLoaded", function () {
             userName.textContent = "";
         }
 
-        // inference.js 에 알림 → ② 버튼 켜고 끄기
-        notifyAuthChanged(isAuthenticated, username);
+        // inference.js · device.js 에 알림 → ② 버튼 켜고 끄기, ⑥ 장치 목록
+        notifyAuthChanged(isAuthenticated, username, isStaff);
     }
 
     // ID / PW 입력값 가져오기 (비어 있으면 null)
@@ -47,7 +47,7 @@ document.addEventListener("DOMContentLoaded", function () {
     async function checkLogin() {
         try {
             const response = await api.get("/accounts/api/me/");
-            renderAuth(response.data.is_authenticated, response.data.username);
+            renderAuth(response.data.is_authenticated, response.data.username, response.data.is_staff);
         } catch (error) {
             console.error("로그인 상태 확인 실패:", error.response?.data || error);
             renderAuth(false);
@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
             const response = await api.post("/accounts/api/login/", payload);
             passwordInput.value = "";
-            renderAuth(true, response.data.username);
+            renderAuth(true, response.data.username, response.data.is_staff);
         } catch (error) {
             console.error("로그인 실패:", error.response?.data || error);
             alert("로그인 실패: " + getErrorMessage(error));
