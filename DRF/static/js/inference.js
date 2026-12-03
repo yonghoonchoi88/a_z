@@ -119,8 +119,8 @@ document.addEventListener("DOMContentLoaded", function () {
             const formData = new FormData();
             formData.append("image", file);
 
-            // FormData 를 보내면 axios 가 multipart/form-data 헤더를 자동으로 붙입니다.
-            const response = await api.post("/ai_gateway/api/inference/", formData);
+            // POST /inspections/api/inference/
+            const response = await api.post("/inspections/api/inference/", formData);
 
             renderResult(response.data);
         } catch (error) {

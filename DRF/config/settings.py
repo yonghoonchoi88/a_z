@@ -41,13 +41,11 @@ INSTALLED_APPS = [
     # 라이브러리
     'rest_framework',
 
-    # 기존 앱
-    'kimchi',
-    'ai_gateway',
-
-    # 신규 앱
-    'mainpage',
-    'accounts',
+    # 앱
+    'accounts',      # 회원가입 / 로그인
+    'inspections',   # 검사 화면 · 추론 API · 검사 기록
+    'ai_gateway',    # FastAPI(AI 서버) 호출 통로
+    'dashboard',     # 원본 · 마트 · 통계
 ]
 
 MIDDLEWARE = [
