@@ -51,6 +51,7 @@ class InspectionMart(models.Model):
     username = models.CharField("요청자 ID", max_length=150)                      # ← User
     device_code = models.CharField("디바이스 코드", max_length=50)                 # ← Device
     device_type = models.CharField("디바이스 타입", max_length=20)                 # ← Device
+    is_device_on = models.BooleanField("디바이스 작동 여부 (검사 당시)", default=True)  # ← 추론 시도
     model_key = models.CharField("모델 키", max_length=100)                        # ← AI
     conf_threshold = models.FloatField("확신도 기준점")                            # ← AI
     status = models.CharField("성공/실패", max_length=10)                          # ← 추론 시도

@@ -32,6 +32,7 @@ def build_mart(attempt: InferenceAttempt) -> InspectionMart:
             "username": attempt.user.username,
             "device_code": attempt.device.code,
             "device_type": attempt.device.type,
+            "is_device_on": attempt.is_device_on,    # Device(지금 상태)가 아니라 추론 시도(검사 당시)에서 복사
             "model_key": attempt.ai_model.model_key,
             "conf_threshold": attempt.ai_model.conf,
             "status": attempt.status,

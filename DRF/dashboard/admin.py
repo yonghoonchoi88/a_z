@@ -11,7 +11,7 @@ class LakehouseRawAdmin(admin.ModelAdmin):
 @admin.register(InspectionMart)
 class InspectionMartAdmin(admin.ModelAdmin):
     list_display = (
-        "id", "attempt", "requested_at", "username", "device_code",
+        "id", "attempt", "requested_at", "username", "device_code", "is_device_on",
         "model_key", "status", "decision", "box_count", "top_label",
     )
-    list_filter = ("status", "decision", "device_code", "model_key")
+    list_filter = ("status", "decision", "is_device_on", "device_code", "model_key")

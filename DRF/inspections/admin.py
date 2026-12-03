@@ -5,7 +5,8 @@ from .models import AIModel, DetectionBox, Device, InferenceAttempt, InferenceRe
 
 @admin.register(Device)
 class DeviceAdmin(admin.ModelAdmin):
-    list_display = ("id", "code", "name", "type", "created_at")
+    list_display = ("id", "code", "name", "type", "is_device_on", "created_at")
+    list_editable = ("is_device_on",)   # 목록에서 바로 켜고 끄기
 
 
 @admin.register(AIModel)
@@ -15,8 +16,8 @@ class AIModelAdmin(admin.ModelAdmin):
 
 @admin.register(InferenceAttempt)
 class InferenceAttemptAdmin(admin.ModelAdmin):
-    list_display = ("id", "user", "device", "ai_model", "file_name", "status", "requested_at")
-    list_filter = ("status", "device", "ai_model")
+    list_display = ("id", "user", "device", "is_device_on", "ai_model", "file_name", "status", "requested_at")
+    list_filter = ("status", "is_device_on", "device", "ai_model")
 
 
 class DetectionBoxInline(admin.TabularInline):

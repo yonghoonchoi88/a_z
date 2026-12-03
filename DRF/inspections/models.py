@@ -12,6 +12,7 @@ class Device(models.Model):
     """
     [디바이스] 장치 1대당 1줄
     - 웹 업로드도 "upload" 장치 1대로 등록해서 씁니다.
+    - is_device_on : 지금 켜져 있는지 (현재 상태, 화면 · 관리자 화면에서 바꿈)
     """
 
     class Type(models.TextChoices):
@@ -22,6 +23,7 @@ class Device(models.Model):
     name = models.CharField("이름", max_length=100)
     type = models.CharField("타입", max_length=20, choices=Type.choices)
     created_at = models.DateTimeField("추가 날짜", auto_now_add=True)
+    is_device_on = models.BooleanField("디바이스 작동 중", default=True)  # 꺼져 있으면 검사 요청을 FAILED 로 기록
 
     class Meta:
         verbose_name = "디바이스"
@@ -88,6 +90,7 @@ class InferenceAttempt(models.Model):
         related_name="attempts",
         verbose_name="AI 모델",
     )
+    is_device_on = models.BooleanField("검사 당시 디바이스 작동 여부", default=True) 
     file_name = models.CharField("입력 파일명", max_length=255)
     status = models.CharField("성공/실패", max_length=10, choices=Status.choices)
     error_message = models.TextField("실패 이유", null=True, blank=True)
