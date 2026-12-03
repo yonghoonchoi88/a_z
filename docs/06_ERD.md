@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.0 |
+| 버전 | v1.1 (is_device_on 추가) |
 | 작성일 | 2026-12-03 |
 | 원본 | [Lucidchart ERD](https://lucid.app/lucidchart/d7021a7f-08ac-4d83-834f-14f465c291a7/edit) |
 | 구현 | `DRF/accounts/models.py` (User), `DRF/inspections/models.py` (검사 5개), `DRF/dashboard/models.py` (원본 · 마트) |
@@ -11,7 +11,7 @@
 
 ## 1. 전체 ERD
 
-![ERD v1.0](images/erd_v1.0.png)
+![ERD v1.1](images/erd_v1.1.png)
 
 | 색 | 구분 | 테이블 |
 | --- | --- | --- |
@@ -92,6 +92,7 @@ erDiagram
         varchar name
         varchar type "upload / camera"
         datetime created_at
+        boolean is_device_on "지금 상태"
     }
     AI_MODEL {
         bigint id PK
@@ -106,6 +107,7 @@ erDiagram
         bigint user_id FK
         bigint device_id FK
         bigint ai_model_id FK
+        boolean is_device_on "검사 당시"
         varchar file_name
         varchar status "SUCCESS / FAILED"
         text error_message "NULL"
@@ -143,6 +145,7 @@ erDiagram
         varchar username
         varchar device_code
         varchar device_type
+        boolean is_device_on "← 추론 시도"
         varchar model_key
         float conf_threshold
         varchar status
@@ -166,4 +169,5 @@ erDiagram
 | 왜 상세 결과를 따로 뒀나요? | 검사 1건에 이물이 여러 개 나올 수 있습니다. 검사 수와 이물 수를 섞어 세지 않기 위해 1:N 으로 분리했습니다. |
 | 왜 원본을 따로 뒀나요? | 원본 이미지(위치 · 해시 · 업로드 정보)를 결과와 분리해서, 나중에 재학습이나 재검사에 그대로 쓸 수 있게 했습니다. |
 | 마트는 왜 FK 선이 1개뿐인가요? | 마트는 통계용으로 여러 테이블 값을 한 줄에 복사해 둔 테이블입니다. 기준은 추론 시도 1건이고, 다른 값은 "← 출처" 로 표시했습니다. (09 데이터매핑정의서) |
+| `is_device_on` 이 왜 3곳에 있나요? | Device 는 **지금** 켜짐/꺼짐, 추론 시도는 **검사 순간**의 값, 마트는 그 값을 복사한 것입니다. 마트를 Device 에서 복사하면 나중에 장치를 다시 켰을 때 과거 기록이 바뀌므로 추론 시도에서 복사합니다. |
 | 같은 사진을 다시 올리면? | 새 검사입니다. 추론 시도가 1줄 더 생깁니다. 그래서 `file_sha256` 에 UK를 걸지 않았습니다. |

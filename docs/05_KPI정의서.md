@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.0 |
+| 버전 | v1.1 (실패 원인 KPI 추가) |
 | 작성일 | 2026-12-03 |
 | 계산 기준 테이블 | `dashboard_inspectionmart` (시도 1건당 1줄, 실패 포함) · 이물 종류는 `inspections_detectionbox` 도 가능 |
 | 사용처 | 관리자 통계 화면 (나중), 발표 자료 |
@@ -19,11 +19,13 @@
 | 작업 실패 수 | `status = FAILED` 건수 | status | 건 |
 | **불량 판정률** | NG ÷ (OK + NG) × 100 | decision | % |
 | **작업 실패율** | FAILED ÷ 전체 검사 요청 × 100 | status | % |
+| 장치 꺼짐 실패 수 | `status = FAILED` 이고 `is_device_on = False` 건수 | status, is_device_on | 건 |
+| AI 서버 장애 등 실패 수 | `status = FAILED` 이고 `is_device_on = True` 건수 | status, is_device_on | 건 |
 | 평균 추론 시간 | `inference_ms` 평균 (실패 건 제외) | inference_ms | ms |
 | 검출 이물 수 | `box_count` 합계 | box_count | 개 |
 | 이물 종류별 검출 수 | `label_counts` 값 합산 (또는 상세 결과를 label 로 GROUP BY) | label_counts / detectionbox.label | 개 |
 | 일별 검사 수 | `requested_at` 의 **한국시간 날짜**별 건수 | requested_at | 건 |
-| 장치별 검사 수 | `device_code` 별 건수 | device_code | 건 |
+| 장치별 검사 수 · 꺼짐 요청 수 | `device_code` 별 건수, 그중 `is_device_on = False` 건수 | device_code, is_device_on | 건 |
 | 모델별 검사 수 · 불량률 | `model_key` 별 건수 · 불량률 | model_key, decision | 건, % |
 | 회원별 검사 수 | `username` 별 건수 | username | 건 |
 
@@ -37,6 +39,7 @@
 | 불량률의 분모 | 판정이 난 건수(OK + NG). 실패한 시도는 넣지 않음 |
 | 실패율의 분모 | 전체 검사 요청 수 |
 | 평균 추론 시간 | 실패 건(NULL)은 빼고 평균. FastAPI가 잰 **모델 추론 시간**이고, DRF ↔ FastAPI HTTP 왕복 시간은 포함하지 않음 |
+| 실패 원인 | 장치 꺼짐 실패는 AI 를 부르지 않았으므로 "AI 서버 품질" 지표(평균 추론 시간 등)와 섞지 않음. 장치 상태는 **검사 당시 값**(마트 `is_device_on`) 기준 |
 | 날짜 기준 | DB는 UTC 저장 → 일별 통계는 **한국시간(Asia/Seoul)으로 바꾼 뒤** 날짜를 자름 (`TruncDate("requested_at", tzinfo=...)`) |
 | 검사 수 vs 이물 수 | "불량 판정 수"(검사 단위)와 "검출 이물 수"(박스 단위)를 섞지 않음 |
 | 소수점 | 비율은 소수 둘째 자리, 시간은 소수 첫째 자리까지 |

@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.0 |
+| 버전 | v1.1 (is_device_on 추가) |
 | 작성일 | 2026-12-03 |
 | 구현 | 테이블 `dashboard_inspectionmart` · 함수 `dashboard/services.py` 의 `build_mart()` |
 
@@ -26,7 +26,7 @@
 | 목적 | 관리자 통계 (검사 수, 불량률, 실패율, 추론 시간, 이물 종류, 장치 · 모델별 현황) |
 | 원본 데이터 | Inference Attempt, User, Device, AI Model, Inference Result, Detection Box |
 | 저장 단위 (Grain) | **검사 요청 1회당 1줄 (실패 포함)** |
-| 분석 기준 (Dimension) | 날짜(`requested_at`), 장치(`device_code`, `device_type`), 모델(`model_key`), 회원(`username`), 상태(`status`), 판정(`decision`) |
+| 분석 기준 (Dimension) | 날짜(`requested_at`), 장치(`device_code`, `device_type`, `is_device_on`), 모델(`model_key`), 회원(`username`), 상태(`status`), 판정(`decision`) |
 | 측정값 (Measure) | `box_count`, `max_confidence`, `inference_ms`, `label_counts` |
 | 생성 방식 | 검사를 저장할 때 바로 `build_mart(attempt)` 호출 (실시간) |
 | 재생성 | 같은 시도로 다시 부르면 덮어씀 (`update_or_create`) |
@@ -50,6 +50,7 @@
 | username | Dimension: 회원 | VARCHAR(150) | User |
 | device_code | Dimension: 장치 | VARCHAR(50) | Device |
 | device_type | Dimension: 장치 종류 | VARCHAR(20) | Device |
+| is_device_on | Dimension: 검사 당시 장치 상태 (실패 원인 구분) | BOOLEAN | 추론 시도 |
 | model_key | Dimension: 모델 | VARCHAR(100) | AI Model |
 | conf_threshold | 참고: 당시 확신도 기준점 | FLOAT | AI Model |
 | status | Dimension: 작업 상태 | VARCHAR(10) | 추론 시도 |
@@ -70,6 +71,7 @@
 | 일별 검사 · 불량 · 실패 수 | `InspectionMart.objects.annotate(day=TruncDate("requested_at", tzinfo=KST)).values("day").annotate(total=Count("id"), ng=Count("id", filter=Q(decision="NG")), failed=Count("id", filter=Q(status="FAILED")))` |
 | 장치별 검사 수 | `InspectionMart.objects.values("device_code").annotate(total=Count("id"))` |
 | 모델별 평균 추론 시간 | `InspectionMart.objects.values("model_key").annotate(avg_ms=Avg("inference_ms"))` |
+| 실패 원인별 건수 | `InspectionMart.objects.filter(status="FAILED").values("is_device_on").annotate(n=Count("id"))` |
 | 대표 이물별 불량 건수 | `InspectionMart.objects.filter(decision="NG").values("top_label").annotate(n=Count("id"))` |
 
 `KST = zoneinfo.ZoneInfo("Asia/Seoul")` · 계산 규칙은 05 KPI정의서를 따릅니다.
