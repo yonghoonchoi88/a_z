@@ -28,6 +28,8 @@ class LakehouseRaw(models.Model):
         verbose_name = "레이크하우스 원본"
         verbose_name_plural = "레이크하우스 원본"
 
+    attempt_id: int  # attempt 의 실제 컬럼 (Django 가 자동 생성, 편집기 타입 표시용)
+
     def __str__(self):
         return f"원본 #{self.pk} (시도 #{self.attempt_id})"
 
@@ -67,5 +69,7 @@ class InspectionMart(models.Model):
         verbose_name_plural = "검사 마트"
         ordering = ["-requested_at"]
 
+    attempt_id: int  # attempt 의 실제 컬럼 (Django 가 자동 생성, 편집기 타입 표시용)
+    
     def __str__(self):
         return f"마트 #{self.pk} (시도 #{self.attempt_id})"

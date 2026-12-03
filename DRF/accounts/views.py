@@ -37,7 +37,7 @@ def signup_api(request):
     # 3️⃣ 응답 (비밀번호는 절대 응답에 넣지 않음)
     return Response(
         {
-            "id": user.id,
+            "id": user.pk,
             "username": user.username,
             "message": "회원가입이 완료되었습니다.",
         },
@@ -86,7 +86,7 @@ def login_api(request):
 
     return Response(
         {
-            "id": user.id,
+            "id": user.pk,
             "username": user.username,
             "message": "로그인 되었습니다.",
         },

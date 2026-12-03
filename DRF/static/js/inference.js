@@ -101,7 +101,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // ------------------------------
     // ② AI 추론
-    // POST /ai_gateway/api/inference/
+    // POST /inspections/api/inference/
     // ------------------------------
     inferBtn.addEventListener("click", async function () {
         const file = imageInput.files[0];
@@ -119,7 +119,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const formData = new FormData();
             formData.append("image", file);
 
-            // POST /inspections/api/inference/
+            // FormData 를 보내면 axios 가 multipart/form-data
             const response = await api.post("/inspections/api/inference/", formData);
 
             renderResult(response.data);

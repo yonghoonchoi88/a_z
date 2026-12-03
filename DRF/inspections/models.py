@@ -118,6 +118,8 @@ class InferenceResult(models.Model):
         OK = "OK", "정상"
         NG = "NG", "불량"
 
+    attempt_id: int  # attempt 의 실제 컬럼 (Django 가 자동 생성, 편집기 타입 표시용)
+
     attempt = models.OneToOneField(
         InferenceAttempt,
         on_delete=models.CASCADE,
