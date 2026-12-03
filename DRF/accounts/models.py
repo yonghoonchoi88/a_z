@@ -1,5 +1,4 @@
 from django.contrib.auth.models import AbstractUser
-from django.db import models
 
 
 class User(AbstractUser):
@@ -7,8 +6,8 @@ class User(AbstractUser):
     사용자 모델
     - username(ID), password(PW) 는 AbstractUser 에 이미 들어있음
     - username 은 기본으로 중복 불가(unique)
+    - 가입 시각은 AbstractUser 의 date_joined 를 씁니다.
     """
-    created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.username
