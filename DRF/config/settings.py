@@ -156,3 +156,7 @@ REST_FRAMEWORK = {
 # AI 서버(FastAPI) 주소
 AI_SERVER_URL = "http://127.0.0.1:8001"
 AI_SERVER_TIMEOUT = 30   # 초
+AI_MODEL_KEY = "kimchi-yolo11-exp001"   # FastAPI MODEL_NAME 과 같은 값 (AI 를 부르기 전에 실패한 검사에 기록)
+
+# 원본 이미지 저장 폴더 (DRF/media/, Git 에 올리지 않음 · 공개 주소로 열지 않음)
+MEDIA_ROOT = BASE_DIR / "media"

@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
 from rest_framework.decorators import api_view, parser_classes, permission_classes
@@ -6,10 +7,9 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 
-from ai_gateway.services import AIServerError, analyze_image, load_image   # AI 서버 호출은 통로(ai_gateway)에 맡김
-
 from .models import Device
 from .serializers import DeviceSerializer, InferenceRequestSerializer
+from .services import run_inspection
 
 
 @ensure_csrf_cookie
@@ -35,47 +35,48 @@ def inference_api(request):
     - 로그인 후 사용 가능
     - image       : ⑤ 파일 불러오기로 선택한 이미지
     - device_code : 화면에서 고른 장치 (없으면 web-upload)
-    - 실제 추론은 FastAPI AI 서버(AI/, :8001)가 담당 → ai_gateway 를 통해 호출
+    - view 는 "요청 검사 → 검사 실행 → 결과를 HTTP 응답으로" 만 담당
+      검사 흐름(장치 확인 · AI 추론 · 기록 저장)은 services.run_inspection 이 담당
     """
 
-    # 1️⃣ 요청 검사 (이미지 · 장치)
+    requested_at = timezone.now()   # 요청을 받은 순간 (AI 응답 시각이 아님)
+
+    # 1️⃣ 요청 검사 (이미지 · 장치) → 잘못된 요청은 검사가 아니므로 저장하지 않음 (400)
     serializer = InferenceRequestSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
     image_file = serializer.validated_data["image"]
-    device = Device.objects.get(code=serializer.validated_data["device_code"])
+    device = serializer.validated_data["device_code"]   # validate_device_code 가 Device 객체로 바꿔 둠
 
-    # 2️⃣ 장치가 꺼져 있으면 AI 를 부르지 않고 409
-    # (7번에서 이 경우도 추론 시도를 FAILED 로 저장합니다)
-    if not device.is_device_on:
-        return Response(
-            {
-                "detail": f"{device.name} 장치가 꺼져 있습니다. 장치를 켠 뒤 다시 시도해주세요.",
-                "device_code": device.code,
-                "is_device_on": False,
-            },
-            status=status.HTTP_409_CONFLICT,
-        )
+    # 2️⃣ 검사 실행 (실패해도 기록은 저장됨)
+    attempt, result, image_size = run_inspection(
+        user=request.user, device=device, image_file=image_file, requested_at=requested_at,
+    )
 
-    # 3️⃣ 이미지 읽기
-    image = load_image(image_file)
-
-    # 4️⃣ AI 분석 (ai_gateway → FastAPI 서버)
-    # AI 서버가 꺼져 있거나 응답이 없으면 503
-    try:
-        result = analyze_image(image)
-    except AIServerError:
-        return Response(
-            {"detail": "AI 서버에 연결할 수 없습니다. 잠시 후 다시 시도해주세요."},
+    # 3️⃣ 결과 → HTTP 응답 (AI 결과가 없으면 실패한 검사)
+    if result is None or image_size is None:
+        if not attempt.is_device_on:   # 장치 꺼짐 → 409
+            return Response(
+                {
+                    "detail": f"{attempt.error_message} 장치를 켠 뒤 다시 시도해주세요.",
+                    "attempt_id": attempt.pk,
+                    "device_code": device.code,
+                    "is_device_on": False,
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        return Response(               # AI 서버 장애 → 503
+            {"detail": f"{attempt.error_message} 잠시 후 다시 시도해주세요.", "attempt_id": attempt.pk},
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
 
-    # 5️⃣ 결과 반환
+    width, height = image_size
     return Response(
         {
+            "attempt_id": attempt.pk,
             "file_name": image_file.name,
-            "width": image.width,
-            "height": image.height,
+            "width": width,
+            "height": height,
             "device_code": device.code,
             "is_device_on": device.is_device_on,
             **result,

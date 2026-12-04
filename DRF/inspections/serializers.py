@@ -34,11 +34,13 @@ class InferenceRequestSerializer(serializers.Serializer):
     def validate_device_code(self, value):
         """
         등록된 장치인지 검사
+        → 통과하면 코드 대신 Device 객체를 돌려줌 (view 에서 다시 조회하지 않음)
         """
-        if not Device.objects.filter(code=value).exists():
+        device = Device.objects.filter(code=value).first()
+        if device is None:
             raise serializers.ValidationError("등록되지 않은 장치입니다.")
 
-        return value
+        return device
 
 
 class DeviceSerializer(serializers.ModelSerializer):

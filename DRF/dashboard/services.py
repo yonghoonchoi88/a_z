@@ -1,8 +1,46 @@
+import hashlib
+from pathlib import Path
+
+from django.conf import settings
 from django.db.models import Avg, Count, Max, Min
+from django.utils import timezone
+from django.utils.text import get_valid_filename
 
 from inspections.models import InferenceAttempt
 
-from .models import ClassMart, InspectionMart
+from .models import ClassMart, InspectionMart, LakehouseRaw
+
+
+def save_raw(attempt: InferenceAttempt, image_file) -> LakehouseRaw:
+    """
+    [원본 저장 · Bronze] 업로드 이미지 1장 → 파일 1개 + 원본 1줄
+
+    - 파일 : media/raw/YYYY/MM/DD/<추론 번호>_<원래 파일명>  (날짜는 한국시간)
+      → 추론 번호를 붙여서 같은 이름의 파일이 겹치지 않음
+    - 파일을 쓰면서 SHA-256 해시를 같이 계산 (한 번만 읽음)
+    - raw_payload : 업로드 요청 정보 그대로 (파일명, 크기, 형식)
+    """
+    day = timezone.localtime(attempt.requested_at).strftime("%Y/%m/%d")
+    safe_name = get_valid_filename(Path(image_file.name).name)   # 경로 · 특수문자 제거
+    target = Path(settings.MEDIA_ROOT) / "raw" / day / f"{attempt.pk}_{safe_name}"
+    target.parent.mkdir(parents=True, exist_ok=True)
+
+    sha256 = hashlib.sha256()
+    with open(target, "wb") as f:
+        for chunk in image_file.chunks():    # chunks() 는 처음 위치부터 읽음
+            f.write(chunk)
+            sha256.update(chunk)
+
+    return LakehouseRaw.objects.create(
+        attempt=attempt,
+        object_uri=target.relative_to(settings.BASE_DIR).as_posix(),   # "media/raw/2026/12/04/12_kimchi.jpg"
+        file_sha256=sha256.hexdigest(),
+        raw_payload={
+            "file_name": image_file.name,
+            "size": image_file.size,
+            "content_type": getattr(image_file, "content_type", None),
+        },
+    )
 
 
 def _label_stats(attempt: InferenceAttempt) -> list[dict]:
