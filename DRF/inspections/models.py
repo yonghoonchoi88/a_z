@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
@@ -13,6 +14,7 @@ class Device(models.Model):
     [디바이스] 장치 1대당 1줄
     - 웹 업로드도 "upload" 장치 1대로 등록해서 씁니다.
     - is_device_on : 지금 켜져 있는지 (현재 상태, 화면 · 관리자 화면에서 바꿈)
+    → 카메라만 끌 수 있고, 웹 업로드는 항상 켜짐 (DB 규칙으로 강제)
     """
 
     class Type(models.TextChoices):
@@ -28,9 +30,23 @@ class Device(models.Model):
     class Meta:
         verbose_name = "디바이스"
         verbose_name_plural = "디바이스"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(type="camera") | Q(is_device_on=True),
+                name="device_only_camera_can_turn_off",
+                violation_error_message="웹 업로드는 끌 수 없습니다. 카메라만 켜고 끌 수 있습니다.",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.code} ({self.name})"
+
+    def clean(self):
+        """
+        관리자 화면 등 폼에서 저장할 때 검사 (DB 규칙과 같은 내용을 친절한 메시지로)
+        """
+        if self.type != self.Type.CAMERA and not self.is_device_on:
+            raise ValidationError({"is_device_on": "웹 업로드는 끌 수 없습니다. 카메라만 켜고 끌 수 있습니다."})
 
 
 class AIModel(models.Model):
@@ -56,7 +72,6 @@ class AIModel(models.Model):
 
     def __str__(self):
         return self.model_key
-
 
 # ─────────────────────────────────────────────
 # 검사 기록 (추론 시도 1회를 중심으로 붙음)
