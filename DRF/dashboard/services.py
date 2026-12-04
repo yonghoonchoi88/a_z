@@ -1,4 +1,5 @@
 import hashlib
+import mimetypes
 from datetime import datetime, time, timedelta
 from pathlib import Path
 
@@ -7,7 +8,7 @@ from django.db.models import Avg, Count, Max, Min
 from django.utils import timezone
 from django.utils.text import get_valid_filename
 
-from inspections.models import InferenceAttempt
+from inspections.models import DetectionBox, InferenceAttempt, InferenceResult
 
 from .models import ClassMart, InspectionMart, LakehouseRaw
 
@@ -165,3 +166,66 @@ def list_attempts(*, user, date_from, date_to):
         attempts = attempts.filter(requested_at__lt=end)
 
     return attempts
+
+
+
+def get_attempt_detail(attempt_id):
+    """
+    [이미지 1장] 추론 시도 + 회원 · 장치 · 모델 · 결과 · 박스 · 원본을 한 번에 (없으면 None)
+    """
+    return (
+        InferenceAttempt.objects
+        .select_related("user", "device", "ai_model", "result", "raw")
+        .prefetch_related("result__boxes")
+        .filter(pk=attempt_id)
+        .first()
+    )
+
+
+def _round4(value):
+    return None if value is None else round(value, 4)
+
+
+def image_stats(result: InferenceResult) -> dict:
+    """
+    [이미지 1장 지표] 05 KPI 4장 · 검사 마트 · 클래스별 마트와 같은 계산
+    → {"min_confidence", "avg_confidence", "classes": [{label, box_count, avg/max/min_confidence}, ...]}
+    - 박스 0개면 확신도 None, classes 빈 목록
+    """
+    stats = DetectionBox.objects.filter(result=result).aggregate(min=Min("confidence"), avg=Avg("confidence"))
+    classes = [
+        {
+            "label": row["label"],
+            "box_count": row["box_count"],
+            "avg_confidence": _round4(row["avg_confidence"]),
+            "max_confidence": _round4(row["max_confidence"]),
+            "min_confidence": _round4(row["min_confidence"]),
+        }
+        for row in _label_stats(result.attempt)
+    ]
+    return {
+        "min_confidence": _round4(stats["min"]),
+        "avg_confidence": _round4(stats["avg"]),
+        "classes": classes,
+    }
+
+
+def raw_file(attempt: InferenceAttempt):
+    """
+    [원본 이미지 파일] → (파일 경로, Content-Type) · 원본 기록이나 파일이 없으면 (None, None)
+    - media/ 폴더 밖을 가리키면 열지 않음
+    """
+    raw = getattr(attempt, "raw", None)
+    if raw is None:
+        return None, None
+
+    path = (Path(settings.BASE_DIR) / raw.object_uri).resolve()
+    if not path.is_relative_to(Path(settings.MEDIA_ROOT).resolve()) or not path.is_file():
+        return None, None
+
+    content_type = (
+        raw.raw_payload.get("content_type")
+        or mimetypes.guess_type(path.name)[0]
+        or "application/octet-stream"
+    )
+    return path, content_type
