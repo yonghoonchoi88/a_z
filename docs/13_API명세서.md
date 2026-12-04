@@ -2,13 +2,13 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.2.1 (최초 작성) |
+| 버전 | v1.3 (전체 구현 완료 · 실제 응답으로 확인) |
 | 작성일 | 2026-12-04 |
-| 범위 | DRF API 12개 (구현 7 · 예정 5) + FastAPI 내부 API 2개 |
-| 기준 | 구현된 API 의 상태 코드 · 오류 문장은 실제 코드에 요청을 보내 받은 그대로 (2026-12-04 실행). 성공 응답의 값(파일명 · 크기 · 번호 등)은 예시. 예정 API 는 이 문서대로 구현 |
+| 범위 | DRF API 12개 (모두 구현) + FastAPI 내부 API 2개 |
+| 기준 | 상태 코드 · 오류 문장은 실제 코드에 요청을 보내 받은 그대로 (2026-12-04 실행). 5-4 응답 예시는 10 데이터검증시나리오 9장 실행 결과 그대로. 그 밖의 성공 응답 값(파일명 · 크기 · 번호 등)은 예시 |
 | 관련 문서 | 01 기능요구사항(F-ID) · 05 KPI정의서 · 12 데이터파이프라인(P · R 단계) · 10 데이터검증시나리오 |
 
-상태 표시: ✅ 구현됨 · 📋 7번 = 저장 연결 때 바뀌는 부분 · 📋 조회 = 조회 API 단계에서 구현
+상태 표시: ✅ 구현됨 (2026-12-04 · 7번 저장 연결과 조회 API 까지)
 
 ---
 
@@ -66,14 +66,14 @@
 | 3-2 | POST | `/accounts/api/login/` | 로그인 | 누구나 | F-02 | - | ✅ |
 | 3-3 | POST | `/accounts/api/logout/` | 로그아웃 | 로그인 | F-02 | - | ✅ |
 | 3-4 | GET | `/accounts/api/me/` | 로그인 상태 확인 | 누구나 | F-03 | - | ✅ |
-| 3-5 | GET | `/accounts/api/users/` | 회원 목록 (회원 선택용) | 관리자 | F-21 | R5 | 📋 조회 |
-| 4-1 | POST | `/inspections/api/inference/` | AI 추론 + 검사 기록 저장 | 로그인 | F-05 · F-06 · F-07 · F-20 | P1 ~ P10 | ✅ (저장 · `attempt_id` 📋 7번) |
+| 3-5 | GET | `/accounts/api/users/` | 회원 목록 (회원 선택용) | 관리자 | F-21 | R5 | ✅ |
+| 4-1 | POST | `/inspections/api/inference/` | AI 추론 + 검사 기록 저장 | 로그인 | F-05 · F-06 · F-07 · F-20 | P1 ~ P10 | ✅ |
 | 4-2 | GET | `/inspections/api/devices/` | 장치 목록 | 로그인 | F-18 · F-19 | - | ✅ |
 | 4-3 | PATCH | `/inspections/api/devices/<code>/` | 장치 켜기 / 끄기 | 관리자 | F-19 | - | ✅ |
-| 5-1 | GET | `/dashboard/api/images/` | 이미지 목록 | 로그인 | F-09 · F-21 | R1 | 📋 조회 |
-| 5-2 | GET | `/dashboard/api/images/<attempt_id>/` | 이미지 1장 상세 | 본인 · 관리자 | F-10 | R2 | 📋 조회 |
-| 5-3 | GET | `/dashboard/api/images/<attempt_id>/file/` | 원본 이미지 파일 | 본인 · 관리자 | F-10 · F-22 | R3 | 📋 조회 |
-| 5-4 | GET | `/dashboard/api/summary/` | 기간 분석 | 로그인 | F-13 · F-14 · F-15 · F-21 | R4 | 📋 조회 |
+| 5-1 | GET | `/dashboard/api/images/` | 이미지 목록 | 로그인 | F-09 · F-21 | R1 | ✅ |
+| 5-2 | GET | `/dashboard/api/images/<attempt_id>/` | 이미지 1장 상세 | 본인 · 관리자 | F-10 | R2 | ✅ |
+| 5-3 | GET | `/dashboard/api/images/<attempt_id>/file/` | 원본 이미지 파일 | 본인 · 관리자 | F-10 · F-22 | R3 | ✅ |
+| 5-4 | GET | `/dashboard/api/summary/` | 기간 분석 | 로그인 | F-13 · F-14 · F-15 · F-21 | R4 | ✅ |
 | 6-1 | GET | `/health` (FastAPI) | AI 서버 상태 | 내부 | - | - | ✅ |
 | 6-2 | POST | `/predict` (FastAPI) | 이물 검출 | 내부 (DRF 만) | F-05 | P4 | ✅ |
 
@@ -147,7 +147,7 @@
 {"is_authenticated": true, "id": 2, "username": "user01", "is_staff": false}
 ```
 
-### 3-5. 회원 목록 `GET /accounts/api/users/` 📋 조회
+### 3-5. 회원 목록 `GET /accounts/api/users/` ✅
 
 관리자가 이미지 목록 · 기간 분석에서 회원을 고를 때 씁니다. 아이디순.
 
@@ -167,7 +167,7 @@
 
 ## 4. 검사 (`inspections`)
 
-### 4-1. AI 추론 `POST /inspections/api/inference/` ✅ (저장 📋 7번)
+### 4-1. AI 추론 `POST /inspections/api/inference/` ✅
 
 `multipart/form-data` · `X-CSRFToken` 필요 · 처리 순서와 저장은 12 데이터파이프라인 2 · 3장
 
@@ -198,9 +198,9 @@
 }
 ```
 
-| 응답 필드 | 뜻 | 저장 위치 (7번부터) |
+| 응답 필드 | 뜻 | 저장 위치 |
 | --- | --- | --- |
-| attempt_id | 추론 번호 (📋 7번에 추가). 상세 조회 5-2 에 씀 | inferenceattempt.id |
+| attempt_id | 추론 번호. 상세 조회 5-2 에 씀 | inferenceattempt.id |
 | file_name · width · height | 업로드 파일명 · 원본 이미지 크기 (px) | file_name 만 저장 (크기는 원본에서 다시 알 수 있음) |
 | device_code · is_device_on | 검사한 장치 · 그 순간 상태 | inferenceattempt.device_id · is_device_on |
 | is_defect | 불량 여부 → `true` = NG | inferenceresult.decision |
@@ -210,7 +210,7 @@
 
 오류 (실제 응답)
 
-| 코드 | 경우 | 응답 | 저장 (7번부터) |
+| 코드 | 경우 | 응답 | 저장 |
 | --- | --- | --- | --- |
 | 400 | 파일 없음 | `{"image": ["파일이 제출되지 않았습니다."]}` | 안 함 |
 | 400 | 이미지 아님 · 깨진 파일 | `{"image": ["유효한 이미지 파일을 업로드하세요. 업로드하신 파일은 이미지 파일이 아니거나 손상된 이미지 파일입니다."]}` | 안 함 |
@@ -221,7 +221,7 @@
 | 409 | 장치 꺼짐 | `{"detail": "컨베이어 카메라 1 장치가 꺼져 있습니다. 장치를 켠 뒤 다시 시도해주세요.", "attempt_id": 3, "device_code": "camera-01", "is_device_on": false}` | FAILED (`is_device_on = False`) |
 | 503 | AI 서버 장애 | `{"detail": "AI 서버에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.", "attempt_id": 4}` | FAILED (`is_device_on = True`) |
 
-- 409 · 503 의 `attempt_id` 는 📋 7번에 추가됩니다. 지금은 `attempt_id` 없이 나머지 값만 옵니다.
+- 409 · 503 도 실패한 검사가 저장되므로 `attempt_id` 가 옵니다. 상세 조회(5-2)로 실패 이유와 원본 이미지를 다시 볼 수 있습니다.
 - 저장되는 실패 이유는 응답 문장의 앞부분입니다: `"<장치 이름> 장치가 꺼져 있습니다."` · `"AI 서버에 연결할 수 없습니다."` (04 데이터정의서)
 
 ### 4-2. 장치 목록 `GET /inspections/api/devices/` ✅
@@ -270,15 +270,17 @@ JSON 만 · `X-CSRFToken` 필요
 
 ---
 
-## 5. 조회 · 기간 분석 (`dashboard`) 📋 조회
+## 5. 조회 · 기간 분석 (`dashboard`) ✅
 
-### 5-0. 조회 조건 (5-1 · 5-4 공통 쿼리 파라미터)
+### 5-0. 조회 조건 (5-1 · 5-4 공통 쿼리 파라미터) ✅
 
 | 파라미터 | 형식 | 기본값 | 규칙 |
 | --- | --- | --- | --- |
 | from | `YYYY-MM-DD` | 없음 (처음부터) | 한국시간 날짜. 이 날 00:00 부터 포함 |
 | to | `YYYY-MM-DD` | 없음 (지금까지) | 한국시간 날짜. 이 날 23:59:59 까지 포함 |
 | user | 회원 번호 또는 `all` | 본인 | 일반 사용자는 본인 번호만 가능. 관리자는 아무 회원 번호 또는 `all` |
+
+- 값이 빈 파라미터(`?from=&to=`)는 보내지 않은 것으로 봅니다. 화면의 빈 입력칸을 그대로 보내도 됩니다.
 
 | 코드 | 경우 | 응답 |
 | --- | --- | --- |
@@ -288,7 +290,7 @@ JSON 만 · `X-CSRFToken` 필요
 | 403 | 일반 사용자가 다른 회원 번호 또는 `all` | `{"detail": "다른 회원의 기록은 볼 수 없습니다."}` |
 | 403 | 로그인 안 함 | `{"detail": "자격 인증 데이터가 제공되지 않았습니다."}` |
 
-### 5-1. 이미지 목록 `GET /dashboard/api/images/?from=&to=&user=` 📋 조회
+### 5-1. 이미지 목록 `GET /dashboard/api/images/?from=&to=&user=` ✅
 
 최신순. 실패한 검사도 포함합니다. 읽는 테이블: 추론 시도 · 추론 결과 (12 R1)
 
@@ -328,7 +330,7 @@ JSON 만 · `X-CSRFToken` 필요
 - 화면 배지: `status = FAILED` → **실패** (이유 = `error_message`), `decision = OK` → 정상, `NG` → 이물 검출
 - 지금은 페이지를 나누지 않습니다. 기록이 많아지면 페이지 나누기를 추가합니다.
 
-### 5-2. 이미지 1장 상세 `GET /dashboard/api/images/<attempt_id>/` 📋 조회
+### 5-2. 이미지 1장 상세 `GET /dashboard/api/images/<attempt_id>/` ✅
 
 읽는 테이블: 추론 시도 · 추론 결과 · 상세 결과 (12 R2) · 지표 계산은 05 KPI 4장
 
@@ -374,7 +376,7 @@ JSON 만 · `X-CSRFToken` 필요
 | 403 | 일반 사용자가 남의 검사 | `{"detail": "다른 회원의 기록은 볼 수 없습니다."}` |
 | 404 | 없는 추론 번호 | `{"detail": "검사 기록을 찾을 수 없습니다."}` |
 
-### 5-3. 원본 이미지 파일 `GET /dashboard/api/images/<attempt_id>/file/` 📋 조회
+### 5-3. 원본 이미지 파일 `GET /dashboard/api/images/<attempt_id>/file/` ✅
 
 | 항목 | 내용 |
 | --- | --- |
@@ -387,7 +389,7 @@ JSON 만 · `X-CSRFToken` 필요
 | 403 | 일반 사용자가 남의 검사 | `{"detail": "다른 회원의 기록은 볼 수 없습니다."}` |
 | 404 | 없는 추론 번호 · 원본 기록이나 파일이 없음 | `{"detail": "원본 이미지를 찾을 수 없습니다."}` |
 
-### 5-4. 기간 분석 `GET /dashboard/api/summary/?from=&to=&user=` 📋 조회
+### 5-4. 기간 분석 `GET /dashboard/api/summary/?from=&to=&user=` ✅
 
 읽는 테이블: 검사 마트 · 클래스별 마트만 (12 R4) · 계산식은 05 KPI 1 · 2장
 
@@ -492,4 +494,4 @@ JSON 만 · `X-CSRFToken` 필요
 | 4-2 장치 목록 | A6 (로그인 없이 403) · A8 (`can_turn_off`) |
 | 4-3 켜기 / 끄기 | A4 (일반 사용자 403) · A5 (관리자 200) · A7 (웹 업로드 400) |
 | 3-1 ~ 3-4 회원 | 이 문서의 응답 예시 (2026-12-04 실행) |
-| 3-5 · 5-1 ~ 5-4 조회 | 조회 API 단계에서 10 에 추가 |
+| 3-5 · 5-1 ~ 5-4 조회 | 10장 Q1 ~ Q13 |

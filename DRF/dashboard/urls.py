@@ -10,4 +10,7 @@ urlpatterns = [
 
     # GET /dashboard/api/images/<attempt_id>/file/ → 원본 이미지 파일
     path("api/images/<int:attempt_id>/file/", views.image_file_api, name="image-file-api"),
+
+    # GET /dashboard/api/summary/ → 기간 분석
+    path("api/summary/", views.summary_api, name="summary-api"),
 ]

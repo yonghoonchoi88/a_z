@@ -5,7 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from .serializers import OTHER_USER_MESSAGE, ImageDetailSerializer, ImageListSerializer, RecordQuerySerializer
-from .services import get_attempt_detail, list_attempts, raw_file
+from .services import get_attempt_detail, list_attempts, raw_file, summarize
 
 
 def _get_visible_attempt(request, attempt_id, not_found_message):
@@ -71,3 +71,19 @@ def image_file_api(request, attempt_id):
         raise NotFound("원본 이미지를 찾을 수 없습니다.")
 
     return FileResponse(open(path, "rb"), content_type=content_type)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def summary_api(request):
+    """
+    [기간 분석] F-13 · F-14 · F-15 · F-21
+    GET /dashboard/api/summary/?from=YYYY-MM-DD&to=YYYY-MM-DD&user=<회원 번호 | all>
+
+    - 조회 조건은 이미지 목록과 같음 (RecordQuerySerializer)
+    - 마트 2개만 읽어서 집계 (services.summarize · 계산식은 05 KPI정의서)
+    """
+    query = RecordQuerySerializer(data=request.query_params, context={"request": request})
+    query.is_valid(raise_exception=True)
+
+    return Response(summarize(**query.validated_data))

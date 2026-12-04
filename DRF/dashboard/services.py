@@ -4,7 +4,8 @@ from datetime import datetime, time, timedelta
 from pathlib import Path
 
 from django.conf import settings
-from django.db.models import Avg, Count, Max, Min
+from django.db.models import Avg, Count, F, FloatField, Max, Min, Q, Sum
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 from django.utils.text import get_valid_filename
 
@@ -229,3 +230,112 @@ def raw_file(attempt: InferenceAttempt):
         or "application/octet-stream"
     )
     return path, content_type
+
+
+
+# ─────────────────────────────────────────────
+# 기간 분석 (Gold : 마트 2개를 조회할 때 집계 · 05 KPI 1 · 2장)
+# ─────────────────────────────────────────────
+def _rate(part, whole):
+    """비율 % (소수 둘째 자리) · 분모가 0 이면 None (화면은 N/A)"""
+    return round(part / whole * 100, 2) if whole else None
+
+
+def _in_period(queryset, *, user, date_from, date_to):
+    """마트를 회원 · 기간으로 거르기 (마트에는 회원 번호 대신 username 이 있음)"""
+    if user is not None:
+        queryset = queryset.filter(username=user.username)
+
+    start, end = period_range(date_from, date_to)
+    if start:
+        queryset = queryset.filter(requested_at__gte=start)
+    if end:
+        queryset = queryset.filter(requested_at__lt=end)
+    return queryset
+
+
+def summarize(*, user, date_from, date_to) -> dict:
+    """
+    [기간 분석] F-13 · F-14 · F-15 → 13 API명세서 5-4 응답 그대로
+    - 검사 단위 = 검사 마트, 클래스 단위 = 클래스별 마트 (운영 테이블은 읽지 않음)
+    - 확신도 평균은 박스 수로 가중 (평균끼리 다시 평균내지 않음)
+    """
+    marts = _in_period(InspectionMart.objects.all(), user=user, date_from=date_from, date_to=date_to)
+    weighted = Sum(F("avg_confidence") * F("box_count"), output_field=FloatField())   # Σ(평균 × 박스 수)
+
+    # 1️⃣ 검사 현황 · 비율 (F-13 · F-14)
+    agg = marts.aggregate(
+        total=Count("id"),
+        success=Count("id", filter=Q(status="SUCCESS")),
+        ok=Count("id", filter=Q(decision="OK")),
+        ng=Count("id", filter=Q(decision="NG")),
+        failed=Count("id", filter=Q(status="FAILED")),
+        failed_device_off=Count("id", filter=Q(status="FAILED", is_device_on=False)),
+        failed_ai_server=Count("id", filter=Q(status="FAILED", is_device_on=True)),
+        boxes=Sum("box_count"),            # 이름을 컬럼과 다르게 (같으면 Django 오류)
+        confidence_sum=weighted,
+        avg_inference_ms=Avg("inference_ms"),
+    )
+    box_count = agg["boxes"] or 0
+
+    # 2️⃣ 일별 추이 (한국시간 날짜, 검사가 있는 날만)
+    daily = (
+        marts.annotate(day=TruncDate("requested_at", tzinfo=timezone.get_current_timezone()))
+        .values("day")
+        .annotate(
+            total=Count("id"),
+            ok=Count("id", filter=Q(decision="OK")),
+            ng=Count("id", filter=Q(decision="NG")),
+            failed=Count("id", filter=Q(status="FAILED")),
+        )
+        .order_by("day")
+    )
+
+    # 3️⃣ 클래스별 (F-15)
+    classes = (
+        _in_period(ClassMart.objects.all(), user=user, date_from=date_from, date_to=date_to)
+        .values("label")
+        .annotate(
+            boxes=Sum("box_count"),
+            confidence_sum=weighted,
+            max_conf=Max("max_confidence"),
+            min_conf=Min("min_confidence"),
+        )
+        .order_by("-boxes", "label")
+    )
+
+    return {
+        "from": date_from.isoformat() if date_from else None,
+        "to": date_to.isoformat() if date_to else None,
+        "user": {"id": user.pk, "username": user.username} if user is not None else "all",
+        "inspection": {
+            "total": agg["total"],
+            "success": agg["success"],
+            "ok": agg["ok"],
+            "ng": agg["ng"],
+            "failed": agg["failed"],
+            "failed_device_off": agg["failed_device_off"],
+            "failed_ai_server": agg["failed_ai_server"],
+            "box_count": box_count,
+        },
+        "rates": {
+            "ng_rate": _rate(agg["ng"], agg["ok"] + agg["ng"]),
+            "failed_rate": _rate(agg["failed"], agg["total"]),
+            "avg_confidence": _round4(agg["confidence_sum"] / box_count) if box_count else None,
+            "avg_inference_ms": round(agg["avg_inference_ms"], 1) if agg["avg_inference_ms"] is not None else None,
+        },
+        "daily": [
+            {"date": row["day"].isoformat(), "total": row["total"], "ok": row["ok"], "ng": row["ng"], "failed": row["failed"]}
+            for row in daily
+        ],
+        "classes": [
+            {
+                "label": row["label"],
+                "box_count": row["boxes"],
+                "avg_confidence": _round4(row["confidence_sum"] / row["boxes"]),
+                "max_confidence": _round4(row["max_conf"]),
+                "min_confidence": _round4(row["min_conf"]),
+            }
+            for row in classes
+        ],
+    }
