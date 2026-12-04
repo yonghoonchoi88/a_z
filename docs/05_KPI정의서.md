@@ -2,10 +2,10 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.1 (실패 원인 KPI 추가) |
-| 작성일 | 2026-12-03 |
-| 계산 기준 테이블 | `dashboard_inspectionmart` (시도 1건당 1줄, 실패 포함) · 이물 종류는 `inspections_detectionbox` 도 가능 |
-| 사용처 | 관리자 통계 화면 (나중), 발표 자료 |
+| 버전 | v1.2 (확신도 · 클래스별 KPI 추가) |
+| 작성일 | 2026-12-04 |
+| 계산 기준 테이블 | 검사 단위 = `dashboard_inspectionmart` (시도 1건당 1줄, 실패 포함) · 클래스 단위 = `dashboard_classmart` (검사 × 클래스 1줄) |
+| 사용처 | 기간 분석 화면 (본인 / 관리자는 회원 선택 · 전체), 발표 자료 |
 
 ---
 
@@ -13,7 +13,8 @@
 
 | KPI | 계산 방법 | 필요한 원본 데이터 | 단위 |
 | --- | --- | --- | --- |
-| 전체 검사 요청 수 | 마트 행 수 | attempt_id | 건 |
+| 전체 검사 요청 수 | 마트 행 수 (실패 포함) | attempt_id | 건 |
+| 성공 검사 수 | `status = SUCCESS` 건수. 화면에는 전체와 함께 "전체 N건 (성공 M건)" 으로 표시 | status | 건 |
 | 정상 판정 수 | `decision = OK` 건수 | decision | 건 |
 | 불량 판정 수 | `decision = NG` 건수 | decision | 건 |
 | 작업 실패 수 | `status = FAILED` 건수 | status | 건 |
@@ -23,7 +24,10 @@
 | AI 서버 장애 등 실패 수 | `status = FAILED` 이고 `is_device_on = True` 건수 | status, is_device_on | 건 |
 | 평균 추론 시간 | `inference_ms` 평균 (실패 건 제외) | inference_ms | ms |
 | 검출 이물 수 | `box_count` 합계 | box_count | 개 |
-| 이물 종류별 검출 수 | `label_counts` 값 합산 (또는 상세 결과를 label 로 GROUP BY) | label_counts / detectionbox.label | 개 |
+| **전체 평균 확신도** | 박스 가중 평균 = Σ(`avg_confidence` × `box_count`) ÷ Σ`box_count` (= 기간 안 모든 박스 확신도의 평균) | 검사 마트 avg_confidence, box_count | % |
+| 이물 종류별 검출 수 | 클래스별 마트 `box_count` 를 `label` 별로 합계 | classmart.label, box_count | 개 |
+| 클래스별 평균 확신도 | 클래스별 Σ(`avg_confidence` × `box_count`) ÷ Σ`box_count` | classmart | % |
+| 클래스별 최고 · 최저 확신도 | 클래스별 `max_confidence` 의 최댓값 · `min_confidence` 의 최솟값 | classmart | % |
 | 일별 검사 수 | `requested_at` 의 **한국시간 날짜**별 건수 | requested_at | 건 |
 | 장치별 검사 수 · 꺼짐 요청 수 | `device_code` 별 건수, 그중 `is_device_on = False` 건수 | device_code, is_device_on | 건 |
 | 모델별 검사 수 · 불량률 | `model_key` 별 건수 · 불량률 | model_key, decision | 건, % |
@@ -43,10 +47,16 @@
 | 날짜 기준 | DB는 UTC 저장 → 일별 통계는 **한국시간(Asia/Seoul)으로 바꾼 뒤** 날짜를 자름 (`TruncDate("requested_at", tzinfo=...)`) |
 | 검사 수 vs 이물 수 | "불량 판정 수"(검사 단위)와 "검출 이물 수"(박스 단위)를 섞지 않음 |
 | 소수점 | 비율은 소수 둘째 자리, 시간은 소수 첫째 자리까지 |
+| 평균 확신도 | 여러 검사 · 클래스를 합칠 때 평균끼리 다시 평균내지 않고 **박스 수로 가중**. 박스 0개 · 실패 검사는 박스가 없으므로 자동으로 빠짐 |
+| 확신도 표시 | 0~1 값을 % 로 바꿔 소수 둘째 자리까지 (0.7733 → 77.33%) |
+| 기간 필터 | `from` · `to` 는 **한국시간 날짜**, 양쪽 날짜 포함. 둘 다 없으면 전체 기간 |
+| 회원 범위 | 일반 사용자는 본인만. 관리자는 회원 1명 또는 전체 (01 기능요구사항 4장) |
 
 ---
 
 ## 3. 예시 (6번 튜토리얼 shell 테스트 데이터)
+
+시도 #1 의 박스: plastic_stone_metal 0.91 · 0.77, insect 0.64
 
 | 시도 | 상태 | 판정 | 박스 | 추론 시간 |
 | --- | --- | --- | --- | --- |
@@ -61,6 +71,8 @@
 | 작업 실패율 | 33.33% | 1 ÷ 3 × 100 |
 | 평균 추론 시간 | 82.2 ms | (85.3 + 79.1) ÷ 2 |
 | 검출 이물 수 | 3개 | 3 + 0 |
+| 전체 평균 확신도 | 77.33% | (0.91 + 0.77 + 0.64) ÷ 3. #2 는 박스 0개라 빠짐 |
+| 클래스별 | plastic_stone_metal 2개 · 평균 84.00% · 최고 91.00% · 최저 77.00% / insect 1개 · 64.00% | 클래스별 마트 2줄 |
 
 ---
 
