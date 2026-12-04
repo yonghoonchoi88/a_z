@@ -1,4 +1,5 @@
 import hashlib
+from datetime import datetime, time, timedelta
 from pathlib import Path
 
 from django.conf import settings
@@ -129,3 +130,38 @@ def build_class_mart(attempt: InferenceAttempt) -> list[ClassMart]:
         for stat in _label_stats(attempt)
     ]
     return ClassMart.objects.bulk_create(rows)
+
+
+
+# ─────────────────────────────────────────────
+# 조회 (이미지 목록 · 상세 · 기간 분석)
+# ─────────────────────────────────────────────
+def period_range(date_from, date_to):
+    """
+    한국시간 날짜 → 실제 비교할 시각 범위 [시작, 끝)
+    - from 2026-12-04 → 2026-12-04 00:00 부터
+    - to   2026-12-04 → 2026-12-05 00:00 전까지 (= 12-04 하루 전체 포함)
+    """
+    tz = timezone.get_current_timezone()   # settings.TIME_ZONE = Asia/Seoul
+    start = timezone.make_aware(datetime.combine(date_from, time.min), tz) if date_from else None
+    end = timezone.make_aware(datetime.combine(date_to + timedelta(days=1), time.min), tz) if date_to else None
+    return start, end
+
+
+def list_attempts(*, user, date_from, date_to):
+    """
+    [이미지 목록] 추론 시도 (실패 포함, 최신순)
+    - user 가 None 이면 전체 회원
+    """
+    attempts = InferenceAttempt.objects.select_related("user", "device", "result").order_by("-requested_at", "-id")
+
+    if user is not None:
+        attempts = attempts.filter(user=user)
+
+    start, end = period_range(date_from, date_to)
+    if start:
+        attempts = attempts.filter(requested_at__gte=start)
+    if end:
+        attempts = attempts.filter(requested_at__lt=end)
+
+    return attempts

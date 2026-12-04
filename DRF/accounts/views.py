@@ -2,9 +2,10 @@ from django.contrib.auth import authenticate, login, logout
 
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 
+from .models import User
 from .serializers import LoginSerializer, SignupSerializer
 
 
@@ -127,3 +128,17 @@ def me_api(request):
         })
 
     return Response({"is_authenticated": False})
+
+
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
+def user_list_api(request):
+    """
+    [회원 목록] F-21 (관리자가 이미지 목록 · 기간 분석에서 회원을 고를 때)
+    GET /accounts/api/users/
+
+    - 관리자(is_staff)만 → 일반 사용자는 403
+    - 아이디순, 비밀번호 등은 넣지 않음
+    """
+    users = User.objects.order_by("username").values("id", "username", "is_staff")
+    return Response(list(users))

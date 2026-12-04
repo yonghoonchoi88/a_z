@@ -1,0 +1,93 @@
+from django.contrib.auth import get_user_model
+from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
+
+from inspections.models import InferenceAttempt
+
+User = get_user_model()
+
+OTHER_USER_MESSAGE = "다른 회원의 기록은 볼 수 없습니다."
+
+
+class RecordQuerySerializer(serializers.Serializer):
+    """
+    [조회 조건] 이미지 목록 · 기간 분석 공통 (?from=&to=&user=)
+
+    - from, to : 한국시간 날짜 YYYY-MM-DD (양쪽 날짜 포함, 비우면 처음부터 / 지금까지)
+    - user     : 없으면 본인 · 관리자는 회원 번호 또는 all · 일반 사용자가 다른 회원이면 403
+    → 검사 후 validated_data = {"date_from", "date_to", "user"}   (user 가 None 이면 전체)
+    """
+
+    # "from" 은 파이썬 예약어라 변수 이름으로 못 씀 → date_from 으로 만들고 get_fields 에서 이름만 바꿈
+    date_from = serializers.DateField(
+        required=False, input_formats=["%Y-%m-%d"],
+        error_messages={"invalid": "날짜는 YYYY-MM-DD 형식이어야 합니다."},
+    )
+    date_to = serializers.DateField(
+        required=False, input_formats=["%Y-%m-%d"],
+        error_messages={"invalid": "날짜는 YYYY-MM-DD 형식이어야 합니다."},
+    )
+    user = serializers.CharField(required=False)
+
+    def get_fields(self):
+        fields = super().get_fields()
+        fields["from"] = fields.pop("date_from")
+        fields["to"] = fields.pop("date_to")
+        return fields
+
+    def to_internal_value(self, data):
+        # 화면이 빈 칸을 보내면(?from=) 안 보낸 것으로 처리
+        data = {key: value for key, value in data.items() if value != ""}
+        return super().to_internal_value(data)
+
+    def validate(self, attrs):
+        date_from, date_to = attrs.pop("from", None), attrs.pop("to", None)
+        if date_from and date_to and date_from > date_to:
+            raise serializers.ValidationError({"to": ["종료일은 시작일과 같거나 뒤여야 합니다."]})
+
+        return {
+            "date_from": date_from,
+            "date_to": date_to,
+            "user": self._resolve_user(attrs.get("user")),
+        }
+
+    def _resolve_user(self, value):
+        """
+        누구의 기록을 볼지 → User (None 이면 전체)
+        """
+        me = self.context["request"].user
+
+        if value is None:                       # 안 보내면 본인
+            return me
+
+        if not me.is_staff:                     # 일반 사용자는 본인 번호만
+            if value != str(me.pk):
+                raise PermissionDenied(OTHER_USER_MESSAGE)
+            return me
+
+        if value == "all":                      # 관리자 : 전체
+            return None
+
+        user = User.objects.filter(pk=value).first() if value.isdigit() else None
+        if user is None:
+            raise serializers.ValidationError({"user": ["없는 회원입니다."]})
+        return user
+
+
+class ImageListSerializer(serializers.ModelSerializer):
+    """
+    [이미지 목록 1줄] 추론 시도 + 추론 결과 (실패한 검사는 결과 쪽이 null)
+    """
+
+    attempt_id = serializers.IntegerField(source="pk", read_only=True)
+    username = serializers.CharField(source="user.username", read_only=True)
+    device_code = serializers.CharField(source="device.code", read_only=True)
+    decision = serializers.CharField(source="result.decision", read_only=True)       # 결과 없으면 null
+    box_count = serializers.IntegerField(source="result.box_count", read_only=True)  # 결과 없으면 null
+
+    class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
+        model = InferenceAttempt
+        fields = [
+            "attempt_id", "requested_at", "username", "file_name", "device_code",
+            "is_device_on", "status", "error_message", "decision", "box_count",
+        ]
