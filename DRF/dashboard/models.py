@@ -38,7 +38,7 @@ class InspectionMart(models.Model):
     """
     [검사 마트] 검사 요청 1회당 1줄 (실패 포함)
     - 통계 화면용으로 여러 테이블 값을 한 줄에 펼쳐 둔 테이블
-    - 결과 쪽 컬럼은 실패했거나(전부) 박스가 0개일 때(max_confidence, top_label) NULL
+    - 결과 쪽 컬럼은 실패했거나(전부) 박스가 0개일 때(확신도 3개, top_label) NULL
     """
 
     attempt = models.OneToOneField(
