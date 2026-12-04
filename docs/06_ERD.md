@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.2 (클래스별 마트 추가, 레이크하우스 계층 표시) |
+| 버전 | v1.2.1 (클래스별 마트 · 레이크하우스 계층 표시, 07 테이블명세서와 자료형 맞춤) |
 | 작성일 | 2026-12-04 |
 | 원본 | [Lucidchart ERD](https://lucid.app/lucidchart/d7021a7f-08ac-4d83-834f-14f465c291a7/edit) |
 | 구현 | `DRF/accounts/models.py` (User), `DRF/inspections/models.py` (검사 5개), `DRF/dashboard/models.py` (원본 · 마트 2개) |
@@ -23,6 +23,7 @@
 
 - User 는 Django `AbstractUser` 를 상속합니다. ERD에는 주요 컬럼 5개만 표시하고 나머지 기본 컬럼(last_login, email 등)은 생략했습니다. 전체 컬럼은 07 테이블명세서에 있습니다.
 - 모든 선은 **PK 행 → FK 행** 으로 연결했습니다.
+- 이 테이블들 사이로 데이터가 흘러가는 순서(저장 · 조회)는 12 데이터파이프라인에 있습니다.
 
 ---
 
@@ -47,7 +48,7 @@
 | accounts | 회원가입과 로그인 | User |
 | inspections | 김치 사진을 받아 검사하고 기록을 남김 (검사 화면 `/`, 추론 API, 파일 검사, 검사 기록) | Device, AIModel, InferenceAttempt, InferenceResult, DetectionBox |
 | ai_gateway | AI 서버(FastAPI)에 이미지를 보내고 결과를 받아옴 (통로) | 없음 |
-| dashboard | 검사 데이터를 원본 · 마트로 정리하고 통계를 보여줌 | LakehouseRaw, InspectionMart, ClassMart |
+| dashboard | 검사 데이터를 원본(Bronze) · 마트로 정리하고, 이미지 조회 · 기간 분석을 보여줌 | LakehouseRaw, InspectionMart, ClassMart |
 
 ---
 
@@ -139,8 +140,8 @@ erDiagram
         bigint id PK
         bigint attempt_id FK,UK
         varchar object_uri
-        char file_sha256
-        json raw_payload
+        varchar file_sha256 "64자"
+        json raw_payload "업로드 요청 정보"
     }
     INSPECTION_MART {
         bigint id PK

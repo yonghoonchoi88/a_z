@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.2 (클래스별 마트 추가, 레이크하우스 계층 정리) |
+| 버전 | v1.2.1 (파이프라인 연결) |
 | 작성일 | 2026-12-04 |
 | 구현 | 테이블 `dashboard_inspectionmart` · `dashboard_classmart`, 함수 `dashboard/services.py` 의 `build_mart()` · `build_class_mart()` |
 
@@ -122,3 +122,4 @@
 - Silver · Gold 를 테이블로 두지 않은 이유: Silver 는 운영 테이블과 같은 데이터를 한 번 더 복사하는 셈이고, Gold 는 지금 데이터 양에서 조회할 때 계산해도 충분히 빠릅니다. 교과 그림처럼 "기존 ERD 는 그대로 두고 단계적으로 확장" 합니다.
 - 교과 실습은 각 계층을 **파일**(jsonl · parquet)로 만들지만, 우리는 원본 · 마트를 **DB 테이블**로 두었습니다. 웹 서비스에서 바로 조회하기 위해서입니다.
 - ERD 헤더에도 `Lakehouse Raw (Bronze · …)`, `Inspection Mart (Mart · …)`, `Class Mart (Mart · …)` 로 표시했습니다.
+- 계층 사이로 데이터가 흐르는 순서는 12 데이터파이프라인 1장 그림에 있습니다.
