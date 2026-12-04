@@ -16,7 +16,7 @@ def save_raw(attempt: InferenceAttempt, image_file) -> LakehouseRaw:
     [원본 저장 · Bronze] 업로드 이미지 1장 → 파일 1개 + 원본 1줄
 
     - 파일 : media/raw/YYYY/MM/DD/<추론 번호>_<원래 파일명>  (날짜는 한국시간)
-      → 추론 번호를 붙여서 같은 이름의 파일이 겹치지 않음
+    → 추론 번호를 붙여서 같은 이름의 파일이 겹치지 않음
     - 파일을 쓰면서 SHA-256 해시를 같이 계산 (한 번만 읽음)
     - raw_payload : 업로드 요청 정보 그대로 (파일명, 크기, 형식)
     """
@@ -70,7 +70,7 @@ def build_mart(attempt: InferenceAttempt) -> InspectionMart:
     [마트 만들기] 추론 시도 1건 → 검사 마트 1줄
 
     - 여러 테이블(추론 시도 · User · Device · AI · 추론 결과 · 상세 결과)의 값을
-      한 줄로 펼쳐서 저장합니다.
+    한 줄로 펼쳐서 저장합니다.
     - 같은 시도로 다시 부르면 새로 만들지 않고 덮어씁니다. (update_or_create)
     - 실패한 시도는 결과 쪽 컬럼이 전부 NULL, 박스 0개면 확신도 3개 · top_label 이 NULL 입니다.
     """

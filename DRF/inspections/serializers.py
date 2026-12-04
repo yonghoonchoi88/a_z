@@ -16,7 +16,7 @@ class InferenceRequestSerializer(serializers.Serializer):
 
     - image       : 이미지 파일 (필수)
     → ImageField 가 Pillow 로 실제로 열어서 이미지가 맞는지 검사
-    - device_code : 검사한 장치 코드 (선택, 없으면 web-upload)
+    - device_code : 검사한 장치 코드 (선택, 없으면 web-upload) → 검사 후 Device 객체
     """
 
     image = serializers.ImageField()
