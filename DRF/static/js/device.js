@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const deviceStateText = document.getElementById("deviceStateText");
     const deviceHint = document.getElementById("deviceHint");
 
-    let devices = [];      // [{code, name, type, is_device_on}, ...]
+    let devices = [];      // [{code, name, type, is_device_on, can_turn_off}, ...]
     let isStaff = false;   // 관리자만 켜기/끄기 가능
 
     // 지금 드롭다운에서 고른 장치
@@ -36,10 +36,15 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!device) return;
 
         deviceOnToggle.checked = device.is_device_on;
-        deviceOnToggle.disabled = !isStaff;
+        deviceOnToggle.disabled = !isStaff || !device.can_turn_off;
         deviceStateText.textContent = device.is_device_on ? "켜짐" : "꺼짐";
         deviceStateText.className = device.is_device_on ? "state-on" : "state-off";
-        deviceHint.textContent = isStaff ? "" : "켜짐/꺼짐은 관리자만 바꿀 수 있습니다.";
+
+        if (!device.can_turn_off) {
+            deviceHint.textContent = "웹 업로드는 항상 사용 가능합니다.";
+        } else {
+            deviceHint.textContent = isStaff ? "" : "켜짐/꺼짐은 관리자만 바꿀 수 있습니다.";
+        }
 
         notifyDeviceChanged();
     }

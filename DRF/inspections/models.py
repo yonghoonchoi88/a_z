@@ -4,6 +4,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+# 웹 업로드를 끄려고 할 때 보여 줄 문장 (DB 규칙 · 관리자 화면 · API 가 같이 사용)
+DEVICE_ONLY_CAMERA_MESSAGE = "웹 업로드는 끌 수 없습니다. 카메라만 켜고 끌 수 있습니다."
 
 # ─────────────────────────────────────────────
 # 기준 정보 (먼저 등록해 두고 계속 재사용)
@@ -34,19 +36,26 @@ class Device(models.Model):
             models.CheckConstraint(
                 condition=Q(type="camera") | Q(is_device_on=True),
                 name="device_only_camera_can_turn_off",
-                violation_error_message="웹 업로드는 끌 수 없습니다. 카메라만 켜고 끌 수 있습니다.",
+                violation_error_message=DEVICE_ONLY_CAMERA_MESSAGE,
             ),
         ]
 
     def __str__(self):
         return f"{self.code} ({self.name})"
 
+    @property
+    def can_turn_off(self):
+        """
+        끌 수 있는 장치인가? → 카메라만 True (규칙은 여기 한 곳에서만 정함)
+        """
+        return self.type == self.Type.CAMERA
+
     def clean(self):
         """
         관리자 화면 등 폼에서 저장할 때 검사 (DB 규칙과 같은 내용을 친절한 메시지로)
         """
-        if self.type != self.Type.CAMERA and not self.is_device_on:
-            raise ValidationError({"is_device_on": "웹 업로드는 끌 수 없습니다. 카메라만 켜고 끌 수 있습니다."})
+        if not self.is_device_on and not self.can_turn_off:
+            raise ValidationError({"is_device_on": DEVICE_ONLY_CAMERA_MESSAGE})
 
 
 class AIModel(models.Model):

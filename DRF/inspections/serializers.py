@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Device
+from .models import DEVICE_ONLY_CAMERA_MESSAGE, Device
 
 
 # 업로드 최대 용량 (10MB)
@@ -44,9 +44,23 @@ class InferenceRequestSerializer(serializers.Serializer):
 class DeviceSerializer(serializers.ModelSerializer):
     """
     장치 목록 · 상태 (화면의 장치 선택 드롭다운 · 켜짐/꺼짐 체크박스)
+    - can_turn_off : 끌 수 있는 장치인지 (화면이 체크박스를 켤지 판단, 모델 규칙을 그대로 전달)
     """
+
+    can_turn_off = serializers.BooleanField(read_only=True)
 
     class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
         model = Device
-        fields = ["code", "name", "type", "is_device_on"]
+        fields = ["code", "name", "type", "is_device_on", "can_turn_off"]
         read_only_fields = ["code", "name", "type"]
+
+    def validate_is_device_on(self, value):
+        """
+        카메라만 끌 수 있음 (웹 업로드는 항상 켜짐)
+        → DB 규칙에 걸려 500 이 나기 전에 400 + 한글 메시지로 돌려줌
+        """
+        device = self.instance
+        if device is not None and not value and not device.can_turn_off:
+            raise serializers.ValidationError(DEVICE_ONLY_CAMERA_MESSAGE)
+
+        return value
