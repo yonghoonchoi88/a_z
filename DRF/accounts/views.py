@@ -111,25 +111,24 @@ def logout_api(request):
     return Response({"message": "로그아웃 되었습니다."}, status=status.HTTP_200_OK)
 
 
-@api_view(["GET"])
-@permission_classes([AllowAny])
-def me_api(request):
+class MeView(APIView):
     """
-    [로그인 상태 확인]
+    [내 정보 · 로그인 상태 확인] JWT STEP 06
     GET /accounts/api/me/
 
-    - 화면이 처음 열릴 때 로그인 되어 있는지 확인
-    - 로그인 안 되어 있어도 에러가 아니라 is_authenticated: false 로 응답
+    - 화면이 처음 열릴 때 · 로그인 직후 호출 (Authorization: Bearer <access>)
+    - JWTAuthentication 이 토큰을 검증해서 request.user 에 사용자를 넣어 줌
+    - 토큰 없음 · 만료 · 잘못됨 → 401
     """
-    if request.user.is_authenticated:
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
         return Response({
-            "is_authenticated": True,
-            "id": request.user.id,
+            "id": request.user.pk,
             "username": request.user.username,
             "is_staff": request.user.is_staff,   # 관리자면 화면에서 장치 켜기/끄기 가능
         })
-
-    return Response({"is_authenticated": False})
 
 
 @api_view(["GET"])

@@ -146,11 +146,11 @@ AUTH_USER_MODEL = 'accounts.User'
 # DRF 기본 설정
 # - JWT STEP 04: JWTAuthentication 추가 (Authorization: Bearer <access>)
 # - SessionAuthentication 은 화면이 JWT 로 다 바뀔 때까지(STEP 10) 함께 둠
+# - API 인증은 JWT 만 사용 (Authorization: Bearer <access>) · JWT STEP 06
 #   (관리자 화면 /admin/ 은 DRF 설정과 상관없이 계속 세션 로그인)
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
-        "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.AllowAny",

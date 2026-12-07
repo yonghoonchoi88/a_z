@@ -1,85 +1,9 @@
+// ==============================
+// 로그아웃 (세션 방식 · JWT STEP 10 에서 logout.js 로 옮기고 이 파일은 삭제)
+// - 로그인 · 로그인 상태 확인 · 화면 바꾸기는 login.js 로 옮김 (JWT STEP 05 · 06)
+// ==============================
 document.addEventListener("DOMContentLoaded", function () {
-    const usernameInput = document.getElementById("username");
-    const passwordInput = document.getElementById("password");
-
-    const loginBtn = document.getElementById("loginBtn");
     const logoutBtn = document.getElementById("logoutBtn");
-
-    const loginBox = document.getElementById("loginBox");
-    const userBox = document.getElementById("userBox");
-    const userName = document.getElementById("userName");
-
-    // ------------------------------
-    // 로그인 상태에 따라 화면 바꾸기
-    // ------------------------------
-    function renderAuth(isAuthenticated, username = "", isStaff = false) {
-        if (isAuthenticated) {
-            loginBox.style.display = "none";
-            userBox.style.display = "block";
-            userName.textContent = username;
-        } else {
-            loginBox.style.display = "block";
-            userBox.style.display = "none";
-            userName.textContent = "";
-        }
-
-        // inference.js · device.js 에 알림 → ② 버튼 켜고 끄기, ⑥ 장치 목록
-        notifyAuthChanged(isAuthenticated, username, isStaff);
-    }
-
-    // ID / PW 입력값 가져오기 (비어 있으면 null)
-    function getIdPw() {
-        const username = usernameInput.value.trim();
-        const password = passwordInput.value;
-
-        if (!username || !password) {
-            alert("ID와 PW를 입력해주세요.");
-            return null;
-        }
-        return { username, password };
-    }
-
-    // ------------------------------
-    // 화면 처음 열릴 때 로그인 상태 확인
-    // GET /accounts/api/me/
-    // ------------------------------
-    async function checkLogin() {
-        try {
-            const response = await api.get("/accounts/api/me/");
-            renderAuth(response.data.is_authenticated, response.data.username, response.data.is_staff);
-        } catch (error) {
-            console.error("로그인 상태 확인 실패:", error.response?.data || error);
-            renderAuth(false);
-        }
-    }
-
-
-    // ------------------------------
-    // ④ 로그인
-    // POST /accounts/api/login/
-    // ------------------------------
-    async function doLogin() {
-        const payload = getIdPw();
-        if (!payload) return;
-
-        try {
-            const response = await api.post("/accounts/api/login/", payload);
-            passwordInput.value = "";
-            renderAuth(true, response.data.username, response.data.is_staff);
-        } catch (error) {
-            console.error("로그인 실패:", error.response?.data || error);
-            alert("로그인 실패: " + getErrorMessage(error));
-        }
-    }
-
-    loginBtn.addEventListener("click", doLogin);
-
-    // PW 입력칸에서 Enter 키 → 로그인
-    passwordInput.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") {
-            doLogin();
-        }
-    });
 
     // ------------------------------
     // 로그아웃
@@ -91,8 +15,6 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (error) {
             console.error("로그아웃 실패:", error.response?.data || error);
         }
-        renderAuth(false);
+        renderAuth(false);   // login.js
     });
-
-    checkLogin();
 });
