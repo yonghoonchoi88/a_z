@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.7 (문서 통합: 옛 `06_ERD.md` + `08_DataMart설계서.md` 1 · 2 · 5장 + `11_설계변경이력.md` 다음 변경 후보를 정리표 6장 순서로. 내용은 v1.2.1 그대로, 2장 개념 ERD 만 새로) |
+| 버전 | v1.7 |
 | 작성일 | 2026-12-07 |
 | 원본 | [Lucidchart ERD](https://lucid.app/lucidchart/d7021a7f-08ac-4d83-834f-14f465c291a7/edit) |
 | 구현 | `DRF/accounts/models.py` (User), `DRF/inspections/models.py` (검사 5개), `DRF/dashboard/models.py` (원본 · 마트 2개) |

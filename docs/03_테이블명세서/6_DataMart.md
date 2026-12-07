@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 문서 | 03 테이블명세서 — [목차](README.md) |
-| 버전 | v1.7 (옛 `07_테이블명세서.md` 8 · 9장 + `08_DataMart설계서.md` 3 · 4장을 옮김 · 내용은 v1.2.1 그대로) |
+| 버전 | v1.7 |
 | 작성일 | 2026-12-07 |
 | 구현 | 테이블 `dashboard_inspectionmart` · `dashboard_classmart`, 함수 `dashboard/services.py` 의 `build_mart()` · `build_class_mart()` |
 | 관련 문서 | [02 ERD 6장 Data Mart 구조](../02_ERD.md) · 4_KPI · 7_데이터매핑 3 · 4장 |

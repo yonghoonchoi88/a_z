@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 문서 | 03 테이블명세서 — [목차](README.md) |
-| 버전 | v1.7 (옛 `07_테이블명세서.md` 1 ~ 6 · 10 · 11장을 옮김 · 내용은 v1.2.1 그대로) |
+| 버전 | v1.7 |
 | 작성일 | 2026-12-07 |
 | 기준 | `DRF/accounts`, `DRF/inspections`, `DRF/dashboard` 의 models.py 에서 추출 |
 | DB | 현재 SQLite (개발용) · 운영 PostgreSQL 기준 자료형으로 표기 |
