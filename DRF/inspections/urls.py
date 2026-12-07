@@ -6,11 +6,11 @@ urlpatterns = [
     path("", views.main_page, name="main-page"),
 
     # POST /inspections/api/inference/ → AI 추론
-    path("inspections/api/inference/", views.inference_api, name="inference-api"),
+    path("inspections/api/inference/", views.InferenceView.as_view(), name="inference-api"),
 
     # GET /inspections/api/devices/ → 장치 목록 (드롭다운)
-    path("inspections/api/devices/", views.device_list_api, name="device-list-api"),
+    path("inspections/api/devices/", views.DeviceListView.as_view(), name="device-list-api"),
 
     # PATCH /inspections/api/devices/<code>/ → 장치 켜기 / 끄기 (관리자만)
-    path("inspections/api/devices/<str:code>/", views.device_state_api, name="device-state-api"),
+    path("inspections/api/devices/<str:code>/", views.DeviceStateView.as_view(), name="device-state-api"),
 ]
