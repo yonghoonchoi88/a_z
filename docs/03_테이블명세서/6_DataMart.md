@@ -6,13 +6,13 @@
 | 버전 | v1.7 (옛 `07_테이블명세서.md` 8 · 9장 + `08_DataMart설계서.md` 3 · 4장을 옮김 · 내용은 v1.2.1 그대로) |
 | 작성일 | 2026-12-07 |
 | 구현 | 테이블 `dashboard_inspectionmart` · `dashboard_classmart`, 함수 `dashboard/services.py` 의 `build_mart()` · `build_class_mart()` |
-| 관련 문서 | [02 ERD 6장 Data Mart 구조](../02_ERD.md) · 4_KPI · 7_데이터매핑 3 · 4장 (옛 번호는 통합 10단계에서 새 문서 링크로 바뀜) |
+| 관련 문서 | [02 ERD 6장 Data Mart 구조](../02_ERD.md) · 4_KPI · 7_데이터매핑 3 · 4장 |
 
 ---
 
 ## 1. `dashboard_inspectionmart` — 검사 마트 (Mart)
 
-Grain: 검사 요청 1회당 1줄 (실패 포함) · 통계 화면용으로 여러 테이블 값을 펼쳐 둔 테이블 · 출처는 09 데이터매핑정의서
+Grain: 검사 요청 1회당 1줄 (실패 포함) · 통계 화면용으로 여러 테이블 값을 펼쳐 둔 테이블 · 출처는 [03 · 7_데이터매핑](7_데이터매핑.md)
 
 | 컬럼명 | PostgreSQL 자료형 | 키 | NULL | 설명 |
 | --- | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ Grain: 검사 요청 1회당 1줄 (실패 포함) · 통계 화면용으로 여�
 
 ## 2. `dashboard_classmart` — 클래스별 마트 (Mart)
 
-Grain: 검사 1회 × 검출된 클래스 1종당 1줄 · 박스가 있는 클래스만 줄이 생김 (실패 · 박스 0개면 0줄 → 모든 컬럼 NOT NULL) · 출처는 09 데이터매핑정의서
+Grain: 검사 1회 × 검출된 클래스 1종당 1줄 · 박스가 있는 클래스만 줄이 생김 (실패 · 박스 0개면 0줄 → 모든 컬럼 NOT NULL) · 출처는 [03 · 7_데이터매핑](7_데이터매핑.md)
 
 | 컬럼명 | PostgreSQL 자료형 | 키 | NULL | 설명 |
 | --- | --- | --- | --- | --- |
@@ -110,5 +110,5 @@ Grain: 검사 1회 × 검출된 클래스 1종당 1줄 · 박스가 있는 클�
 | 전체 평균 확신도 (박스 가중) | `InspectionMart.objects.aggregate(s=Sum(F("avg_confidence") * F("box_count")), n=Sum("box_count"))` → `s ÷ n` |
 | 클래스별 개수 · 확신도 | `ClassMart.objects.values("label").annotate(boxes=Sum("box_count"), conf_sum=Sum(F("avg_confidence") * F("box_count")), max_conf=Max("max_confidence"), min_conf=Min("min_confidence"))` → 평균 = `conf_sum ÷ boxes` |
 
-- `KST = zoneinfo.ZoneInfo("Asia/Seoul")` · 계산 규칙은 05 KPI정의서를 따릅니다.
+- `KST = zoneinfo.ZoneInfo("Asia/Seoul")` · 계산 규칙은 [03 · 4_KPI](4_KPI.md)를 따릅니다.
 - 여러 검사의 평균을 낼 때는 `avg_confidence` 를 그냥 평균내지 않고 **박스 수로 가중**합니다. 박스 1개짜리 검사와 10개짜리 검사를 같은 무게로 보지 않기 위해서입니다.

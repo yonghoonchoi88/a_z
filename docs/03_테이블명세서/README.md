@@ -28,16 +28,16 @@
 
 ## 2. 테이블 ↔ 기능 · KPI · 파이프라인 대응
 
-어느 기능(01)이 어느 테이블을 쓰고, 어느 KPI(05)를 계산하며, 파이프라인(12)의 어느 단계에서 만들어지는지 정리한 표입니다.
+어느 기능([01 기능정의서](../01_기능정의서.md))이 어느 테이블을 쓰고, 어느 KPI([4_KPI](4_KPI.md))를 계산하며, 파이프라인([06 · 2_기능구현파이프라인](../06_실행검증및연결도/2_기능구현파이프라인.md) 6장)의 어느 단계에서 만들어지는지 정리한 표입니다.
 
-| 테이블 | 만드는 단계 (12) | 쓰는 기능 (01) | 계산하는 KPI (05) |
+| 테이블 | 만드는 단계 (06 · 2_기능구현파이프라인) | 쓰는 기능 (01) | 계산하는 KPI (4_KPI) |
 | --- | --- | --- | --- |
 | accounts_user | 회원가입 | F-01 ~ F-03, F-21 (회원 선택) | - (회원은 마트 `username` 으로 셈) |
 | inspections_device | 관리자 등록 · 데이터 마이그레이션 | F-11, F-18, F-19, F-20 | - (마트 `device_code` 로 셈, F-23) |
 | inspections_aimodel | 관리자 등록 · 데이터 마이그레이션 | F-12 | - (마트 `model_key` 로 셈, F-23) |
 | inspections_inferenceattempt | P5 | F-07, F-09 (목록), F-10 (상세 · 실패 이유), F-20 | - |
-| inspections_inferenceresult | P7 (성공만) | F-05, F-07, F-09, F-10 | 이미지 1장 지표: 판정 · 박스 수 · 최고 확신도 (05 4장) |
-| inspections_detectionbox | P7 (성공만) | F-05, F-07, F-10 (박스 그리기) | 이미지 1장 지표: 최저 · 평균 · 클래스별 (05 4장) |
+| inspections_inferenceresult | P7 (성공만) | F-05, F-07, F-09, F-10 | 이미지 1장 지표: 판정 · 박스 수 · 최고 확신도 ([03 · 4_KPI 4장](4_KPI.md)) |
+| inspections_detectionbox | P7 (성공만) | F-05, F-07, F-10 (박스 그리기) | 이미지 1장 지표: 최저 · 평균 · 클래스별 ([03 · 4_KPI 4장](4_KPI.md)) |
 | dashboard_lakehouseraw | P6 (Bronze) | F-08, F-10, F-22 | - |
-| dashboard_inspectionmart | P8 (Mart) | F-13, F-14, F-23 | 기간 분석 검사 단위 KPI (05 1장) |
-| dashboard_classmart | P9 (Mart) | F-15 | 기간 분석 클래스 단위 KPI (05 1장) |
+| dashboard_inspectionmart | P8 (Mart) | F-13, F-14, F-23 | 기간 분석 검사 단위 KPI ([03 · 4_KPI 1장](4_KPI.md)) |
+| dashboard_classmart | P9 (Mart) | F-15 | 기간 분석 클래스 단위 KPI ([03 · 4_KPI 1장](4_KPI.md)) |

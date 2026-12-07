@@ -7,7 +7,7 @@
 | 작성일 | 2026-12-07 |
 | 기준 | `DRF/accounts`, `DRF/inspections`, `DRF/dashboard` 의 models.py 에서 추출 |
 | DB | 현재 SQLite (개발용) · 운영 PostgreSQL 기준 자료형으로 표기 |
-| 관련 문서 | [02 ERD](../02_ERD.md) · 5_Lakehouse · 6_DataMart (원본 · 마트 테이블) (옛 번호는 통합 10단계에서 새 문서 링크로 바뀜) |
+| 관련 문서 | [02 ERD](../02_ERD.md) · 5_Lakehouse · 6_DataMart (원본 · 마트 테이블) |
 
 ---
 
@@ -115,7 +115,7 @@ Grain: 검출된 이물 1개당 1줄
 | --- | --- | --- | --- | --- |
 | id | BIGINT | PK | 불가 | 박스 번호 |
 | result_id | BIGINT | FK → inspections_inferenceresult.id | 불가 | 추론 결과 |
-| label | VARCHAR(50) |  | 불가 | 클래스 이름 (7종, 04 데이터정의서 참고) |
+| label | VARCHAR(50) |  | 불가 | 클래스 이름 (7종, [03 · 2_데이터정의](2_데이터정의.md) 참고) |
 | confidence | DOUBLE PRECISION |  | 불가 | 박스 확신도 0~1 |
 | x1 | DOUBLE PRECISION |  | 불가 | 왼쪽 위 x (원본 이미지 픽셀) |
 | y1 | DOUBLE PRECISION |  | 불가 | 왼쪽 위 y |
