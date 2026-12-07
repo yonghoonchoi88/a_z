@@ -41,17 +41,3 @@ class SignupSerializer(serializers.Serializer):
             password=validated_data["password"],
         )
 
-
-class LoginSerializer(serializers.Serializer):
-    """
-    로그인용 Serializer
-    - ID / PW 가 들어왔는지만 검사
-    - 실제 ID / PW 확인은 view 에서 authenticate() 로 처리
-    """
-
-    username = serializers.CharField()
-
-    password = serializers.CharField(
-        write_only=True,
-        style={"input_type": "password"},
-    )

@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const userName = document.getElementById("userName");
 
     // ------------------------------
-    // 로그인 상태에 따라 화면 바꾸기 (auth.js 로그아웃도 사용)
+    // 로그인 상태에 따라 화면 바꾸기 (logout.js · api.js 도 사용)
     // ------------------------------
     function renderAuth(isAuthenticated, username = "", isStaff = false) {
         if (isAuthenticated) {
