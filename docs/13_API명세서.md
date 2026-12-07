@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.5 (JWT 인증 · 실제 응답으로 확인) |
+| 버전 | v1.6.2 (JWT 인증 · 실제 응답으로 확인 · 5-1 이미지 목록 페이지 나누기) |
 | 작성일 | 2026-12-07 |
 | 범위 | DRF API 12개 (모두 구현) + FastAPI 내부 API 2개 |
 | 기준 | 상태 코드 · 오류 문장은 실제 코드에 요청을 보내 받은 그대로 (2026-12-04 실행, 인증 부분은 2026-12-07 JWT 로 다시 실행). 5-4 응답 예시는 10 데이터검증시나리오 9장 실행 결과 그대로. 그 밖의 성공 응답 값(파일명 · 크기 · 번호 등)은 예시 |
@@ -310,14 +310,16 @@ JSON 만 · `Authorization: Bearer` 필요
 | 403 | 일반 사용자가 다른 회원 번호 또는 `all` | `{"detail": "다른 회원의 기록은 볼 수 없습니다."}` |
 | 401 | 토큰 없음 (만료 · 잘못된 토큰은 3-4 의 `token_not_valid` 응답) | `{"detail": "자격 인증 데이터가 제공되지 않았습니다."}` |
 
-### 5-1. 이미지 목록 `GET /dashboard/api/images/?from=&to=&user=` ✅
+### 5-1. 이미지 목록 `GET /dashboard/api/images/?from=&to=&user=&page=&page_size=` ✅
 
-최신순. 실패한 검사도 포함합니다. 읽는 테이블: 추론 시도 · 추론 결과 (12 R1)
+최신순. 실패한 검사도 포함합니다. 15건씩 페이지로 나눕니다. (v1.6.2) 읽는 테이블: 추론 시도 · 추론 결과 (12 R1)
 
 ```json
 // 200
 {
   "count": 4,
+  "next": null,
+  "previous": null,
   "results": [
     {
       "attempt_id": 4,
@@ -348,7 +350,20 @@ JSON 만 · `Authorization: Bearer` 필요
 ```
 
 - 화면 배지: `status = FAILED` → **실패** (이유 = `error_message`), `decision = OK` → 정상, `NG` → 이물 검출
-- 지금은 페이지를 나누지 않습니다. 기록이 많아지면 페이지 나누기를 추가합니다.
+- `count` 는 이 페이지가 아니라 조회 조건에 맞는 **전체** 건수입니다. 페이지 수 = `count ÷ page_size` 올림.
+- `next` · `previous` 는 다음 · 이전 페이지 주소 (없으면 `null`). 화면은 이 주소 대신 `page` 번호로 요청합니다.
+
+| 파라미터 | 형식 | 기본값 | 규칙 |
+| --- | --- | --- | --- |
+| page | 1 이상 정수 | 1 | 조회 조건(5-0)과 함께 보냄 |
+| page_size | 정수 | 15 | 최대 50 (더 크게 보내도 50) |
+
+| 코드 | 경우 | 응답 |
+| --- | --- | --- |
+| 404 | 없는 페이지 (`page=99`) · 숫자가 아님 (`page=abc`) | `{"detail": "페이지가 유효하지 않습니다."}` |
+
+- 결과가 0건이어도 `page=1` 은 200 (`count: 0`, `results: []`) 입니다.
+- 페이지 나누기 클래스: `dashboard/paginations.py` 의 `ImagePageNumberPagination` (수업 Django review 상품 목록 페이지네이션과 같은 방식). `settings.py` 의 `DEFAULT_PAGINATION_CLASS` 는 쓰지 않습니다. (`APIView` 에는 적용되지 않음 → view 안에서 직접 호출)
 
 ### 5-2. 이미지 1장 상세 `GET /dashboard/api/images/<attempt_id>/` ✅
 

@@ -6,6 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .paginations import ImagePageNumberPagination
 from .serializers import OTHER_USER_MESSAGE, ImageDetailSerializer, ImageListSerializer, RecordQuerySerializer
 from .services import get_attempt_detail, list_attempts, raw_file, summarize
 
@@ -37,11 +38,12 @@ def _get_visible_attempt(request, attempt_id, not_found_message):
 class ImageListView(APIView):
     """
     [이미지 목록] F-09 · F-21
-    GET /dashboard/api/images/?from=YYYY-MM-DD&to=YYYY-MM-DD&user=<회원 번호 | all>
+    GET /dashboard/api/images/?from=YYYY-MM-DD&to=YYYY-MM-DD&user=<회원 번호 | all>&page=1&page_size=15
 
     - 로그인 후 사용 가능 (JWT · IsAuthenticated) · 실패한 검사도 포함 · 최신순
     - 조회 조건 검사(400 · 403)는 RecordQuerySerializer, 조회는 services.list_attempts
     (일반 사용자는 본인 것만 · 남의 번호나 all 은 403)
+    - 한 페이지 15건 (paginations.py) · count 는 전체 건수 · 없는 페이지는 404
     """
 
     permission_classes = [IsAuthenticated]
@@ -51,9 +53,12 @@ class ImageListView(APIView):
         query.is_valid(raise_exception=True)
 
         attempts = list_attempts(**query.validated_data)
-        results = ImageListSerializer(attempts, many=True).data
 
-        return Response({"count": len(results), "results": results})
+        paginator = ImagePageNumberPagination()
+        page = paginator.paginate_queryset(attempts, request, view=self)
+        results = ImageListSerializer(page, many=True).data
+
+        return paginator.get_paginated_response(results)
 
 
 class ImageDetailView(APIView):

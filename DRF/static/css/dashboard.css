@@ -199,3 +199,18 @@ STEP 04-2 : 조회 결과 표시
 .dash-image-box canvas {
     max-width: 100%;
 }
+
+
+/* ⑱ 페이지 이동 : [이전] 1 / 3 [다음] · STEP 04-4 */
+.dash-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.dash-pager .btn {
+    flex: none;
+    min-width: 64px;
+}

@@ -4,6 +4,7 @@
 // - 04-1 화면 열기 (SCR-002-F01) : 로그인 확인 · 관리자면 ⑩ 회원 목록
 // - 04-2 조회 (SCR-002-F02) : ⑪ 이미지 목록 · ⑭ ⑮ ⑯ 기간 분석
 // - 04-3 상세 (SCR-002-F03 · F04) : ⑪ 줄 click → ⑫ 원본 + 박스 · ⑬ 상세 지표
+// - 04-4 페이지 이동 (SCR-002-F06) : ⑱ 이전 · 다음 (15건씩)
 // 글자는 모두 textContent 로 넣음 (15 공통개발규약 5장)
 // ==============================
 document.addEventListener("DOMContentLoaded", function () {
@@ -13,6 +14,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const dashMessage = document.getElementById("dashMessage");
     const listCount = document.getElementById("listCount");
     const imageList = document.getElementById("imageList");
+    const prevPageBtn = document.getElementById("prevPageBtn");
+    const nextPageBtn = document.getElementById("nextPageBtn");
+    const pageInfo = document.getElementById("pageInfo");
     const detailPlaceholder = document.getElementById("detailPlaceholder");
     const detailFileName = document.getElementById("detailFileName");
     const detailCanvas = document.getElementById("detailCanvas");
@@ -30,6 +34,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let isStaff = false;   // 관리자면 ⑩ 회원 선택 · user 조건을 보냄
     let currentId = null;   // 마지막으로 고른 검사 번호 (늦게 온 이전 응답은 그리지 않음)
+
+    const PAGE_SIZE = 15;   // ⑱ 한 페이지 건수 (서버 paginations.py 와 같게)
+    let lastQuery = {};     // 마지막으로 조회에 성공한 조건 (페이지를 넘겨도 같은 조건)
+    let currentPage = 1;
+    let totalPages = 1;
 
     // ------------------------------
     // 표시용 도우미
@@ -98,15 +107,19 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ------------------------------
-    // ⑪ 이미지 목록 (SCR-002-F02)
-    // GET /dashboard/api/images/
+    // ⑪ 이미지 목록 (SCR-002-F02) — 한 페이지씩
+    // GET /dashboard/api/images/?...&page=&page_size=15
     // ------------------------------
-    async function loadList() {
-        const response = await api.get("/dashboard/api/images/", { params: queryParams() });
+    async function loadList(query, page) {
+        const response = await api.get("/dashboard/api/images/", {
+            params: { ...query, page: page, page_size: PAGE_SIZE },
+        });
         const items = response.data.results;
-        const showUser = isStaff && userSelect.value === "all";   // 전체 조회면 회원 이름도
+        const showUser = query.user === "all";   // 관리자 전체 조회면 회원 이름도
 
-        listCount.textContent = response.data.count;
+        listCount.textContent = response.data.count;   // 이 페이지가 아니라 전체 건수
+        currentPage = page;
+        totalPages = Math.max(1, Math.ceil(response.data.count / PAGE_SIZE));
         imageList.replaceChildren();
 
         if (!items.length) {
@@ -196,8 +209,8 @@ document.addEventListener("DOMContentLoaded", function () {
         classes.forEach((c) => classTable.appendChild(classRow(c)));
     }
 
-    async function loadSummary() {
-        const response = await api.get("/dashboard/api/summary/", { params: queryParams() });
+    async function loadSummary(query) {
+        const response = await api.get("/dashboard/api/summary/", { params: query });
         const { inspection, rates, daily, classes } = response.data;
 
         renderCards(inspection, rates);
@@ -205,35 +218,79 @@ document.addEventListener("DOMContentLoaded", function () {
         renderClasses(classes);
     }
 
+    // 맨 위 줄은 자동으로 상세 (0건이면 ⑫ ⑬ 비움)
+    function selectFirstRow() {
+        const firstRow = imageList.querySelector("tr[data-id]");
+        if (firstRow) {
+            loadDetail(firstRow.dataset.id);
+        } else {
+            clearDetail("");
+        }
+    }
+
+    // 조회 · 페이지 이동이 실패했을 때
+    function showSearchError(error) {
+        if (error.response?.status === 401) {   // 재발급도 실패
+            showLoginNotice();
+            return;
+        }
+        console.error("조회 실패:", error.response?.data || error);
+        dashMessage.textContent = `조회 실패: ${getErrorMessage(error)}`;
+    }
+
     // ------------------------------
-    // ⑨ 조회 (SCR-002-F02) — 목록과 기간 분석을 함께
+    // ⑨ 조회 (SCR-002-F02) — 목록 1페이지와 기간 분석을 함께
     // ------------------------------
     async function search() {
+        const query = queryParams();
         dashMessage.textContent = "";
         searchBtn.disabled = true;   // 조회 중 중복 클릭 막기
+        setPagerBusy();
 
         try {
-            await Promise.all([loadList(), loadSummary()]);
-
-            const firstRow = imageList.querySelector("tr[data-id]");
-            if (firstRow) {
-                loadDetail(firstRow.dataset.id);   // 맨 위 줄은 자동으로 상세
-            } else {
-                clearDetail("");   // 0건 → ⑫ ⑬ 비움
-            }
+            await Promise.all([loadList(query, 1), loadSummary(query)]);
+            lastQuery = query;   // 성공한 조건만 기억 (⑱ 이 사용)
+            selectFirstRow();
         } catch (error) {
-            if (error.response?.status === 401) {   // 재발급도 실패
-                showLoginNotice();
-                return;
-            }
-            console.error("조회 실패:", error.response?.data || error);
-            dashMessage.textContent = `조회 실패: ${getErrorMessage(error)}`;
+            showSearchError(error);
         } finally {
             searchBtn.disabled = false;
+            renderPager();
         }
     }
 
     searchBtn.addEventListener("click", search);
+
+    // ------------------------------
+    // ⑱ 페이지 이동 (SCR-002-F06) — 목록만 다시 받음 (기간 분석은 기간 전체라 그대로)
+    // ------------------------------
+    function renderPager() {
+        pageInfo.textContent = `${currentPage} / ${totalPages}`;
+        prevPageBtn.disabled = currentPage <= 1;
+        nextPageBtn.disabled = currentPage >= totalPages;
+    }
+
+    function setPagerBusy() {   // 받는 중에는 두 버튼 모두 막기 (중복 클릭 막기)
+        prevPageBtn.disabled = true;
+        nextPageBtn.disabled = true;
+    }
+
+    async function goPage(page) {
+        dashMessage.textContent = "";
+        setPagerBusy();
+
+        try {
+            await loadList(lastQuery, page);   // 입력칸이 바뀌었어도 마지막 조회 조건 그대로
+            selectFirstRow();
+        } catch (error) {
+            showSearchError(error);
+        } finally {
+            renderPager();
+        }
+    }
+
+    prevPageBtn.addEventListener("click", () => goPage(currentPage - 1));
+    nextPageBtn.addEventListener("click", () => goPage(currentPage + 1));
 
     // ------------------------------
     // ⑫ ⑬ 상세 (SCR-002-F03 · F04)
