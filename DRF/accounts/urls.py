@@ -8,5 +8,5 @@ urlpatterns = [
     path("api/token/", TokenObtainPairView.as_view(), name="token-obtain-api"),   # POST JWT 로그인 → access · refresh
     path("api/logout/", views.logout_api, name="logout-api"),                     # POST 로그아웃
     path("api/me/", views.MeView.as_view(), name="me-api"),                       # GET  내 정보 · 로그인 상태 확인 (JWT)
-    path("api/users/", views.user_list_api, name="user-list-api"),                # GET  회원 목록 (관리자)
+    path("api/users/", views.UserListView.as_view(), name="user-list-api"),                # GET  회원 목록 (관리자)
 ]
