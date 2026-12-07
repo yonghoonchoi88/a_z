@@ -85,10 +85,10 @@ a_z/
 
 ## 6. 실제 구현 화면
 
-| SCR-001 메인 화면 `/` | SCR-002 검사 기록 · 분석 `/dashboard/` |
-| --- | --- |
-| ![메인 화면](docs/images/screen_main_real.png) | ![검사 기록 · 분석 화면](docs/images/screen_dashboard_real.png) |
-| 회원가입 · 로그인 · 이미지 불러오기 · AI 추론 · 검사 장치 · 결과 | 기간 · 회원 선택(관리자) · 이미지 목록(15건씩) · 원본 위 박스 · 상세 지표 · 기간 분석 |
+| SCR-001 메인 화면 `/` | SCR-002 검사 기록 · 분석 `/dashboard/` | SCR-003 관리자 화면 `/admin/` |
+| --- | --- | --- |
+| ![메인 화면](docs/images/screen_main_real.png) | ![검사 기록 · 분석 화면](docs/images/screen_dashboard_real.png) | ![관리자 화면](docs/images/screen_admin_real.png) |
+| 회원가입 · 로그인 · 이미지 불러오기 · AI 추론 · 검사 장치 · 결과 | 기간 · 회원 선택(관리자) · 이미지 목록(15건씩) · 원본 위 박스 · 상세 지표 · 기간 분석 | 회원 권한 · 장치 · AI 모델 관리, 검사 기록은 보기 전용 |
 
 - 화면 설계(Figma)와 요소 · 기능 · 동작 · 상태는 [05 화면설계서](docs/05_화면설계서/README.md) 에 있습니다.
 

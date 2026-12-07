@@ -16,7 +16,7 @@
 | --- | --- | --- | --- | --- | --- |
 | SCR-001 | 메인 화면 (회원가입 · 로그인 · AI 검사) | `/` | [SCR-001_메인화면.md](SCR-001_메인화면.md) | 누구나 (검사는 로그인) | <img src="../images/screen_main_real.png" width="240" alt="SCR-001 실제 화면"> |
 | SCR-002 | 검사 기록 · 분석 (검사 이력 · 관리자 통계) | `/dashboard/` | [SCR-002_검사기록분석.md](SCR-002_검사기록분석.md) | 로그인한 회원 (관리자는 회원 선택 · 전체) | <img src="../images/screen_dashboard_real.png" width="240" alt="SCR-002 실제 화면"> |
-| SCR-003 | 관리자 화면 (Django 기본) | `/admin/` | [SCR-003_관리자화면.md](SCR-003_관리자화면.md) | 관리자 (`is_staff`) | - |
+| SCR-003 | 관리자 화면 (Django 기본) | `/admin/` | [SCR-003_관리자화면.md](SCR-003_관리자화면.md) | 관리자 (`is_staff`) | <img src="../images/screen_admin_real.png" width="240" alt="SCR-003 실제 화면"> |
 
 - 정리표의 "회원가입 화면 · 로그인 화면 · AI 검사 화면"은 SCR-001 한 화면에, "검사 이력 화면 · 관리자 통계 화면"은 SCR-002 한 화면에 있습니다. (관리자는 SCR-002 ⑩ 에서 회원 1명 또는 전체)
 - 번호 ① ~ ⑱ 은 화면 요소 번호입니다. SCR-001 은 ① ~ ⑧, SCR-002 는 ⑨ ~ ⑱ 을 씁니다. (두 화면에서 겹치지 않음)
@@ -48,4 +48,5 @@ flowchart LR
 | --- | --- |
 | `../images/screen_desktop1_figma.png` | 처음 Figma 초안 (메인 ① ~ ⑤) |
 | `../images/screen_main_v1.3.png` · `screen_dashboard_v1.3.png` | 설계 그림 (Figma) |
-| `../images/screen_main_real.png` · `screen_dashboard_real.png` | 실제 구현 화면 (2026-12-07, NDA 때문에 김치가 아닌 이미지로 찍음) |
+| `../images/screen_main_real.png` · `screen_dashboard_real.png` · `screen_admin_real.png` | 실제 구현 화면 (2026-12-07, NDA 때문에 김치가 아닌 이미지로 찍음) |
+| `../images/scr002_network.png` | 화면 · API 연결 증거 (F12 Network, [06 · 1_실행검증 13장](../06_실행검증및연결도/1_실행검증.md)) |
