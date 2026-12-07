@@ -193,3 +193,9 @@ STEP 04-2 : 조회 결과 표시
 .seg-ok { background: var(--ok); }
 .seg-ng { background: var(--ng); }
 .seg-fail { background: var(--disabled); }
+
+
+/* ⑫ 원본 이미지 (창 크기를 줄여도 칸 밖으로 안 나가게) · STEP 04-3 */
+.dash-image-box canvas {
+    max-width: 100%;
+}

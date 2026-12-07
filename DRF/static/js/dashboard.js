@@ -3,7 +3,7 @@
 // 화면 개발 STEP 04 : 기존 API 연결 (모든 요청은 api.js 의 api → Bearer 자동)
 // - 04-1 화면 열기 (SCR-002-F01) : 로그인 확인 · 관리자면 ⑩ 회원 목록
 // - 04-2 조회 (SCR-002-F02) : ⑪ 이미지 목록 · ⑭ ⑮ ⑯ 기간 분석
-// - ⑪ 목록 줄 click 은 아직 STEP 03 연결 확인 (04-3 에서 실제 상세)
+// - 04-3 상세 (SCR-002-F03 · F04) : ⑪ 줄 click → ⑫ 원본 + 박스 · ⑬ 상세 지표
 // 글자는 모두 textContent 로 넣음 (15 공통개발규약 5장)
 // ==============================
 document.addEventListener("DOMContentLoaded", function () {
@@ -14,6 +14,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const listCount = document.getElementById("listCount");
     const imageList = document.getElementById("imageList");
     const detailPlaceholder = document.getElementById("detailPlaceholder");
+    const detailFileName = document.getElementById("detailFileName");
+    const detailCanvas = document.getElementById("detailCanvas");
+    const detailBox = document.getElementById("detailBox");
 
     const userFilter = document.getElementById("userFilter");
     const userSelect = document.getElementById("userSelect");
@@ -26,6 +29,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const classTable = document.getElementById("classTable");
 
     let isStaff = false;   // 관리자면 ⑩ 회원 선택 · user 조건을 보냄
+    let currentId = null;   // 마지막으로 고른 검사 번호 (늦게 온 이전 응답은 그리지 않음)
 
     // ------------------------------
     // 표시용 도우미
@@ -59,6 +63,14 @@ document.addEventListener("DOMContentLoaded", function () {
         const td = el("td", "muted", text);
         td.colSpan = colspan;
         tr.appendChild(td);
+        return tr;
+    }
+
+    // 클래스 표 한 줄 (⑬ 상세 · ⑯ 기간 분석이 같이 씀)
+    function classRow(c) {
+        const tr = el("tr");
+        [c.label, String(c.box_count), toPercent(c.avg_confidence), toPercent(c.max_confidence), toPercent(c.min_confidence)]
+            .forEach((text) => tr.appendChild(el("td", "", text)));
         return tr;
     }
 
@@ -181,12 +193,7 @@ document.addEventListener("DOMContentLoaded", function () {
             classTable.appendChild(messageRow(5, "검출된 이물이 없습니다."));
             return;
         }
-        classes.forEach(function (c) {
-            const tr = el("tr");
-            [c.label, String(c.box_count), toPercent(c.avg_confidence), toPercent(c.max_confidence), toPercent(c.min_confidence)]
-                .forEach((text) => tr.appendChild(el("td", "", text)));
-            classTable.appendChild(tr);
-        });
+        classes.forEach((c) => classTable.appendChild(classRow(c)));
     }
 
     async function loadSummary() {
@@ -207,6 +214,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
             await Promise.all([loadList(), loadSummary()]);
+
+            const firstRow = imageList.querySelector("tr[data-id]");
+            if (firstRow) {
+                loadDetail(firstRow.dataset.id);   // 맨 위 줄은 자동으로 상세
+            } else {
+                clearDetail("");   // 0건 → ⑫ ⑬ 비움
+            }
         } catch (error) {
             if (error.response?.status === 401) {   // 재발급도 실패
                 showLoginNotice();
@@ -222,17 +236,157 @@ document.addEventListener("DOMContentLoaded", function () {
     searchBtn.addEventListener("click", search);
 
     // ------------------------------
-    // ⑪ 목록 줄 click (SCR-002-F03) — 줄마다가 아니라 tbody 한 곳에서 받음
-    // (04-3 에서 실제 상세로 바뀜)
+    // ⑫ ⑬ 상세 (SCR-002-F03 · F04)
     // ------------------------------
+    // ⑫ ⑬ 비우고 안내 글자만
+    function clearDetail(text) {
+        detailFileName.textContent = "";
+        detailCanvas.style.display = "none";
+        detailPlaceholder.style.display = "block";
+        detailPlaceholder.textContent = text;
+        detailBox.replaceChildren();
+    }
+
+    // F03 : GET /dashboard/api/images/<id>/
+    async function loadDetail(attemptId) {
+        currentId = String(attemptId);
+        imageList.querySelectorAll("tr").forEach(function (tr) {
+            tr.classList.toggle("selected", tr.dataset.id === currentId);
+        });
+        clearDetail("이미지를 불러오는 중입니다...");
+
+        try {
+            const detail = (await api.get(`/dashboard/api/images/${attemptId}/`)).data;
+            if (String(attemptId) !== currentId) return;   // 그 사이 다른 줄을 고름
+
+            const who = isStaff ? ` · ${detail.username}` : "";
+            detailFileName.textContent = `${detail.file_name} · ${detail.device_code} · ${toShortTime(detail.requested_at)}${who}`;
+            renderDetail(detail);
+            drawImage(detail);
+        } catch (error) {
+            if (String(attemptId) !== currentId) return;
+            if (error.response?.status === 401) {
+                showLoginNotice();
+                return;
+            }
+            clearDetail("");
+            detailBox.appendChild(el("p", "error-text", getErrorMessage(error)));   // 403 · 404 서버 문장
+        }
+    }
+
+    // ⑬ 상세 지표 (05 KPI 4장) — 실패한 검사는 이유만
+    function renderDetail(detail) {
+        const result = detail.result;
+        detailBox.replaceChildren();
+
+        if (!result) {
+            const top = el("p");
+            top.appendChild(badge(detail));
+            detailBox.appendChild(top);
+            detailBox.appendChild(el("p", "error-text", detail.error_message));
+            detailBox.appendChild(el("p", "hint", "실패한 검사는 이미지와 실패 이유만 표시합니다."));
+            return;
+        }
+
+        const top = el("p");
+        top.appendChild(badge({ status: detail.status, decision: result.decision }));
+        top.appendChild(el("strong", "", `  박스 ${result.box_count}개`));
+        detailBox.appendChild(top);
+
+        detailBox.appendChild(el("p", "",
+            `확신도 최고 ${toPercent(result.max_confidence)} · 최저 ${toPercent(result.min_confidence)} · 평균 ${toPercent(result.avg_confidence)}`));
+
+        const table = el("table", "dash-table");
+        const head = el("tr");
+        ["클래스", "개수", "평균", "최고", "최저"].forEach((text) => head.appendChild(el("th", "", text)));
+        table.appendChild(el("thead")).appendChild(head);
+        const body = table.appendChild(el("tbody"));
+        if (result.classes.length) {
+            result.classes.forEach((c) => body.appendChild(classRow(c)));
+        } else {
+            body.appendChild(messageRow(5, "검출된 이물이 없습니다."));
+        }
+        detailBox.appendChild(table);
+
+        detailBox.appendChild(el("p", "hint", `모델 ${detail.model_key} · 추론 ${result.inference_ms} ms`));
+    }
+
+    // F04 : 원본 이미지 + 박스
+    // <img src> 는 Bearer 를 못 붙이므로 api 로 바이트(blob)를 받아 canvas 에 그림 (15 공통개발규약 5장)
+    async function drawImage(detail) {
+        const attemptId = String(detail.attempt_id);
+        const boxes = detail.result ? detail.result.boxes : [];
+
+        let blob;
+        try {
+            blob = (await api.get(detail.file_url, { responseType: "blob" })).data;
+        } catch (error) {
+            if (attemptId !== currentId) return;
+            const status = error.response?.status;
+            if (status === 401) {
+                showLoginNotice();
+            } else if (status === 404) {
+                detailPlaceholder.textContent = "원본 이미지를 찾을 수 없습니다.";
+            } else {
+                // blob 응답은 detail 글자를 바로 못 읽으므로 상태 번호로 안내
+                detailPlaceholder.textContent = status ? `원본 이미지를 불러오지 못했습니다. (${status})` : "서버에 연결할 수 없습니다.";
+            }
+            return;
+        }
+        if (attemptId !== currentId) return;
+
+        const url = URL.createObjectURL(blob);   // 브라우저 안 임시 주소
+        const image = new Image();
+
+        image.onload = function () {
+            URL.revokeObjectURL(url);   // 다 읽었으니 임시 주소 해제
+            if (attemptId !== currentId) return;
+
+            // 칸 너비 · 높이 480px 안에 들어가게 줄임 (박스 좌표는 원본 픽셀 기준 → 같은 비율로 줄임)
+            const maxWidth = detailCanvas.parentElement.clientWidth;
+            const scale = Math.min(1, maxWidth / image.naturalWidth, 480 / image.naturalHeight);
+
+            detailCanvas.width = Math.round(image.naturalWidth * scale);
+            detailCanvas.height = Math.round(image.naturalHeight * scale);
+
+            const ctx = detailCanvas.getContext("2d");
+            ctx.drawImage(image, 0, 0, detailCanvas.width, detailCanvas.height);
+
+            ctx.lineWidth = 2;
+            ctx.font = "12px sans-serif";
+            boxes.forEach(function (b) {
+                const x = b.x1 * scale;
+                const y = b.y1 * scale;
+                ctx.strokeStyle = "#dc2626";
+                ctx.strokeRect(x, y, (b.x2 - b.x1) * scale, (b.y2 - b.y1) * scale);
+
+                const label = `${b.label} ${toPercent(b.confidence)}`;   // canvas 글자라 HTML 로 해석 안 됨
+                const labelWidth = ctx.measureText(label).width + 6;
+                const labelX = Math.max(0, Math.min(x, detailCanvas.width - labelWidth));   // 오른쪽 끝에서 잘리지 않게
+                ctx.fillStyle = "#dc2626";
+                ctx.fillRect(labelX, Math.max(0, y - 16), labelWidth, 16);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillText(label, labelX + 3, Math.max(12, y - 4));
+            });
+
+            detailCanvas.style.display = "block";
+            detailPlaceholder.style.display = "none";
+        };
+
+        image.onerror = function () {   // 이미지가 아닌 파일 등
+            URL.revokeObjectURL(url);
+            if (attemptId !== currentId) return;
+            detailPlaceholder.textContent = "원본 이미지를 찾을 수 없습니다.";
+        };
+
+        image.src = url;
+    }
+
+    // ⑪ 목록 줄 click — 줄마다가 아니라 tbody 한 곳에서 받음
     imageList.addEventListener("click", function (e) {
         const row = e.target.closest("tr[data-id]");
         if (!row) return;
-
-        imageList.querySelectorAll("tr").forEach(function (tr) {
-            tr.classList.toggle("selected", tr === row);
-        });
-        detailPlaceholder.textContent = `${row.dataset.id}번 검사 선택 (STEP 04-3 에서 원본 이미지와 상세)`;
+        loadDetail(row.dataset.id);
     });
 
     // ------------------------------
