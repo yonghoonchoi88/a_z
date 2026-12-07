@@ -47,19 +47,33 @@
 
 ```mermaid
 flowchart LR
-    U["브라우저<br/>SCR-001 메인 · SCR-002 기록 · 분석"] -- "JSON + Bearer (JWT)" --> D
-    A["관리자<br/>/admin/ (세션)"] --> D
+    U["브라우저 (일반 · 관리자)<br/>SCR-001 메인 · SCR-002 기록 · 분석"]
+    A["브라우저 (관리자)<br/>SCR-003 /admin/"]
     subgraph D["DRF 웹 서버 :8000"]
-        AC["accounts<br/>회원 · JWT · 관리자 권한"]
+        AC["accounts<br/>회원 · JWT 발급 · 재발급"]
         IN["inspections<br/>검사 · 장치"]
-        GW["ai_gateway<br/>AI 호출 통로"]
         DB2["dashboard<br/>원본 · 마트 · 조회"]
+        AD["Django admin<br/>기준 정보 관리 · 기록 보기"]
+        GW["ai_gateway<br/>AI 서버 호출"]
     end
-    IN --> GW -- "POST /predict" --> F["FastAPI AI 서버 :8001<br/>YOLO11"]
-    D --> S[("DB<br/>운영 · 원본(Bronze) · 마트")]
-    D --> M["media/raw/<br/>원본 이미지 (Git 제외)"]
+    subgraph F["FastAPI AI 서버 :8001"]
+        P["POST /predict<br/>YOLO11 추론"]
+    end
+    subgraph ST["저장소"]
+        S[("DB<br/>운영 · 원본(Bronze) · 마트")]
+        M["media/raw/<br/>원본 이미지 (Git 제외)"]
+    end
+    U -- "로그인" --> AC
+    U -- "Bearer JWT" --> IN
+    U -- "Bearer JWT" --> DB2
+    A -- "세션 로그인 (is_staff)" --> AD
+    IN --> GW -- "이미지 → 검출 결과" --> P
+    D --> ST
 ```
 
+- **화면(SCR-001 · SCR-002)과 API 는 모두 JWT** 입니다. 일반 회원과 관리자가 같은 방식으로 로그인해 토큰을 받고, 회원 목록 · 장치 켜기/끄기 같은 관리자 전용 API 는 같은 토큰에서 `is_staff` 를 확인합니다. (일반 회원 403)
+- **`/admin/`(SCR-003)만 Django 관리자 사이트 기본 방식인 세션 로그인**을 씁니다. 이 세션으로는 API 를 부를 수 없습니다. (401, [06 · 1_실행검증](docs/06_실행검증및연결도/1_실행검증.md) J5)
+- AI 추론은 DRF 가 직접 하지 않고, `ai_gateway` 가 **FastAPI AI 서버**(:8001)의 `POST /predict` 를 불러 결과를 받습니다. AI 서버가 꺼져 있으면 검사는 실패로 기록됩니다.
 - 검사 한 번이 저장되고 조회되기까지의 흐름은 [06 · 2_기능구현파이프라인](docs/06_실행검증및연결도/2_기능구현파이프라인.md), 테이블 관계는 [02 ERD](docs/02_ERD.md) 에 있습니다.
 
 ## 5. 프로젝트 디렉토리 구조
