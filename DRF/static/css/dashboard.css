@@ -105,3 +105,13 @@
     min-height: 240px;
     background: var(--figma-gray);
 }
+
+
+/* ⑪ 목록 줄 : 누를 수 있음 · 고른 줄 강조 */
+#imageList tr[data-id] {
+    cursor: pointer;
+}
+
+#imageList tr.selected {
+    background: #dbeafe;
+}
