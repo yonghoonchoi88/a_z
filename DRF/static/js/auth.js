@@ -2,7 +2,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const usernameInput = document.getElementById("username");
     const passwordInput = document.getElementById("password");
 
-    const signupBtn = document.getElementById("signupBtn");
     const loginBtn = document.getElementById("loginBtn");
     const logoutBtn = document.getElementById("logoutBtn");
 
@@ -54,22 +53,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // ------------------------------
-    // ③ 회원가입
-    // POST /accounts/api/signup/
-    // ------------------------------
-    signupBtn.addEventListener("click", async function () {
-        const payload = getIdPw();
-        if (!payload) return;
-
-        try {
-            await api.post("/accounts/api/signup/", payload);
-            alert("회원가입이 완료되었습니다. 로그인 버튼을 눌러주세요.");
-        } catch (error) {
-            console.error("회원가입 실패:", error.response?.data || error);
-            alert("회원가입 실패: " + getErrorMessage(error));
-        }
-    });
 
     // ------------------------------
     // ④ 로그인

@@ -4,16 +4,15 @@ from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import User
 from .serializers import LoginSerializer, SignupSerializer
 
 
-@api_view(["POST"])
-@permission_classes([AllowAny])
-def signup_api(request):
+class SignupView(APIView):
     """
-    [회원가입] 피그마 ③
+    [회원가입] 피그마 ③ · JWT STEP 03
     POST /accounts/api/signup/
 
     요청 예시:
@@ -24,26 +23,29 @@ def signup_api(request):
 
     흐름:
     1. ID / PW 검사 (ID 중복이면 400)
-    2. 회원 생성
-    3. 비밀번호를 뺀 회원 정보 반환
+    2. 회원 생성 (create_user → 비밀번호 해시 저장, 일반 회원 is_staff=False)
+    3. 비밀번호를 뺀 회원 정보 반환 (201)
     """
 
-    # 1️⃣ 요청 검사
-    serializer = SignupSerializer(data=request.data)
-    serializer.is_valid(raise_exception=True)
+    permission_classes = [AllowAny]   # 누구나 (로그인 전에 쓰는 기능)
 
-    # 2️⃣ 회원 생성
-    user = serializer.save()
+    def post(self, request):
+        # 1️⃣ 요청 검사
+        serializer = SignupSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
 
-    # 3️⃣ 응답 (비밀번호는 절대 응답에 넣지 않음)
-    return Response(
-        {
-            "id": user.pk,
-            "username": user.username,
-            "message": "회원가입이 완료되었습니다.",
-        },
-        status=status.HTTP_201_CREATED,
-    )
+        # 2️⃣ 회원 생성
+        user = serializer.save()
+
+        # 3️⃣ 응답 (비밀번호는 절대 응답에 넣지 않음)
+        return Response(
+            {
+                "id": user.pk,
+                "username": user.username,
+                "message": "회원가입이 완료되었습니다.",
+            },
+            status=status.HTTP_201_CREATED,
+        )
 
 
 @api_view(["POST"])
