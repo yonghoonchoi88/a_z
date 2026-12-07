@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+from datetime import timedelta
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -40,6 +41,7 @@ INSTALLED_APPS = [
 
     # 라이브러리
     'rest_framework',
+    'rest_framework_simplejwt',   # JWT 발급 · 검증 (오류 문구 한국어)
 
     # 앱
     'accounts',      # 회원가입 / 로그인
@@ -142,15 +144,24 @@ MAILERS = {
 AUTH_USER_MODEL = 'accounts.User'
 
 # DRF 기본 설정
-# - 지금은 세션 로그인(Django 기본 로그인) 사용
-# - 5번 JWT 단계에서 JWTAuthentication 으로 교체 예정
+# - JWT STEP 04: JWTAuthentication 추가 (Authorization: Bearer <access>)
+# - SessionAuthentication 은 화면이 JWT 로 다 바뀔 때까지(STEP 10) 함께 둠
+#   (관리자 화면 /admin/ 은 DRF 설정과 상관없이 계속 세션 로그인)
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.AllowAny",
     ],
+}
+
+# JWT 설정 (Simple JWT)
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=10),   # 출입증
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),      # 출입증 갱신권
+    "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
 # AI 서버(FastAPI) 주소
