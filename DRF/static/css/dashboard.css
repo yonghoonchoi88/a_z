@@ -1,6 +1,6 @@
 /* ------------------------------
-   검사 기록 · 분석 화면 (SCR-002) — 기본 배치 (화면 개발 STEP 02)
-   색 · 버튼 · 배지는 style.css 를 그대로 사용, 꾸미기는 STEP 05 에서
+검사 기록 · 분석 화면 (SCR-002) — 기본 배치 (화면 개발 STEP 02)
+색 · 버튼 · 배지는 style.css 를 그대로 사용, 꾸미기는 STEP 05 에서
 ------------------------------ */
 
 /* 이 화면은 3칸이라 기본 폭(1100px)보다 넓게 */
@@ -115,3 +115,81 @@
 #imageList tr.selected {
     background: #dbeafe;
 }
+
+
+
+/* ------------------------------
+STEP 04-2 : 조회 결과 표시
+------------------------------ */
+
+/* ⑪ 판정 배지 (실패는 NG 와 다른 회색) · 작은 글씨 (실패 이유 · 회원 이름) */
+.badge-fail {
+    background: var(--disabled);
+}
+
+.dash-table .badge {
+    padding: 2px 8px;
+    font-size: 12px;
+    white-space: nowrap;   /* 좁은 칸에서도 한 줄 */
+}
+
+.fail-reason {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+/* ⑭ 숫자 카드 (2칸) */
+.dash-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.dash-card {
+    padding: 8px 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+.dash-card span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.dash-card strong {
+    font-size: 14px;
+}
+
+/* ⑮ 일별 막대 (정상 · 불량 · 실패를 아래부터 쌓음) */
+.dash-daily {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 150px;
+    overflow-x: auto;
+}
+
+.dash-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 40px;
+    height: 100%;
+    font-size: 11px;
+}
+
+.dash-bar {
+    display: flex;
+    flex-direction: column-reverse;
+    width: 26px;
+}
+
+.seg-ok { background: var(--ok); }
+.seg-ng { background: var(--ng); }
+.seg-fail { background: var(--disabled); }
