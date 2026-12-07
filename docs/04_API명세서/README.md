@@ -10,7 +10,7 @@
 
 상태 표시: ✅ 구현됨 (2026-12-04 · 7번 저장 연결과 조회 API 까지 · 2026-12-07 JWT 인증)
 
-| 파일 | 정리표 장 | 내용 | API 번호 |
+| 파일 | 장 | 내용 | API 번호 |
 | --- | --- | --- | --- |
 | `README.md` (이 파일) | 1. API 목록 | 공통 규칙 (주소 · 인증 · 형식 · 상태 코드) · 전체 목록 | - |
 | [`2_업무API.md`](2_업무API.md) | 2. 업무 API 상세 명세 | AI 추론 · 장치 목록 · 장치 켜기/끄기 · FastAPI 내부 | 4-1 ~ 4-3 · 6-1 · 6-2 |
@@ -70,22 +70,22 @@
 
 ### 1-4. API 목록
 
-| # | 메서드 | 주소 | 기능 | 권한 | 관련 기능 (01) | 파이프라인 (12) | 상태 | 상세 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 3-1 | POST | `/accounts/api/signup/` | 회원가입 | 누구나 | F-01 | - | ✅ | [4_인증API](4_인증API.md) |
-| 3-2 | POST | `/accounts/api/token/` | 로그인 (JWT 발급) | 누구나 | F-02 · F-17 | - | ✅ | [4_인증API](4_인증API.md) |
-| 3-3 | POST | `/accounts/api/token/refresh/` | access 재발급 | 누구나 (refresh 토큰) | F-03 · F-17 | - | ✅ | [4_인증API](4_인증API.md) |
-| 3-4 | GET | `/accounts/api/me/` | 내 정보 · 로그인 상태 확인 | 로그인 | F-03 | - | ✅ | [4_인증API](4_인증API.md) |
-| 3-5 | GET | `/accounts/api/users/` | 회원 목록 (회원 선택용) | 관리자 | F-21 | R5 | ✅ | [3_조회통계API](3_조회통계API.md) |
-| 4-1 | POST | `/inspections/api/inference/` | AI 추론 + 검사 기록 저장 | 로그인 | F-05 · F-06 · F-07 · F-20 | P1 ~ P10 | ✅ | [2_업무API](2_업무API.md) |
-| 4-2 | GET | `/inspections/api/devices/` | 장치 목록 | 로그인 | F-18 · F-19 | - | ✅ | [2_업무API](2_업무API.md) |
-| 4-3 | PATCH | `/inspections/api/devices/<code>/` | 장치 켜기 / 끄기 | 관리자 | F-19 | - | ✅ | [2_업무API](2_업무API.md) |
-| 5-1 | GET | `/dashboard/api/images/` | 이미지 목록 | 로그인 | F-09 · F-21 | R1 | ✅ | [3_조회통계API](3_조회통계API.md) |
-| 5-2 | GET | `/dashboard/api/images/<attempt_id>/` | 이미지 1장 상세 | 본인 · 관리자 | F-10 | R2 | ✅ | [3_조회통계API](3_조회통계API.md) |
-| 5-3 | GET | `/dashboard/api/images/<attempt_id>/file/` | 원본 이미지 파일 | 본인 · 관리자 | F-10 · F-22 | R3 | ✅ | [3_조회통계API](3_조회통계API.md) |
-| 5-4 | GET | `/dashboard/api/summary/` | 기간 분석 | 로그인 | F-13 · F-14 · F-15 · F-21 | R4 | ✅ | [3_조회통계API](3_조회통계API.md) |
-| 6-1 | GET | `/health` (FastAPI) | AI 서버 상태 | 내부 | - | - | ✅ | [2_업무API](2_업무API.md) |
-| 6-2 | POST | `/predict` (FastAPI) | 이물 검출 | 내부 (DRF 만) | F-05 | P4 | ✅ | [2_업무API](2_업무API.md) |
+| # | 메서드 | 주소 | 기능 | 권한 | 관련 기능 (01) | 파이프라인 (06) | 상세 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 3-1 | POST | `/accounts/api/signup/` | 회원가입 | 누구나 | F-01 | - | [4_인증API](4_인증API.md) |
+| 3-2 | POST | `/accounts/api/token/` | 로그인 (JWT 발급) | 누구나 | F-02 · F-17 | - | [4_인증API](4_인증API.md) |
+| 3-3 | POST | `/accounts/api/token/refresh/` | access 재발급 | 누구나 (refresh 토큰) | F-03 · F-17 | - | [4_인증API](4_인증API.md) |
+| 3-4 | GET | `/accounts/api/me/` | 내 정보 · 로그인 상태 확인 | 로그인 | F-03 | - | [4_인증API](4_인증API.md) |
+| 3-5 | GET | `/accounts/api/users/` | 회원 목록 (회원 선택용) | 관리자 | F-21 | R5 | [3_조회통계API](3_조회통계API.md) |
+| 4-1 | POST | `/inspections/api/inference/` | AI 추론 + 검사 기록 저장 | 로그인 | F-05 · F-06 · F-07 · F-20 | P1 ~ P10 | [2_업무API](2_업무API.md) |
+| 4-2 | GET | `/inspections/api/devices/` | 장치 목록 | 로그인 | F-18 · F-19 | - | [2_업무API](2_업무API.md) |
+| 4-3 | PATCH | `/inspections/api/devices/<code>/` | 장치 켜기 / 끄기 | 관리자 | F-19 | - | [2_업무API](2_업무API.md) |
+| 5-1 | GET | `/dashboard/api/images/` | 이미지 목록 | 로그인 | F-09 · F-21 | R1 | [3_조회통계API](3_조회통계API.md) |
+| 5-2 | GET | `/dashboard/api/images/<attempt_id>/` | 이미지 1장 상세 | 본인 · 관리자 | F-10 | R2 | [3_조회통계API](3_조회통계API.md) |
+| 5-3 | GET | `/dashboard/api/images/<attempt_id>/file/` | 원본 이미지 파일 | 본인 · 관리자 | F-10 · F-22 | R3 | [3_조회통계API](3_조회통계API.md) |
+| 5-4 | GET | `/dashboard/api/summary/` | 기간 분석 | 로그인 | F-13 · F-14 · F-15 · F-21 | R4 | [3_조회통계API](3_조회통계API.md) |
+| 6-1 | GET | `/health` (FastAPI) | AI 서버 상태 | 내부 | - | - | [2_업무API](2_업무API.md) |
+| 6-2 | POST | `/predict` (FastAPI) | 이물 검출 | 내부 (DRF 만) | F-05 | P4 | [2_업무API](2_업무API.md) |
 
 - 화면 주소 `GET /` (메인 화면)와 `GET /admin/` (관리자 화면)은 API 가 아니라 HTML 이라 이 문서에서 뺐습니다. ([05 화면설계서](../05_화면설계서/README.md))
 - v1.4 까지의 세션 로그인 `POST /accounts/api/login/` · 로그아웃 `POST /accounts/api/logout/` 은 v1.5 에서 없앴습니다. (404) 로그아웃은 브라우저에서 토큰을 지웁니다. ([01 기능정의서 6장](../01_기능정의서.md))

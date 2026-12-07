@@ -84,7 +84,7 @@
 | 404 | 없는 페이지 (`page=99`) · 숫자가 아님 (`page=abc`) | `{"detail": "페이지가 유효하지 않습니다."}` |
 
 - 결과가 0건이어도 `page=1` 은 200 (`count: 0`, `results: []`) 입니다.
-- 페이지 나누기 클래스: `dashboard/paginations.py` 의 `ImagePageNumberPagination` (수업 Django review 상품 목록 페이지네이션과 같은 방식). `settings.py` 의 `DEFAULT_PAGINATION_CLASS` 는 쓰지 않습니다. (`APIView` 에는 적용되지 않음 → view 안에서 직접 호출)
+- 페이지 나누기 클래스: `dashboard/paginations.py` 의 `ImagePageNumberPagination`. `settings.py` 의 `DEFAULT_PAGINATION_CLASS` 는 쓰지 않습니다. (`APIView` 에는 적용되지 않음 → view 안에서 직접 호출)
 
 ### 5-2. 이미지 1장 상세 `GET /dashboard/api/images/<attempt_id>/` ✅
 
