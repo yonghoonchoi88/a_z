@@ -37,7 +37,28 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // auth.js 에서 로그인 상태가 바뀌면 받음
+    // 태그 하나 만들기 (글자는 textContent → HTML 로 해석하지 않음 · 15 공통개발규약 5장)
+    function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    // ⑦ 결과 칸에 문장 한 줄만
+    function showMessage(className, text) {
+        resultBox.replaceChildren(el("p", className, text));
+    }
+
+    // "신뢰도: 91.0%" 처럼 굵은 이름 + 값
+    function labeledLine(name, value) {
+        const p = el("p");
+        p.appendChild(el("strong", "", `${name}:`));
+        p.appendChild(document.createTextNode(` ${value}`));
+        return p;
+    }
+
+    // login.js 의 renderAuth() 가 로그인 상태를 알리면 받음 (api.js 의 notifyAuthChanged)
     document.addEventListener("auth:changed", function (e) {
         isLoggedIn = e.detail.isAuthenticated;
         updateInferButton();
@@ -81,32 +102,38 @@ document.addEventListener("DOMContentLoaded", function () {
         fileName.textContent = file.name;
 
         // 새 이미지를 불러오면 이전 결과는 지움
-        resultBox.innerHTML = `<p class="muted">AI 추론 버튼을 눌러주세요.</p>`;
+        showMessage("muted", "AI 추론 버튼을 눌러주세요.");
         updateInferButton();
     });
 
     // ------------------------------
-    // 결과 표시
+    // ⑦ 결과 표시 — 파일 이름 · 라벨 등 글자는 모두 textContent
     // ------------------------------
     function renderResult(data) {
         const detections = data.detections || [];
+        resultBox.replaceChildren();
 
-        const badge = data.is_defect
-            ? `<span class="badge badge-ng">이물 검출</span>`
-            : `<span class="badge badge-ok">정상</span>`;
+        const badgeLine = el("p");
+        badgeLine.appendChild(data.is_defect
+            ? el("span", "badge badge-ng", "이물 검출")
+            : el("span", "badge badge-ok", "정상"));
+        resultBox.appendChild(badgeLine);
 
-        const detectionItems = detections
-            .map((d) => `<li>${d.label || "-"} (${toPercent(d.confidence)})</li>`)
-            .join("");
+        resultBox.appendChild(labeledLine("신뢰도", toPercent(data.confidence)));
+        resultBox.appendChild(labeledLine("검출 수", `${detections.length}개`));
 
-        resultBox.innerHTML = `
-            <p>${badge}</p>
-            <p><strong>신뢰도:</strong> ${toPercent(data.confidence)}</p>
-            <p><strong>검출 수:</strong> ${detections.length}개</p>
-            ${detectionItems ? `<ul class="detection-list">${detectionItems}</ul>` : ""}
-            <p class="muted">파일: ${data.file_name} (${data.width} × ${data.height}) · 장치: ${data.device_code}</p>
-            <p class="muted">모델: ${data.model_name} · 분석 시간 ${data.inference_ms} ms</p>
-        `;
+        if (detections.length) {
+            const list = el("ul", "detection-list");
+            detections.forEach(function (d) {
+                list.appendChild(el("li", "", `${d.label || "-"} (${toPercent(d.confidence)})`));
+            });
+            resultBox.appendChild(list);
+        }
+
+        resultBox.appendChild(el("p", "muted",
+            `파일: ${data.file_name} (${data.width} × ${data.height}) · 장치: ${data.device_code}`));
+        resultBox.appendChild(el("p", "muted",
+            `모델: ${data.model_name} · 분석 시간 ${data.inference_ms} ms`));
     }
 
     // ------------------------------
@@ -123,7 +150,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         inferBtn.disabled = true;
         inferBtn.textContent = "추론 중...";
-        resultBox.innerHTML = `<p class="muted">AI 추론 중입니다...</p>`;
+        showMessage("muted", "AI 추론 중입니다...");
 
         try {
             const formData = new FormData();
@@ -141,7 +168,7 @@ document.addEventListener("DOMContentLoaded", function () {
             renderResult(response.data);
         } catch (error) {
             console.error("AI 추론 실패:", error.response?.data || error);
-            resultBox.innerHTML = `<p class="error-text">추론 실패: ${getErrorMessage(error)}</p>`;
+            showMessage("error-text", `추론 실패: ${getErrorMessage(error)}`);
         } finally {
             inferBtn.textContent = "AI 추론";
             updateInferButton();

@@ -50,12 +50,17 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // 드롭다운 다시 그리기 (고르던 장치는 유지)
+    // 장치 이름 · 코드는 textContent 로 (HTML 로 해석하지 않음 · 15 공통개발규약 5장)
     function renderOptions() {
         const current = deviceSelect.value;
 
-        deviceSelect.innerHTML = devices
-            .map((d) => `<option value="${d.code}">${d.name} (${d.code})</option>`)
-            .join("");
+        deviceSelect.replaceChildren();
+        devices.forEach(function (d) {
+            const option = document.createElement("option");
+            option.value = d.code;
+            option.textContent = `${d.name} (${d.code})`;
+            deviceSelect.appendChild(option);
+        });
 
         if (devices.some((d) => d.code === current)) {
             deviceSelect.value = current;
@@ -78,7 +83,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // auth.js 에서 로그인 상태가 바뀌면 받음
+    // login.js 의 renderAuth() 가 로그인 상태를 알리면 받음 (api.js 의 notifyAuthChanged)
+    // 로그인 · 새로고침 확인 · 로그아웃(logout.js) · 토큰 만료 모두 renderAuth() 를 거침
     document.addEventListener("auth:changed", function (e) {
         isStaff = Boolean(e.detail.isStaff);
 
@@ -88,7 +94,7 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
             deviceBox.style.display = "none";
             devices = [];
-            deviceSelect.innerHTML = "";
+            deviceSelect.replaceChildren();
             notifyDeviceChanged();
         }
     });
