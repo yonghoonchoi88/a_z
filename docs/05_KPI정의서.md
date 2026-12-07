@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.2.1 (기능 ID 대응, 이미지 1장 지표 추가) |
+| 버전 | v1.6.3 (기능 ID 대응, 이미지 1장 지표 추가, 클래스 비율) |
 | 작성일 | 2026-12-04 |
 | 계산 기준 테이블 | 검사 단위 = `dashboard_inspectionmart` (시도 1건당 1줄, 실패 포함) · 클래스 단위 = `dashboard_classmart` (검사 × 클래스 1줄) |
 | 사용처 | 기간 분석 화면 (본인 / 관리자는 회원 선택 · 전체), 이미지 1장 상세, 발표 자료 · 파이프라인은 12 데이터파이프라인 |
@@ -31,6 +31,7 @@
 | 이물 종류별 검출 수 | `label` 별 `box_count` 합계 | classmart.label, box_count | 개 | F-15 |
 | 클래스별 평균 확신도 | `label` 별 Σ(`avg_confidence` × `box_count`) ÷ Σ`box_count` | classmart.label, avg_confidence, box_count | % | F-15 |
 | 클래스별 최고 · 최저 확신도 | `label` 별 `max_confidence` 의 최댓값 · `min_confidence` 의 최솟값 | classmart.label, max_confidence, min_confidence | % | F-15 |
+| 클래스 비율 | 이물 종류별 검출 수 ÷ 검출 이물 수 × 100 (화면에서 계산, 검출 이물 0개면 N/A) | classmart.label, box_count | % | F-15 |
 | 장치별 검사 수 · 꺼짐 요청 수 | `device_code` 별 건수, 그중 `is_device_on = False` 건수 | inspectionmart.device_code, is_device_on | 건 | F-23 (나중) |
 | 모델별 검사 수 · 불량률 | `model_key` 별 건수 · 불량률 | inspectionmart.model_key, decision | 건, % | F-23 (나중) |
 | 회원별 검사 수 | `username` 별 건수 | inspectionmart.username | 건 | F-23 (나중) |
@@ -92,6 +93,7 @@
 | 이미지 최고 확신도 | 박스 확신도 최댓값 | inferenceresult.confidence | 표시 안 함 (NULL) |
 | 이미지 최저 · 평균 확신도 | 박스 확신도 최솟값 · 평균 | detectionbox.confidence | 표시 안 함 (NULL) |
 | 클래스별 개수 · 평균 · 최고 · 최저 확신도 | `label` 별로 묶어 개수 · 평균 · 최댓값 · 최솟값 | detectionbox.label, confidence | 표 없음 |
+| 클래스 비율 | 클래스 개수 ÷ 박스 수 × 100 (화면에서 계산) | detectionbox.label | 표 없음 |
 
 - 같은 검사의 값은 검사 마트(`max/min/avg_confidence`) · 클래스별 마트 값과 같아야 합니다. (10 데이터검증시나리오 V10)
 - 예시 (시도 #1): 판정 NG, 박스 3개, 최고 91.00% · 최저 64.00% · 평균 77.33%, plastic_stone_metal 2개 (평균 84.00% · 최고 91.00% · 최저 77.00%), insect 1개 (64.00%)
