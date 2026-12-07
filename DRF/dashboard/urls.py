@@ -2,6 +2,9 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    # GET /dashboard/ → 검사 기록 · 분석 화면 (SCR-002)
+    path("", views.dashboard_page, name="dashboard-page"),
+
     # GET /dashboard/api/images/ → 이미지 목록
     path("api/images/", views.ImageListView.as_view(), name="image-list-api"),
 

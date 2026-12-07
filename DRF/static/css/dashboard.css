@@ -1,0 +1,107 @@
+/* ------------------------------
+   검사 기록 · 분석 화면 (SCR-002) — 기본 배치 (화면 개발 STEP 02)
+   색 · 버튼 · 배지는 style.css 를 그대로 사용, 꾸미기는 STEP 05 에서
+------------------------------ */
+
+/* 이 화면은 3칸이라 기본 폭(1100px)보다 넓게 */
+.container:has(> .dashboard) {
+    max-width: 1400px;
+}
+
+.dashboard {
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+/* 위 : ⑰ ⑨ ⑩ + 로그인 정보 (한 줄) */
+.dash-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* style.css 의 .btn 은 칸을 꽉 채우므로 이 줄에서는 글자 크기만큼 */
+.dash-top .btn {
+    flex: none;
+    padding: 6px 14px;
+}
+
+.dash-top input,
+.dash-top select {
+    padding: 6px 8px;
+    border: none;
+    background: var(--figma-gray);
+    font: inherit;
+    font-size: 14px;
+}
+
+.dash-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.dash-user-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dash-login {
+    margin-left: auto;
+    font-size: 14px;
+}
+
+/* 본문 : ⑪ | ⑫ ⑬ | ⑭ ⑮ ⑯ (3칸) */
+.dash-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.dash-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* 회색 칸 (Figma 와 같은 칸 나눔) */
+.dash-panel {
+    padding: 16px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.dash-panel h2,
+.dash-panel h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+/* 표 (⑪ 목록 · ⑯ 클래스별) */
+.dash-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.dash-table th,
+.dash-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+}
+
+/* ⑫ 이미지 자리 */
+.dash-image-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 240px;
+    background: var(--figma-gray);
+}

@@ -1,4 +1,6 @@
 from django.http import FileResponse
+from django.shortcuts import render
+from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -7,6 +9,17 @@ from rest_framework.views import APIView
 from .serializers import OTHER_USER_MESSAGE, ImageDetailSerializer, ImageListSerializer, RecordQuerySerializer
 from .services import get_attempt_detail, list_attempts, raw_file, summarize
 
+
+@ensure_csrf_cookie
+def dashboard_page(request):
+    """
+    [검사 기록 · 분석 화면] SCR-002 (02 화면설계서 3장)
+    GET /dashboard/
+
+    - Page View : 화면(HTML)만 내려줌 → 데이터는 dashboard.js 가 조회 API 로 가져옴
+    - 로그인 확인도 화면(JS)이 토큰으로 함 (main_page 와 같은 방식)
+    """
+    return render(request, "dashboard/dashboard.html")
 
 def _get_visible_attempt(request, attempt_id, not_found_message):
     """

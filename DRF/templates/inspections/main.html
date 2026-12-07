@@ -58,7 +58,11 @@
         <!-- 로그인 후 : 사용자 정보 + 로그아웃 -->
         <div id="userBox" class="auth-box" style="display: none;">
             <p><strong id="userName"></strong> 님 로그인 중</p>
-            <button type="button" id="logoutBtn" class="btn btn-small">로그아웃</button>
+            <div class="button-row">
+                <button type="button" id="logoutBtn" class="btn btn-small">로그아웃</button>
+                <!-- ⑧ 검사 기록 · 분석 화면으로 (SCR-002) -->
+                <a href="/dashboard/" id="dashboardLink" class="btn btn-small btn-link">검사 기록 · 분석 →</a>
+            </div>
         </div>
 
         <!-- 추론 결과 (피그마에는 없지만 결과를 보여줄 자리) -->

@@ -267,3 +267,15 @@ button {
 .state-off {
     color: var(--ng);
 }
+
+
+/* ------------------------------
+⑧ 검사 기록 · 분석 이동 (a 태그를 버튼처럼)
+------------------------------ */
+.btn-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    white-space: nowrap;
+}

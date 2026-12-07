@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}검사 기록 · 분석{% endblock %}
+
+{% block content %}
+<!-- 이 화면 전용 CSS -->
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+<!-- SCR-002 검사 기록 · 분석 (02 화면설계서 3장 · 요소 ID 는 3-3 표) -->
+<section class="dashboard">
+
+    <!-- ==================== 위 : ⑰ ⑨ ⑩ + 로그인 정보 ==================== -->
+    <div class="dash-top">
+        <!-- ⑰ 검사 화면으로 -->
+        <a href="/" id="backLink" class="btn btn-small btn-link">← 검사 화면</a>
+
+        <!-- ⑨ 기간 (한국시간 날짜, 비우면 전체) -->
+        <label class="dash-label" for="fromDate">기간</label>
+        <input type="date" id="fromDate">
+        <span>~</span>
+        <input type="date" id="toDate">
+        <button type="button" id="searchBtn" class="btn btn-small btn-primary">조회</button>
+
+        <!-- ⑩ 회원 선택 (관리자만 · JS 가 보여 줌) -->
+        <span id="userFilter" class="dash-user-filter" style="display: none;">
+            <label class="dash-label" for="userSelect">회원</label>
+            <select id="userSelect"></select>
+        </span>
+
+        <span id="loginInfo" class="dash-login muted"></span>
+    </div>
+
+    <!-- 조회 실패 등 안내 -->
+    <p id="dashMessage" class="error-text"></p>
+
+    <!-- 로그인 전 안내 (JS 가 보여 줌) -->
+    <div id="loginNotice" class="dash-panel" style="display: none;">
+        <p>로그인 후 사용할 수 있습니다. <a href="/">검사 화면</a>에서 로그인해 주세요.</p>
+    </div>
+
+    <!-- 본문 : ⑪ | ⑫ ⑬ | ⑭ ⑮ ⑯ -->
+    <div id="dashBody" class="dash-body">
+
+        <!-- ==================== 왼쪽 : ⑪ 이미지 목록 ==================== -->
+        <div class="dash-panel">
+            <h2>이미지 (<span id="listCount">0</span>건)</h2>
+            <table class="dash-table">
+                <thead>
+                    <tr><th>날짜</th><th>파일</th><th>판정</th></tr>
+                </thead>
+                <tbody id="imageList">
+                    <tr><td colspan="3" class="muted">조회하면 목록이 표시됩니다.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ==================== 가운데 : ⑫ 원본 + 박스, ⑬ 상세 지표 ==================== -->
+        <div class="dash-column">
+            <div class="dash-panel">
+                <p id="detailFileName" class="muted file-name"></p>
+                <div class="dash-image-box">
+                    <canvas id="detailCanvas" style="display: none;"></canvas>
+                    <p id="detailPlaceholder" class="muted">목록에서 이미지를 고르세요.</p>
+                </div>
+            </div>
+            <div class="dash-panel">
+                <div id="detailBox"></div>
+            </div>
+        </div>
+
+        <!-- ==================== 오른쪽 : ⑭ 숫자, ⑮ 일별, ⑯ 클래스별 ==================== -->
+        <div class="dash-column">
+            <div class="dash-panel">
+                <h2>기간 분석</h2>
+                <div id="summaryCards" class="dash-cards"></div>
+            </div>
+            <div class="dash-panel">
+                <h3>일별 검사 수</h3>
+                <div id="dailyChart" class="dash-daily"></div>
+            </div>
+            <div class="dash-panel">
+                <h3>클래스별</h3>
+                <table class="dash-table">
+                    <thead>
+                        <tr><th>클래스</th><th>개수</th><th>평균</th><th>최고</th><th>최저</th></tr>
+                    </thead>
+                    <tbody id="classTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</section>
+{% endblock %}
