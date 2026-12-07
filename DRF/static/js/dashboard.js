@@ -5,6 +5,7 @@
 // - 04-2 조회 (SCR-002-F02) : ⑪ 이미지 목록 · ⑭ ⑮ ⑯ 기간 분석
 // - 04-3 상세 (SCR-002-F03 · F04) : ⑪ 줄 click → ⑫ 원본 + 박스 · ⑬ 상세 지표
 // - 04-4 페이지 이동 (SCR-002-F06) : ⑱ 이전 · 다음 (15건씩)
+// STEP 05 꾸미기 : ⑮ 범례 · 막대 안 숫자, ⑬ ⑯ 비율 칸, 라벨 · 파일 정보 줄바꿈
 // 글자는 모두 textContent 로 넣음 (15 공통개발규약 5장)
 // ==============================
 document.addEventListener("DOMContentLoaded", function () {
@@ -76,9 +77,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // 클래스 표 한 줄 (⑬ 상세 · ⑯ 기간 분석이 같이 씀)
-    function classRow(c) {
+    // 비율 = 이 클래스 개수 ÷ 전체 이물 개수 (⑬ 은 이미지 1장, ⑯ 은 기간 전체)
+    function classRow(c, totalBoxes) {
         const tr = el("tr");
-        [c.label, String(c.box_count), toPercent(c.avg_confidence), toPercent(c.max_confidence), toPercent(c.min_confidence)]
+        const ratio = totalBoxes ? toRate((c.box_count / totalBoxes) * 100) : "N/A";
+        [c.label, String(c.box_count), ratio, toPercent(c.avg_confidence), toPercent(c.max_confidence), toPercent(c.min_confidence)]
             .forEach((text) => tr.appendChild(el("td", "", text)));
         return tr;
     }
@@ -191,6 +194,9 @@ document.addEventListener("DOMContentLoaded", function () {
             [["seg-ok", d.ok], ["seg-ng", d.ng], ["seg-fail", d.failed]].forEach(function ([cls, count]) {
                 const seg = el("div", cls);
                 seg.style.height = `${count * unit}px`;
+                if (count > 0 && count * unit >= 12) {   // 칸이 글자보다 크면 숫자를 막대 안에
+                    seg.textContent = count;
+                }
                 bar.appendChild(seg);
             });
             day.appendChild(bar);
@@ -200,13 +206,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ⑯ 클래스별 (박스 많은 순 · 서버가 정렬)
-    function renderClasses(classes) {
+    function renderClasses(classes, totalBoxes) {
         classTable.replaceChildren();
         if (!classes.length) {
-            classTable.appendChild(messageRow(5, "검출된 이물이 없습니다."));
+            classTable.appendChild(messageRow(6, "검출된 이물이 없습니다."));
             return;
         }
-        classes.forEach((c) => classTable.appendChild(classRow(c)));
+        classes.forEach((c) => classTable.appendChild(classRow(c, totalBoxes)));
     }
 
     async function loadSummary(query) {
@@ -215,7 +221,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         renderCards(inspection, rates);
         renderDaily(daily);
-        renderClasses(classes);
+        renderClasses(classes, inspection.box_count);
     }
 
     // 맨 위 줄은 자동으로 상세 (0건이면 ⑫ ⑬ 비움)
@@ -317,7 +323,8 @@ document.addEventListener("DOMContentLoaded", function () {
             if (String(attemptId) !== currentId) return;   // 그 사이 다른 줄을 고름
 
             const who = isStaff ? ` · ${detail.username}` : "";
-            detailFileName.textContent = `${detail.file_name} · ${detail.device_code} · ${toShortTime(detail.requested_at)}${who}`;
+            // 1줄 파일 이름, 2줄 장치 · 시각 (· 회원) — CSS white-space: pre-line
+            detailFileName.textContent = `${detail.file_name}\n${detail.device_code} · ${toShortTime(detail.requested_at)}${who}`;
             renderDetail(detail);
             drawImage(detail);
         } catch (error) {
@@ -355,17 +362,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const table = el("table", "dash-table");
         const head = el("tr");
-        ["클래스", "개수", "평균", "최고", "최저"].forEach((text) => head.appendChild(el("th", "", text)));
+        ["클래스", "개수", "비율", "평균", "최고", "최저"].forEach((text) => head.appendChild(el("th", "", text)));
         table.appendChild(el("thead")).appendChild(head);
         const body = table.appendChild(el("tbody"));
         if (result.classes.length) {
-            result.classes.forEach((c) => body.appendChild(classRow(c)));
+            result.classes.forEach((c) => body.appendChild(classRow(c, result.box_count)));
         } else {
-            body.appendChild(messageRow(5, "검출된 이물이 없습니다."));
+            body.appendChild(messageRow(6, "검출된 이물이 없습니다."));
         }
         detailBox.appendChild(table);
 
         detailBox.appendChild(el("p", "hint", `모델 ${detail.model_key} · 추론 ${result.inference_ms} ms`));
+    }
+
+    // 박스 라벨이 이미지 폭보다 길면 글씨를 줄이고, 그래도 길면 끝을 "…" 로 (STEP 05)
+    function fitLabel(ctx, text, maxWidth) {
+        for (const size of [12, 10]) {
+            ctx.font = `${size}px sans-serif`;
+            if (ctx.measureText(text).width + 6 <= maxWidth) return text;
+        }
+        let short = text;
+        while (short.length > 1 && ctx.measureText(`${short}…`).width + 6 > maxWidth) {
+            short = short.slice(0, -1);
+        }
+        return `${short}…`;
     }
 
     // F04 : 원본 이미지 + 박스
@@ -410,14 +430,13 @@ document.addEventListener("DOMContentLoaded", function () {
             ctx.drawImage(image, 0, 0, detailCanvas.width, detailCanvas.height);
 
             ctx.lineWidth = 2;
-            ctx.font = "12px sans-serif";
             boxes.forEach(function (b) {
                 const x = b.x1 * scale;
                 const y = b.y1 * scale;
                 ctx.strokeStyle = "#dc2626";
                 ctx.strokeRect(x, y, (b.x2 - b.x1) * scale, (b.y2 - b.y1) * scale);
 
-                const label = `${b.label} ${toPercent(b.confidence)}`;   // canvas 글자라 HTML 로 해석 안 됨
+                const label = fitLabel(ctx, `${b.label} ${toPercent(b.confidence)}`, detailCanvas.width);   // canvas 글자라 HTML 로 해석 안 됨
                 const labelWidth = ctx.measureText(label).width + 6;
                 const labelX = Math.max(0, Math.min(x, detailCanvas.width - labelWidth));   // 오른쪽 끝에서 잘리지 않게
                 ctx.fillStyle = "#dc2626";

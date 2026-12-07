@@ -214,3 +214,91 @@ STEP 04-2 : 조회 결과 표시
     flex: none;
     min-width: 64px;
 }
+
+
+
+/* ------------------------------
+   STEP 05 : 꾸미기 · 좁은 화면
+------------------------------ */
+
+/* 표 머리글 · 목록 날짜는 한 줄 ("개 / 수" 로 나뉘지 않게) */
+.dash-table th,
+#imageList td:first-child {
+    white-space: nowrap;
+}
+
+/* ⑬ ⑯ 클래스 표는 6칸이라 칸 간격을 줄이고, 긴 클래스 이름만 줄바꿈 */
+#detailBox .dash-table th,
+#detailBox .dash-table td,
+#classTable td,
+.dash-table:has(#classTable) th {
+    padding: 6px 4px;
+}
+
+#detailBox .dash-table td:first-child,
+#classTable td:first-child {
+    overflow-wrap: anywhere;
+}
+
+/* ⑫ 파일 정보 : 1줄 파일 이름, 2줄 장치 · 시각 (숫자 중간에서 끊지 않음) */
+#detailFileName {
+    white-space: pre-line;
+    word-break: normal;
+    overflow-wrap: anywhere;
+}
+
+/* ⑮ 범례 */
+.dash-legend {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.legend {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin: 0 4px 0 10px;
+    border-radius: 2px;
+    vertical-align: -1px;
+}
+
+.legend:first-child {
+    margin-left: 0;
+}
+
+.legend-ok { background: var(--ok); }
+.legend-ng { background: var(--ng); }
+.legend-fail { background: var(--disabled); }
+
+/* ⑮ 막대 안 숫자 */
+.dash-bar > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 10px;
+    color: #ffffff;
+}
+
+/* 3칸을 같은 폭으로 (글자가 길어도 칸이 옆으로 밀려나지 않게)
+   표가 칸보다 넓으면 그 칸 안에서만 옆으로 스크롤 */
+.dash-body {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dash-panel {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+/* 좁은 화면 (노트북 반 화면 등) : 3칸 → 1칸으로 쌓기 */
+@media (max-width: 1100px) {
+    .dash-body {
+        grid-template-columns: 1fr;
+    }
+
+    .dash-login {
+        margin-left: 0;
+    }
+}

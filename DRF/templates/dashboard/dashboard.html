@@ -83,15 +83,21 @@
             </div>
             <div class="dash-panel">
                 <h3>일별 검사 수</h3>
+                <!-- ⑮ 막대 색 설명 (STEP 05) -->
+                <p class="dash-legend">
+                    <span class="legend legend-ok"></span>정상
+                    <span class="legend legend-ng"></span>불량
+                    <span class="legend legend-fail"></span>실패
+                </p>
                 <div id="dailyChart" class="dash-daily"></div>
             </div>
             <div class="dash-panel">
                 <h3>클래스별</h3>
                 <table class="dash-table">
-                    <thead>
-                        <tr><th>클래스</th><th>개수</th><th>평균</th><th>최고</th><th>최저</th></tr>
-                    </thead>
-                    <tbody id="classTable"></tbody>
+                  <thead>
+                    <tr><th>클래스</th><th>개수</th><th>비율</th><th>평균</th><th>최고</th><th>최저</th></tr>
+                  </thead>
+                  <tbody id="classTable"></tbody>
                 </table>
             </div>
         </div>
