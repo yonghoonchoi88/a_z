@@ -47,7 +47,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const response = await api.get("/accounts/api/me/");
             renderAuth(true, response.data.username, response.data.is_staff);
         } catch (error) {
-            // 토큰 만료 · 잘못됨 → 401 (STEP 09 에서 재발급 추가)
+            // access · refresh 둘 다 만료 · 잘못됨 → 401 (api.js 가 재발급을 먼저 시도함)
             console.error("로그인 상태 확인 실패:", error.response?.data || error);
             clearTokens();
             renderAuth(false);
