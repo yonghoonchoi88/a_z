@@ -12,6 +12,8 @@
 
 ## 1. 무엇이 바뀌었나
 
+> v1.7: [`01_기능정의서.md`](01_기능정의서.md) 6장으로 옮겼습니다.
+
 | 항목 | v1.4 (세션) | v1.5 (JWT) |
 | --- | --- | --- |
 | 로그인 | `POST /accounts/api/login/` → `sessionid` 쿠키 | `POST /accounts/api/token/` → access(10분) · refresh(7일) |
