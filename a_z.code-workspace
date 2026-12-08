@@ -5,5 +5,11 @@
     { "path": "AI" },
     { "path": "ai-server" }
   ],
-  "settings": {}
+  "settings": {
+    "files.exclude": {
+      "DRF": true,
+      "AI": true,
+      "ai-server": true
+    }
+  }
 }
