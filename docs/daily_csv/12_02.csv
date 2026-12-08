@@ -1,0 +1,8 @@
+날짜,작성자,구분,항목,세부내용,상태,관련
+2026-12-02,최용훈,Done,새 저장소 시작,기존 팀 프로젝트(AI · DRF · kimchi) 전체를 새 저장소 a_z 로 옮겨 확장 시작 · 파일 252개,완료,d2e2be8
+2026-12-02,최용훈,Done,DRF 기본 설정,INSTALLED_APPS 에 rest_framework · accounts 추가 · 커스텀 User(AUTH_USER_MODEL) · 한국어 · 서울 시간대 · 템플릿 / static 경로 · AI_SERVER_URL · requirements 옛 로컬 경로 제거,완료,a593aa4
+2026-12-02,최용훈,Done,회원가입 · 로그인 API (세션),커스텀 User · signup(ID 중복 불가) · login · logout · me · 세션 로그인으로 시작 (JWT 는 이후 교체 예정),완료,ce5677c
+2026-12-02,최용훈,Done,AI 추론 요청 API,POST /ai_gateway/api/inference/ (로그인 필요) · 이미지 형식 · 10MB 검사 · AI 서버 장애 503 · 이 단계에서는 DB 저장 없음,완료,ebdb396
+2026-12-02,최용훈,Done,메인 화면 (피그마 Desktop-1),파일 불러오기 · 미리보기 · AI 추론 · 회원가입 / 로그인 화면 · JS 를 api.js · auth.js · inference.js 로 분리,완료,e02b4d8 · SCR-001
+2026-12-02,최용훈,Done,FastAPI AI 서버,final_best.pt(exp001) 서버 시작 시 1회 로드 · imgsz 1280 · conf 0.25 · GET /health · POST /predict · 모델 파일은 NDA 로 Git 제외,완료,e364a6e · AI/
+2026-12-02,최용훈,Done,VS Code 워크스페이스,DRF · AI 폴더별 가상환경을 쓰는 워크스페이스 파일 추가,완료,b6a26f5

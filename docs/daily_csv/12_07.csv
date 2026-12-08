@@ -1,0 +1,25 @@
+날짜,작성자,구분,항목,세부내용,상태,관련
+2026-12-07,최용훈,Done,관리자 화면 권한 한 곳으로,accounts/admin.py 에서 StaffAdmin(편집) · ReadOnlyAdmin(보기 전용)으로 모든 앱 관리 · 다른 앱 admin.py 비움 · 일반 / 관리자(is_staff) 두 단계,완료,b375691 · v1.3.2
+2026-12-07,최용훈,Done,JWT STEP 03 회원가입,SignupView(APIView) · signup.js 분리,완료,dd2e1bc · v1.5
+2026-12-07,최용훈,Done,JWT STEP 04 토큰 발급,Simple JWT 설치 · TokenObtainPairView(/accounts/api/token/) · access 10분 · refresh 7일,완료,4844af2 · v1.5
+2026-12-07,최용훈,Done,JWT STEP 05 · 06 저장 · 전송,login.js 가 localStorage 에 토큰 저장 · api.js 요청 인터셉터가 Bearer 자동 첨부 · MeView 로 로그인 상태 확인,완료,d51eaef · v1.5
+2026-12-07,최용훈,Done,JWT STEP 07 inspections views,클래스(APIView) 전환 · IsAuthenticated · 장치 켜기 / 끄기는 IsAdminUser (일반 회원 403),완료,324eb45 · v1.5
+2026-12-07,최용훈,Done,JWT STEP 08 dashboard views,dashboard · 회원 목록 클래스(APIView) 전환 · 본인 데이터 제한,완료,384e702 · v1.5
+2026-12-07,최용훈,Done,JWT STEP 09 자동 재발급,TokenRefreshView · api.js 응답 인터셉터 (401 → refresh → 실패한 요청 1회 재시도 · 동시 요청도 재발급 1번),완료,6549834 · v1.5
+2026-12-07,최용훈,Done,JWT STEP 10 로그아웃,logout.js 토큰 삭제 · API 세션 로그인 정리 · auth.js 를 login · logout · signup 으로 분리,완료,89915f4 · v1.5
+2026-12-07,최용훈,Fix,설정 주석 · 화면 이름,settings.py 주석 정리 · 메인 화면 이름 mother page → main page,완료,da1aed7 · c750482
+2026-12-07,최용훈,Docs,JWT 인증 문서 v1.5,JWT 인증 흐름 · 개발 규약 · F12 증거 사진 13장 (토큰 저장 · Bearer · 401 / 403 · 재발급 · 로그아웃),완료,daf9b06 · docs/images/jwt
+2026-12-07,최용훈,Docs,화면설계서 양식 · 공통개발규약 v1.6,SCR-001 을 6항목 양식(요소 · 기능 · 동작 · 상태)으로 · 기능 기본 정보 세로 표 · JWT 규약을 공통개발규약으로 확장,완료,551ec06 · 2159aec
+2026-12-07,최용훈,Docs,SCR-002 설계 (화면 개발 STEP 01),검사 기록 · 분석 화면 요소 ⑨~⑱ 설계 · SCR-001 ⑧ 링크 · 업무 기능 이름 표시,완료,8989b2e · v1.6.1
+2026-12-07,최용훈,Done,SCR-002 STEP 02 최소 HTML,dashboard_page · dashboard.html · dashboard.css · 메인 화면 ⑧ 링크,완료,df507d0
+2026-12-07,최용훈,Done,SCR-002 STEP 03 JS 이벤트,조회 · 목록 줄 click 이벤트 연결 (API 없이 동작 확인),완료,51077db
+2026-12-07,최용훈,Done,SCR-002 STEP 04-1 · 04-2 조회 연결,로그인 확인 뒤 본문 표시 · 이미지 목록 · 기간 분석 API 연결 (두 요청 동시),완료,c2858d2 · bc5e53b
+2026-12-07,최용훈,Done,SCR-002 STEP 04-3 상세 · 원본,상세 지표 · 원본 이미지를 blob 으로 받아 canvas 에 박스 그리기 · currentId 로 늦게 온 응답 무시,완료,2467734
+2026-12-07,최용훈,Done,SCR-002 STEP 04-4 페이지 나누기,ImagePageNumberPagination 15건씩 · ⑱ 이전 / 다음 · 마지막 조회 조건 유지 · 문서 v1.6.2,완료,c8c1beb · v1.6.2
+2026-12-07,최용훈,Done,SCR-002 STEP 05 꾸미기,범례 · 비율 칸 · 라벨 맞춤 · 막대 안 숫자 · 좁은 화면 1단 배치 · 실제 화면 사진 (SCR-001 · SCR-002),완료,586e911 · e993db2 · fc8f5cc · 20c15a5 · v1.6.3
+2026-12-07,최용훈,Fix,메인 화면 안전한 표시,inference.js · device.js 의 innerHTML → textContent · createElement (XSS 방지) · auth.js 옛 주석 정리,완료,4578891 · v1.6.4
+2026-12-07,최용훈,Docs,문서 구조 개편 v1.7,설계 · 검증 문서 7개(01~07) + docs README 로 재구성 · 400줄 넘는 03 · 04 · 05 · 06 은 폴더 · 기능별 파이프라인 · 코드 구조 · 개념 ERD 신규 · 링크 깨짐 0 · Mermaid 전부 렌더링 확인,완료,deff18a ~ 4779d91 · v1.7
+2026-12-07,최용훈,Docs,저장소 README · 옛 문서 삭제,저장소 README(소개 · 아키텍처 · 구조 · 실제 화면 · 실행 방법) · 옛 문서 15개 삭제 (태그 docs-v1.6.4 에 보관) · 참조를 새 문서 링크로,완료,759ff96 · v1.7
+2026-12-07,최용훈,Docs,실제 화면 · 증거 사진,SCR-003 관리자 화면 사진 · SCR-002 F12 Network (요청 순서 me → users → images · summary → 상세 → file · Bearer 확인),완료,e288407
+2026-12-07,최용훈,Docs,포트폴리오용 문서 정리,작업용 칸(대응표 · 진행 상황 · 상태) 삭제 · 내부 메모성 표현 정리 · API 목록 · 파이프라인 단계표 상태 칸 삭제 · 옛 이름 3곳 수정 (inference_api → InferenceView 등),완료,175788b · 30d1031
+2026-12-07,최용훈,Docs,DRF 폴더 README,폴더별 역할 표 · 실행 명령 · 상세 문서 링크,완료,b6c04d5

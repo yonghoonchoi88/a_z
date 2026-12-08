@@ -82,6 +82,7 @@ flowchart LR
 a_z/
 ├── README.md        이 파일
 ├── docs/            설계 · 검증 문서 (01 ~ 07, 안내는 docs/README.md)
+│   └── daily_csv/   날짜별 작업 기록 (MM_DD.csv)
 ├── DRF/             웹 서버 · API (Django + DRF)
 │   ├── config/      설정 · 주소
 │   ├── accounts/    회원 · JWT · 관리자 화면 권한

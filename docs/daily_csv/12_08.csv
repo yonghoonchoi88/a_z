@@ -1,0 +1,8 @@
+날짜,작성자,구분,항목,세부내용,상태,관련
+2026-12-08,최용훈,Docs,시스템 아키텍처 그림 수정,화면 · API 는 JWT · /admin/ 은 세션으로 구분 · FastAPI 를 별도 상자로 (버튼에 가려지던 문제) · DB · media/raw 를 저장소로 묶음 · 그림 아래 설명 3줄,완료,646144f · README 4장
+2026-12-08,최용훈,Docs,작업 기록 daily_csv,커밋 기록을 바탕으로 12-02 ~ 12-08 날짜별 작업 CSV 작성,완료,docs/daily_csv
+2026-12-08,최용훈,Todo,시간 제한 맞추기,브라우저 axios 10초(api.js) vs Django → AI 서버 30초(AI_SERVER_TIMEOUT) → 10~30초 걸리면 화면은 실패 · 서버는 성공 저장 가능,예정,도커 직전 리팩토링
+2026-12-08,최용훈,Todo,CSRF 흔적 정리,api.js X-CSRFToken 첨부 · views ensure_csrf_cookie (JWT 전 방식),예정,도커 직전 리팩토링
+2026-12-08,최용훈,Todo,옛 주석 정리,코드 주석의 옛 문서 번호(15 공통개발규약 · 02 화면설계서 · 05 KPI · 13 API명세서) · api.js 저장 방식 설명 · ai_gateway 옛 더미 함수 설명,예정,도커 직전 리팩토링
+2026-12-08,최용훈,Todo,권한 기본값 · 중복 정리,기본 권한 AllowAny → IsAuthenticated · JS toPercent · el 중복,예정,도커 직전 리팩토링 · 07 5장
+2026-12-08,최용훈,Todo,설정 · 관리자 화면 마무리,SECRET_KEY · DEBUG 환경변수로 분리 (검토) · admin 그룹 메뉴 숨김 (검토) · pyproject description,예정,도커 직전 리팩토링
