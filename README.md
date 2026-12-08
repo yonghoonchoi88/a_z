@@ -5,7 +5,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 저장소 | `yonghoonchoi88/a_z` |
-| 버전 | v1.7 (2026-12-07) — 변경 이력은 [docs 안내 3장](docs/README.md) · Git 커밋 |
+| 버전 | v1.8 (2026-12-08) — 변경 이력은 [docs 안내 3장](docs/README.md) · Git 커밋 |
 
 ---
 
@@ -14,7 +14,7 @@
 | 구분 | 내용 |
 | --- | --- |
 | 문제 | 김치 공장의 이물 검사를 사람 눈으로 하면 놓치거나 기록이 남지 않음 |
-| 해결 | 앞서 학습한 김치 이물 검출 모델(YOLO11, `kimchi/`)을 웹 서비스로 연결해 **검사 · 기록 · 분석**을 한 곳에서 |
+| 해결 | 앞서 학습한 김치 이물 검출 모델(YOLO11, `AI/`)을 웹 서비스로 연결해 **검사 · 기록 · 분석**을 한 곳에서 |
 | 목적 | 기능 정의 → ERD · 테이블 → API → 화면 → 실행 검증까지 설계 문서와 코드를 함께 만들고, 실제 실행 결과로 확인 |
 
 - 김치 이미지와 모델 파일(`*.pt`)은 NDA 라서 Git 에 올리지 않습니다. 문서의 화면 사진은 김치가 아닌 이미지로 찍었습니다.
@@ -37,7 +37,7 @@
 | 구분 | 기술 |
 | --- | --- |
 | 웹 서버 · API | Python 3.12 · Django 6.1 · Django REST framework 3.18 · Simple JWT 5.5 |
-| AI 서버 | FastAPI · Uvicorn · Ultralytics YOLO11 (`final_best.pt`, imgsz 1280, conf 0.25) · PyTorch (CPU) |
+| AI 서버 | Python 3.10 · FastAPI · Uvicorn · Ultralytics 8.4.175 YOLO11 (`final_best.pt`, imgsz 1280, conf 0.25) · PyTorch 2.14.1 (CUDA 13.0) |
 | 화면 | Django 템플릿 · HTML · CSS · JavaScript (axios) |
 | DB | SQLite (개발) → PostgreSQL (운영 예정) |
 | 개발 환경 | Windows + WSL2 (Ubuntu) · uv · VS Code · Git / GitHub |
@@ -73,7 +73,7 @@ flowchart LR
 
 - **화면(SCR-001 · SCR-002)과 API 는 모두 JWT** 입니다. 일반 회원과 관리자가 같은 방식으로 로그인해 토큰을 받고, 회원 목록 · 장치 켜기/끄기 같은 관리자 전용 API 는 같은 토큰에서 `is_staff` 를 확인합니다. (일반 회원 403)
 - **`/admin/`(SCR-003)만 Django 관리자 사이트 기본 방식인 세션 로그인**을 씁니다. 이 세션으로는 API 를 부를 수 없습니다. (401, [06 · 1_실행검증](docs/06_실행검증및연결도/1_실행검증.md) J5)
-- AI 추론은 DRF 가 직접 하지 않고, `ai_gateway` 가 **FastAPI AI 서버**(:8001)의 `POST /predict` 를 불러 결과를 받습니다. AI 서버가 꺼져 있으면 검사는 실패로 기록됩니다.
+- AI 추론은 DRF 가 직접 하지 않고, `ai_gateway` 가 **FastAPI AI 서버**(:8001)의 `POST /predict` 를 불러 검출 결과(클래스 · 확신도 · 위치)를 받습니다. **OK / NG 판정과 저장은 DRF 가 합니다.** AI 서버가 꺼져 있으면 검사는 실패로 기록됩니다.
 - 검사 한 번이 저장되고 조회되기까지의 흐름은 [06 · 2_기능구현파이프라인](docs/06_실행검증및연결도/2_기능구현파이프라인.md), 테이블 관계는 [02 ERD](docs/02_ERD.md) 에 있습니다.
 
 ## 5. 프로젝트 디렉토리 구조
@@ -91,8 +91,8 @@ a_z/
 │   ├── dashboard/   원본 · 마트 · 조회 · 기간 분석
 │   ├── templates/   base.html · inspections/main.html · dashboard/dashboard.html
 │   └── static/      css/ · js/
-├── AI/              AI 서버 (FastAPI)
-└── kimchi/          모델 학습 (학습 코드 · 성능 평가 · 학습 완료 모델)
+├── ai-server/       AI 서버 (FastAPI · main.py, 모델 파일은 models/ 에)
+└── AI/              모델 학습 (학습 코드 · 성능 평가 · 학습 완료 모델)
 ```
 
 - 파일마다의 역할 · 주요 클래스 · 함수는 [06 · 3_코드구조](docs/06_실행검증및연결도/3_코드구조.md) 에 폴더 순서대로 있습니다.
@@ -108,13 +108,16 @@ a_z/
 
 ## 7. 프로젝트 실행 방법
 
-준비: Python 3.12 · [uv](https://docs.astral.sh/uv/) · 모델 파일 `kimchi/detection-model/models/final/final_best.pt` (NDA, Git 에 없음 → 따로 받아서 넣기)
+| 서버 | Python | 패키지 관리 | 준비물 |
+| --- | --- | --- | --- |
+| 웹 서버 `DRF/` | 3.12 | [uv](https://docs.astral.sh/uv/) | - |
+| AI 서버 `ai-server/` | 3.10 (학습 환경과 같음) | uv (`requirements.txt` 도 있음) | 모델 파일 `ai-server/models/final_best.pt` (NDA, Git 에 없음 → 따로 받아서 넣기) · NVIDIA GPU (없으면 CPU 로 동작, 느림) |
 
 ```bash
 # 1) AI 서버 (터미널 1)
-cd AI
+cd ai-server
 uv sync
-uv run uvicorn app.main:app --host 127.0.0.1 --port 8001
+uv run uvicorn main:app --host 127.0.0.1 --port 8001
 
 # 2) 웹 서버 (터미널 2)
 cd DRF
@@ -129,10 +132,12 @@ uv run python manage.py runserver          # http://127.0.0.1:8000/
 | `http://127.0.0.1:8000/` | SCR-001 메인 화면 (회원가입 · 로그인 · 검사) |
 | `http://127.0.0.1:8000/dashboard/` | SCR-002 검사 기록 · 분석 |
 | `http://127.0.0.1:8000/admin/` | SCR-003 관리자 화면 |
-| `http://127.0.0.1:8001/health` | AI 서버 상태 |
+| `http://127.0.0.1:8001/health` | AI 서버 · 모델 준비 상태 (모델이 없으면 503) |
+| `http://127.0.0.1:8001/docs` | AI 서버 Swagger |
 
-- AI 서버가 꺼져 있어도 웹 서버는 동작하고, 추론은 "AI 서버에 연결할 수 없습니다." 로 실패 기록됩니다.
-- 모델 경로는 환경변수 `MODEL_PATH` 로 바꿀 수 있습니다. (`AI/app/config.py`)
+- AI 서버가 꺼져 있어도 웹 서버는 동작하고, 검사는 실패로 기록됩니다.
+- 모델 경로는 환경변수 `MODEL_PATH` 로 바꿀 수 있습니다. (`ai-server/main.py`)
+- uv 없이 설치할 때: `pip install -r ai-server/requirements.txt`. 파일 3번째 줄의 `--extra-index-url` 이 CUDA 용 PyTorch 주소입니다. `uv export` 로 파일을 다시 만들면 이 줄을 다시 넣어야 합니다.
 
 ## 8. 설계 문서 링크
 
