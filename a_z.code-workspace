@@ -2,7 +2,8 @@
   "folders": [
     { "path": "." },
     { "path": "DRF" },
-    { "path": "AI" }
+    { "path": "AI" },
+    { "path": "ai-server" }
   ],
   "settings": {}
 }
