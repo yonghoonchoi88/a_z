@@ -3,11 +3,11 @@
 | 항목 | 내용 |
 | --- | --- |
 | 문서 | 03 테이블명세서 — [목차](README.md) |
-| 버전 | v1.7 |
-| 작성일 | 2026-12-07 |
-| 계산 기준 테이블 | 검사 단위 = `dashboard_inspectionmart` (시도 1건당 1줄, 실패 포함) · 클래스 단위 = `dashboard_classmart` (검사 × 클래스 1줄) |
+| 버전 | v1.9 |
+| 작성일 | 2026-12-09 |
+| 계산 기준 테이블 | 검사 단위 = `dash_inspection_mart` (시도 1건당 1줄, 실패 포함) · 클래스 단위 = `dash_class_mart` (검사 × 클래스 1줄) |
 | 사용처 | 기간 분석 화면 (본인 / 관리자는 회원 선택 · 전체), 이미지 1장 상세. 파이프라인은 [06 · 2-2_데이터파이프라인](../06_실행검증및연결도/2-2_데이터파이프라인.md) |
-| 관련 문서 | [01 기능정의서](../01_기능정의서.md) 5장 · 6_DataMart · [04 API명세서 5-4](../04_API명세서/3_조회통계API.md) · [06 · 2-2_데이터파이프라인](../06_실행검증및연결도/2-2_데이터파이프라인.md) |
+| 관련 문서 | [01 기능정의서](../01_기능정의서.md) 5장 · 6_DataMart · [04 API명세서 API-5-4](../04_API명세서/3_조회통계API.md) · [06 · 2-2_데이터파이프라인](../06_실행검증및연결도/2-2_데이터파이프라인.md) |
 
 ---
 
@@ -17,26 +17,26 @@
 
 | KPI | 계산 방법 | 원본 데이터 (테이블.컬럼) | 단위 | 쓰는 기능 |
 | --- | --- | --- | --- | --- |
-| 전체 검사 요청 수 | 검사 마트 행 수 (실패 포함) | inspectionmart.attempt_id | 건 | F-13 |
-| 성공 검사 수 | `status = SUCCESS` 건수. 화면에는 "전체 N건 (성공 M건)" 으로 함께 표시 | inspectionmart.status | 건 | F-13 |
-| 정상 판정 수 | `decision = OK` 건수 | inspectionmart.decision | 건 | F-13 |
-| 불량 판정 수 | `decision = NG` 건수 | inspectionmart.decision | 건 | F-13 |
-| 작업 실패 수 | `status = FAILED` 건수 | inspectionmart.status | 건 | F-13 |
-| 장치 꺼짐 실패 수 | `status = FAILED` 이고 `is_device_on = False` 건수 | inspectionmart.status, is_device_on | 건 | F-13 |
-| AI 서버 장애 등 실패 수 | `status = FAILED` 이고 `is_device_on = True` 건수 | inspectionmart.status, is_device_on | 건 | F-13 |
-| 일별 검사 수 | **한국시간 날짜**별 전체 · OK · NG · 실패 건수 | inspectionmart.requested_at, decision, status | 건 | F-13 |
-| 검출 이물 수 | `box_count` 합계 | inspectionmart.box_count | 개 | F-13 |
-| **불량 판정률** | NG ÷ (OK + NG) × 100 | inspectionmart.decision | % | F-14 |
-| **작업 실패율** | FAILED ÷ 전체 검사 요청 × 100 | inspectionmart.status | % | F-14 |
-| **전체 평균 확신도** | 박스 가중 평균 = Σ(`avg_confidence` × `box_count`) ÷ Σ`box_count` (= 기간 안 모든 박스 확신도의 평균) | inspectionmart.avg_confidence, box_count | % | F-14 |
-| 평균 추론 시간 | `inference_ms` 평균 (실패 건 제외) | inspectionmart.inference_ms | ms | F-14 |
-| 이물 종류별 검출 수 | `label` 별 `box_count` 합계 | classmart.label, box_count | 개 | F-15 |
-| 클래스별 평균 확신도 | `label` 별 Σ(`avg_confidence` × `box_count`) ÷ Σ`box_count` | classmart.label, avg_confidence, box_count | % | F-15 |
-| 클래스별 최고 · 최저 확신도 | `label` 별 `max_confidence` 의 최댓값 · `min_confidence` 의 최솟값 | classmart.label, max_confidence, min_confidence | % | F-15 |
-| 클래스 비율 | 이물 종류별 검출 수 ÷ 검출 이물 수 × 100 (화면에서 계산, 검출 이물 0개면 N/A) | classmart.label, box_count | % | F-15 |
-| 장치별 검사 수 · 꺼짐 요청 수 | `device_code` 별 건수, 그중 `is_device_on = False` 건수 | inspectionmart.device_code, is_device_on | 건 | F-23 (나중) |
-| 모델별 검사 수 · 불량률 | `model_key` 별 건수 · 불량률 | inspectionmart.model_key, decision | 건, % | F-23 (나중) |
-| 회원별 검사 수 | `username` 별 건수 | inspectionmart.username | 건 | F-23 (나중) |
+| 전체 검사 요청 수 | 검사 마트 행 수 (실패 포함) | dash_inspection_mart.attempt_id | 건 | F-13 |
+| 성공 검사 수 | `status = SUCCESS` 건수. 화면에는 "전체 N건 (성공 M건)" 으로 함께 표시 | dash_inspection_mart.status | 건 | F-13 |
+| 정상 판정 수 | `decision = OK` 건수 | dash_inspection_mart.decision | 건 | F-13 |
+| 불량 판정 수 | `decision = NG` 건수 | dash_inspection_mart.decision | 건 | F-13 |
+| 작업 실패 수 | `status = FAILED` 건수 | dash_inspection_mart.status | 건 | F-13 |
+| 장치 꺼짐 실패 수 | `status = FAILED` 이고 `is_device_on = False` 건수 | dash_inspection_mart.status, is_device_on | 건 | F-13 |
+| AI 서버 장애 등 실패 수 | `status = FAILED` 이고 `is_device_on = True` 건수 | dash_inspection_mart.status, is_device_on | 건 | F-13 |
+| 일별 검사 수 | **한국시간 날짜**별 전체 · OK · NG · 실패 건수 | dash_inspection_mart.requested_at, decision, status | 건 | F-13 |
+| 검출 이물 수 | `box_count` 합계 | dash_inspection_mart.box_count | 개 | F-13 |
+| **불량 판정률** | NG ÷ (OK + NG) × 100 | dash_inspection_mart.decision | % | F-14 |
+| **작업 실패율** | FAILED ÷ 전체 검사 요청 × 100 | dash_inspection_mart.status | % | F-14 |
+| **전체 평균 확신도** | 박스 가중 평균 = Σ(`avg_confidence` × `box_count`) ÷ Σ`box_count` (= 기간 안 모든 박스 확신도의 평균) | dash_inspection_mart.avg_confidence, box_count | % | F-14 |
+| 평균 추론 시간 | `inference_ms` 평균 (실패 건 제외) | dash_inspection_mart.inference_ms | ms | F-14 |
+| 이물 종류별 검출 수 | `label` 별 `box_count` 합계 | dash_class_mart.label, box_count | 개 | F-15 |
+| 클래스별 평균 확신도 | `label` 별 Σ(`avg_confidence` × `box_count`) ÷ Σ`box_count` | dash_class_mart.label, avg_confidence, box_count | % | F-15 |
+| 클래스별 최고 · 최저 확신도 | `label` 별 `max_confidence` 의 최댓값 · `min_confidence` 의 최솟값 | dash_class_mart.label, max_confidence, min_confidence | % | F-15 |
+| 클래스 비율 | 이물 종류별 검출 수 ÷ 검출 이물 수 × 100 (화면에서 계산, 검출 이물 0개면 N/A) | dash_class_mart.label, box_count | % | F-15 |
+| 장치별 검사 수 · 꺼짐 요청 수 | `device_code` 별 건수, 그중 `is_device_on = False` 건수 | dash_inspection_mart.device_code, is_device_on | 건 | F-23 (나중) |
+| 모델별 검사 수 · 불량률 | `model_key` 별 건수 · 불량률 | dash_inspection_mart.model_key, decision | 건, % | F-23 (나중) |
+| 회원별 검사 수 | `username` 별 건수 | dash_inspection_mart.username | 건 | F-23 (나중) |
 
 - 기간 분석 KPI 는 **마트 2개만** 읽습니다. 검사 단위 = 검사 마트, 클래스 단위 = 클래스별 마트 ([02 ERD 6-2](../02_ERD.md))
 - F-23 (장치 · 모델 · 회원별 현황)은 관리자 확장 기능으로, 계산식만 먼저 정해 둡니다.
@@ -90,12 +90,12 @@
 
 | 지표 | 계산 방법 | 원본 데이터 | 실패 · 박스 0개일 때 |
 | --- | --- | --- | --- |
-| 판정 | OK / NG | inferenceresult.decision | 실패면 "실패" + 실패 이유 (inferenceattempt.error_message) |
-| 박스 수 | 박스 개수 | inferenceresult.box_count | 0개면 0 |
-| 이미지 최고 확신도 | 박스 확신도 최댓값 | inferenceresult.confidence | 표시 안 함 (NULL) |
-| 이미지 최저 · 평균 확신도 | 박스 확신도 최솟값 · 평균 | detectionbox.confidence | 표시 안 함 (NULL) |
-| 클래스별 개수 · 평균 · 최고 · 최저 확신도 | `label` 별로 묶어 개수 · 평균 · 최댓값 · 최솟값 | detectionbox.label, confidence | 표 없음 |
-| 클래스 비율 | 클래스 개수 ÷ 박스 수 × 100 (화면에서 계산) | detectionbox.label | 표 없음 |
+| 판정 | OK / NG | insp_inference_result.decision | 실패면 "실패" + 실패 이유 (insp_inference_attempt.error_message) |
+| 박스 수 | 박스 개수 | insp_inference_result.box_count | 0개면 0 |
+| 이미지 최고 확신도 | 박스 확신도 최댓값 | insp_inference_result.confidence | 표시 안 함 (NULL) |
+| 이미지 최저 · 평균 확신도 | 박스 확신도 최솟값 · 평균 | insp_detection_box.confidence | 표시 안 함 (NULL) |
+| 클래스별 개수 · 평균 · 최고 · 최저 확신도 | `label` 별로 묶어 개수 · 평균 · 최댓값 · 최솟값 | insp_detection_box.label, confidence | 표 없음 |
+| 클래스 비율 | 클래스 개수 ÷ 박스 수 × 100 (화면에서 계산) | insp_detection_box.label | 표 없음 |
 
 - 같은 검사의 값은 검사 마트(`max/min/avg_confidence`) · 클래스별 마트 값과 같아야 합니다. ([06 · 1-1_실행검증](../06_실행검증및연결도/1-1_실행검증.md) V10)
 - 예시 (시도 #1): 판정 NG, 박스 3개, 최고 91.00% · 최저 64.00% · 평균 77.33%, plastic_stone_metal 2개 (평균 84.00% · 최고 91.00% · 최저 77.00%), insect 1개 (64.00%)

@@ -2,8 +2,8 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.7 |
-| 작성일 | 2026-12-07 |
+| 버전 | v1.9 |
+| 작성일 | 2026-12-09 |
 | 답하는 질문 | 데이터를 어떻게 저장하고 계산하는가? |
 | 관련 문서 | [docs 안내](../README.md) · [01 기능정의서](../01_기능정의서.md) · [02 ERD](../02_ERD.md) · [04 API명세서](../04_API명세서/README.md) |
 
@@ -32,12 +32,12 @@
 
 | 테이블 | 만드는 단계 (06 · 2-2_데이터파이프라인) | 쓰는 기능 (01) | 계산하는 KPI (4_KPI) |
 | --- | --- | --- | --- |
-| accounts_user | 회원가입 | F-01 ~ F-03, F-21 (회원 선택) | - (회원은 마트 `username` 으로 셈) |
-| inspections_device | 관리자 등록 · 데이터 마이그레이션 | F-11, F-18, F-19, F-20 | - (마트 `device_code` 로 셈, F-23) |
-| inspections_aimodel | 관리자 등록 · 데이터 마이그레이션 | F-12 | - (마트 `model_key` 로 셈, F-23) |
-| inspections_inferenceattempt | P5 | F-07, F-09 (목록), F-10 (상세 · 실패 이유), F-20 | - |
-| inspections_inferenceresult | P7 (성공만) | F-05, F-07, F-09, F-10 | 이미지 1장 지표: 판정 · 박스 수 · 최고 확신도 ([03 · 4_KPI 4장](4_KPI.md)) |
-| inspections_detectionbox | P7 (성공만) | F-05, F-07, F-10 (박스 그리기) | 이미지 1장 지표: 최저 · 평균 · 클래스별 ([03 · 4_KPI 4장](4_KPI.md)) |
-| dashboard_lakehouseraw | P6 (Bronze) | F-08, F-10, F-22 | - |
-| dashboard_inspectionmart | P8 (Mart) | F-13, F-14, F-23 | 기간 분석 검사 단위 KPI ([03 · 4_KPI 1장](4_KPI.md)) |
-| dashboard_classmart | P9 (Mart) | F-15 | 기간 분석 클래스 단위 KPI ([03 · 4_KPI 1장](4_KPI.md)) |
+| acc_user | 회원가입 | F-01 ~ F-03, F-21 (회원 선택) | - (회원은 마트 `username` 으로 셈) |
+| insp_device | 관리자 등록 · 데이터 마이그레이션 | F-11, F-18, F-19, F-20 | - (마트 `device_code` 로 셈, F-23) |
+| insp_ai_model | 관리자 등록 · 데이터 마이그레이션 | F-12 | - (마트 `model_key` 로 셈, F-23) |
+| insp_inference_attempt | P5 | F-07, F-09 (목록), F-10 (상세 · 실패 이유), F-20 | - |
+| insp_inference_result | P7 (성공만) | F-05, F-07, F-09, F-10 | 이미지 1장 지표: 판정 · 박스 수 · 최고 확신도 ([03 · 4_KPI 4장](4_KPI.md)) |
+| insp_detection_box | P7 (성공만) | F-05, F-07, F-10 (박스 그리기) | 이미지 1장 지표: 최저 · 평균 · 클래스별 ([03 · 4_KPI 4장](4_KPI.md)) |
+| dash_lakehouse_raw | P6 (Bronze) | F-08, F-10, F-22 | - |
+| dash_inspection_mart | P8 (Mart) | F-13, F-14, F-23 | 기간 분석 검사 단위 KPI ([03 · 4_KPI 1장](4_KPI.md)) |
+| dash_class_mart | P9 (Mart) | F-15 | 기간 분석 클래스 단위 KPI ([03 · 4_KPI 1장](4_KPI.md)) |

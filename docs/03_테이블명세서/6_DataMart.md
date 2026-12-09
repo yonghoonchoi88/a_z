@@ -5,19 +5,19 @@
 | 문서 | 03 테이블명세서 — [목차](README.md) |
 | 버전 | v1.9 |
 | 작성일 | 2026-12-09 |
-| 구현 | 테이블 `dashboard_inspectionmart` · `dashboard_classmart`, 함수 `dashboard/services.py` 의 `build_mart()` · `build_class_mart()` |
+| 구현 | 테이블 `dash_inspection_mart` · `dash_class_mart`, 함수 `dashboard/services.py` 의 `dash_build_mart()` · `dash_build_class_mart()` |
 | 관련 문서 | [02 ERD 6장 Data Mart 구조](../02_ERD.md) · 4_KPI · 7_데이터매핑 3 · 4장 |
 
 ---
 
-## 1. `dashboard_inspectionmart` — 검사 마트 (Mart)
+## 1. `dash_inspection_mart` — 검사 마트 (Mart)
 
 Grain: 검사 요청 1회당 1줄 (실패 포함) · 통계 화면용으로 여러 테이블 값을 펼쳐 둔 테이블 · 출처는 [03 · 7_데이터매핑](7_데이터매핑.md)
 
 | 컬럼명 | PostgreSQL 자료형 | 키 | NULL | 설명 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | PK | 불가 | 마트 번호 |
-| attempt_id | BIGINT | FK, UK → inspections_inferenceattempt.id | 불가 | 추론 시도 (1:1) |
+| attempt_id | BIGINT | FK, UK → insp_inference_attempt.id | 불가 | 추론 시도 (1:1) |
 | requested_at | TIMESTAMP WITH TIME ZONE |  | 불가 | 요청 시각 |
 | username | VARCHAR(150) |  | 불가 | 요청자 ID |
 | device_code | VARCHAR(50) |  | 불가 | 디바이스 코드 |
@@ -36,14 +36,14 @@ Grain: 검사 요청 1회당 1줄 (실패 포함) · 통계 화면용으로 여�
 
 ---
 
-## 2. `dashboard_classmart` — 클래스별 마트 (Mart)
+## 2. `dash_class_mart` — 클래스별 마트 (Mart)
 
 Grain: 검사 1회 × 검출된 클래스 1종당 1줄 · 박스가 있는 클래스만 줄이 생김 (실패 · 박스 0개면 0줄 → 모든 컬럼 NOT NULL) · 출처는 [03 · 7_데이터매핑](7_데이터매핑.md)
 
 | 컬럼명 | PostgreSQL 자료형 | 키 | NULL | 설명 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | PK | 불가 | 클래스 마트 번호 |
-| attempt_id | BIGINT | FK → inspections_inferenceattempt.id, UK(attempt_id, label) | 불가 | 추론 시도 (1:N) |
+| attempt_id | BIGINT | FK → insp_inference_attempt.id, UK(attempt_id, label) | 불가 | 추론 시도 (1:N) |
 | requested_at | TIMESTAMP WITH TIME ZONE |  | 불가 | 요청 시각 (기간 필터용) |
 | username | VARCHAR(150) |  | 불가 | 요청자 ID (사용자 필터용) |
 | label | VARCHAR(50) | UK(attempt_id, label) | 불가 | 클래스 이름 (7종) |
@@ -98,12 +98,12 @@ Grain: 검사 1회 × 검출된 클래스 1종당 1줄 · 박스가 있는 클�
 
 | 통계 | ORM |
 | --- | --- |
-| 일별 검사 · 불량 · 실패 수 | `InspectionMart.objects.annotate(day=TruncDate("requested_at", tzinfo=KST)).values("day").annotate(total=Count("id"), ng=Count("id", filter=Q(decision="NG")), failed=Count("id", filter=Q(status="FAILED")))` |
-| 장치별 검사 수 | `InspectionMart.objects.values("device_code").annotate(total=Count("id"))` |
-| 모델별 평균 추론 시간 | `InspectionMart.objects.values("model_key").annotate(avg_ms=Avg("inference_ms"))` |
-| 실패 원인별 건수 | `InspectionMart.objects.filter(status="FAILED").values("is_device_on").annotate(n=Count("id"))` |
-| 전체 평균 확신도 (박스 가중) | `InspectionMart.objects.aggregate(s=Sum(F("avg_confidence") * F("box_count")), n=Sum("box_count"))` → `s ÷ n` |
-| 클래스별 개수 · 확신도 | `ClassMart.objects.values("label").annotate(boxes=Sum("box_count"), conf_sum=Sum(F("avg_confidence") * F("box_count")), max_conf=Max("max_confidence"), min_conf=Min("min_confidence"))` → 평균 = `conf_sum ÷ boxes` |
+| 일별 검사 · 불량 · 실패 수 | `DashInspectionMart.objects.annotate(day=TruncDate("requested_at", tzinfo=KST)).values("day").annotate(total=Count("id"), ng=Count("id", filter=Q(decision="NG")), failed=Count("id", filter=Q(status="FAILED")))` |
+| 장치별 검사 수 | `DashInspectionMart.objects.values("device_code").annotate(total=Count("id"))` |
+| 모델별 평균 추론 시간 | `DashInspectionMart.objects.values("model_key").annotate(avg_ms=Avg("inference_ms"))` |
+| 실패 원인별 건수 | `DashInspectionMart.objects.filter(status="FAILED").values("is_device_on").annotate(n=Count("id"))` |
+| 전체 평균 확신도 (박스 가중) | `DashInspectionMart.objects.aggregate(s=Sum(F("avg_confidence") * F("box_count")), n=Sum("box_count"))` → `s ÷ n` |
+| 클래스별 개수 · 확신도 | `DashClassMart.objects.values("label").annotate(boxes=Sum("box_count"), conf_sum=Sum(F("avg_confidence") * F("box_count")), max_conf=Max("max_confidence"), min_conf=Min("min_confidence"))` → 평균 = `conf_sum ÷ boxes` |
 
 - `KST = zoneinfo.ZoneInfo("Asia/Seoul")` · 계산 규칙은 [03 · 4_KPI](4_KPI.md)를 따릅니다.
 - 여러 검사의 평균을 낼 때는 `avg_confidence` 를 그냥 평균내지 않고 **박스 수로 가중**합니다. 박스 1개짜리 검사와 10개짜리 검사를 같은 무게로 보지 않기 위해서입니다.

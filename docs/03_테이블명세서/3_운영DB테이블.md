@@ -18,7 +18,7 @@
 
 ---
 
-## 1. `accounts_user` — 회원
+## 1. `acc_user` — 회원
 
 Grain: 회원 1명당 1줄 · Django `AbstractUser` 상속
 
@@ -37,11 +37,11 @@ Grain: 회원 1명당 1줄 · Django `AbstractUser` 상속
 | email | VARCHAR(254) |  | 불가 | 미사용 (빈 문자열) |
 
 - ERD에는 위 5개(id ~ is_staff)만 표시합니다.
-- 권한용 연결 테이블 `accounts_user_groups`, `accounts_user_user_permissions` 는 Django가 자동 생성합니다.
+- 권한용 연결 테이블 `acc_user_groups`, `acc_user_user_permissions` 는 Django가 자동 생성합니다.
 
 ---
 
-## 2. `inspections_device` — 디바이스
+## 2. `insp_device` — 디바이스
 
 Grain: 장치 1대당 1줄
 
@@ -59,7 +59,7 @@ Grain: 장치 1대당 1줄
 
 ---
 
-## 3. `inspections_aimodel` — AI 모델
+## 3. `insp_ai_model` — AI 모델
 
 Grain: 모델 1개(model_key)당 1줄
 
@@ -74,16 +74,16 @@ Grain: 모델 1개(model_key)당 1줄
 
 ---
 
-## 4. `inspections_inferenceattempt` — 추론 시도
+## 4. `insp_inference_attempt` — 추론 시도
 
 Grain: 검사 요청 1회당 1줄 (성공 · 실패 모두)
 
 | 컬럼명 | PostgreSQL 자료형 | 키 | NULL | 설명 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | PK | 불가 | 추론 번호 |
-| user_id | BIGINT | FK → accounts_user.id | 불가 | 요청한 회원 |
-| device_id | BIGINT | FK → inspections_device.id | 불가 | 이미지가 들어온 장치 |
-| ai_model_id | BIGINT | FK → inspections_aimodel.id | 불가 | 사용한 모델 |
+| user_id | BIGINT | FK → acc_user.id | 불가 | 요청한 회원 |
+| device_id | BIGINT | FK → insp_device.id | 불가 | 이미지가 들어온 장치 |
+| ai_model_id | BIGINT | FK → insp_ai_model.id | 불가 | 사용한 모델 |
 | is_device_on | BOOLEAN |  | 불가 | 검사 요청 순간의 장치 상태 (Device 에서 복사, 이후 불변) |
 | file_name | VARCHAR(255) |  | 불가 | 업로드한 파일명 |
 | status | VARCHAR(10) |  | 불가 | `SUCCESS` / `FAILED` |
@@ -92,14 +92,14 @@ Grain: 검사 요청 1회당 1줄 (성공 · 실패 모두)
 
 ---
 
-## 5. `inspections_inferenceresult` — 추론 결과
+## 5. `insp_inference_result` — 추론 결과
 
 Grain: 성공한 추론 1회당 1줄 (실패하면 없음)
 
 | 컬럼명 | PostgreSQL 자료형 | 키 | NULL | 설명 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | PK | 불가 | 결과 번호 |
-| attempt_id | BIGINT | FK, UK → inspections_inferenceattempt.id | 불가 | 추론 시도 (1:1) |
+| attempt_id | BIGINT | FK, UK → insp_inference_attempt.id | 불가 | 추론 시도 (1:1) |
 | decision | VARCHAR(2) |  | 불가 | `OK` (이물 0개) / `NG` (이물 1개 이상) |
 | confidence | DOUBLE PRECISION |  | 허용 | 이물 중 최고 확신도 0~1 (이물 0개면 NULL) |
 | box_count | INTEGER (≥ 0) |  | 불가 | 검출 박스 개수 |
@@ -107,14 +107,14 @@ Grain: 성공한 추론 1회당 1줄 (실패하면 없음)
 
 ---
 
-## 6. `inspections_detectionbox` — 상세 결과
+## 6. `insp_detection_box` — 상세 결과
 
 Grain: 검출된 이물 1개당 1줄
 
 | 컬럼명 | PostgreSQL 자료형 | 키 | NULL | 설명 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | PK | 불가 | 박스 번호 |
-| result_id | BIGINT | FK → inspections_inferenceresult.id | 불가 | 추론 결과 |
+| result_id | BIGINT | FK → insp_inference_result.id | 불가 | 추론 결과 |
 | label | VARCHAR(50) |  | 불가 | 클래스 이름 (7종, [03 · 2_데이터정의](2_데이터정의.md) 참고) |
 | confidence | DOUBLE PRECISION |  | 불가 | 박스 확신도 0~1 |
 | x1 | DOUBLE PRECISION |  | 불가 | 왼쪽 위 x (원본 이미지 픽셀) |
@@ -128,21 +128,21 @@ Grain: 검출된 이물 1개당 1줄
 
 | 테이블 | 제약조건 이름 | 종류 | 내용 | 목적 |
 | --- | --- | --- | --- | --- |
-| inspections_device | (자동) | UNIQUE | code | 같은 장치 중복 등록 방지 |
-| inspections_device | device_only_camera_can_turn_off | CHECK | type = 'camera' OR is_device_on = true | 웹 업로드는 끌 수 없음 (카메라만 켜고 끔) |
-| inspections_aimodel | (자동) | UNIQUE | model_key | 같은 모델 중복 등록 방지 |
-| inspections_inferenceattempt | attempt_status_valid | CHECK | status IN ('SUCCESS', 'FAILED') | 상태값 표준화 |
-| inspections_inferenceresult | (자동) | UNIQUE | attempt_id | 시도 1건당 결과 1건 (1:1) |
-| inspections_inferenceresult | result_decision_valid | CHECK | decision IN ('OK', 'NG') | 판정값 표준화 |
-| inspections_inferenceresult | result_confidence_0_1 | CHECK | confidence IS NULL OR 0 ≤ confidence ≤ 1 | 잘못된 확신도 방지 |
-| inspections_inferenceresult · dashboard_inspectionmart · dashboard_classmart | (자동) | CHECK | box_count ≥ 0 | 음수 개수 방지 (`PositiveIntegerField`) |
-| inspections_detectionbox | box_confidence_0_1 | CHECK | 0 ≤ confidence ≤ 1 | 잘못된 확신도 방지 |
-| dashboard_lakehouseraw | (자동) | UNIQUE | attempt_id | 시도 1건당 원본 1건 (1:1) |
-| dashboard_inspectionmart | (자동) | UNIQUE | attempt_id | 시도 1건당 마트 1줄 (1:1) |
-| dashboard_classmart | class_mart_unique_attempt_label | UNIQUE | (attempt_id, label) | 같은 검사에 같은 클래스는 1줄 |
+| insp_device | (자동) | UNIQUE | code | 같은 장치 중복 등록 방지 |
+| insp_device | device_only_camera_can_turn_off | CHECK | type = 'camera' OR is_device_on = true | 웹 업로드는 끌 수 없음 (카메라만 켜고 끔) |
+| insp_ai_model | (자동) | UNIQUE | model_key | 같은 모델 중복 등록 방지 |
+| insp_inference_attempt | attempt_status_valid | CHECK | status IN ('SUCCESS', 'FAILED') | 상태값 표준화 |
+| insp_inference_result | (자동) | UNIQUE | attempt_id | 시도 1건당 결과 1건 (1:1) |
+| insp_inference_result | result_decision_valid | CHECK | decision IN ('OK', 'NG') | 판정값 표준화 |
+| insp_inference_result | result_confidence_0_1 | CHECK | confidence IS NULL OR 0 ≤ confidence ≤ 1 | 잘못된 확신도 방지 |
+| insp_inference_result · dash_inspection_mart · dash_class_mart | (자동) | CHECK | box_count ≥ 0 | 음수 개수 방지 (`PositiveIntegerField`) |
+| insp_detection_box | box_confidence_0_1 | CHECK | 0 ≤ confidence ≤ 1 | 잘못된 확신도 방지 |
+| dash_lakehouse_raw | (자동) | UNIQUE | attempt_id | 시도 1건당 원본 1건 (1:1) |
+| dash_inspection_mart | (자동) | UNIQUE | attempt_id | 시도 1건당 마트 1줄 (1:1) |
+| dash_class_mart | class_mart_unique_attempt_label | UNIQUE | (attempt_id, label) | 같은 검사에 같은 클래스는 1줄 |
 
 - Django `choices` 는 화면 · 검증용이라 DB를 막아주지 않습니다. DB에서도 막기 위해 `CheckConstraint` 를 따로 걸었습니다.
-- DRF serializer 와 관리자 화면 목록 편집은 DB 제약을 미리 검사하지 않습니다. 그래서 웹 업로드 끄기 규칙은 `Device.clean()`(관리자 화면 안내 문구)과 `DeviceSerializer.validate_is_device_on()`(API 400)에서도 같은 문장(`DEVICE_ONLY_CAMERA_MESSAGE`)으로 막습니다.
+- DRF serializer 와 관리자 화면 목록 편집은 DB 제약을 미리 검사하지 않습니다. 그래서 웹 업로드 끄기 규칙은 `InspDevice.clean()`(관리자 화면 안내 문구)과 `InspDeviceSerializer.validate_is_device_on()`(API 400)에서도 같은 문장(`DEVICE_ONLY_CAMERA_MESSAGE`)으로 막습니다.
 
 삭제 규칙 (`on_delete`)
 
@@ -158,10 +158,10 @@ Grain: 검출된 이물 1개당 1줄
 
 | 테이블 | 컬럼 | 목적 |
 | --- | --- | --- |
-| inspections_inferenceattempt | requested_at | 날짜별 검사 이력 조회, 최신순 정렬 |
-| inspections_inferenceattempt | user_id, device_id, ai_model_id | FK 조인 (자동 생성) |
-| inspections_detectionbox | result_id | 결과별 박스 조회 (자동 생성) |
-| dashboard_lakehouseraw | file_sha256 | 같은 이미지가 다시 들어왔는지 조회 |
-| dashboard_inspectionmart | requested_at | 일별 · 기간별 통계 집계 |
-| dashboard_classmart | requested_at | 기간별 클래스 통계 집계 |
-| dashboard_classmart | (attempt_id, label) | UK 제약이 만드는 인덱스 (검사별 클래스 조회에도 사용) |
+| insp_inference_attempt | requested_at | 날짜별 검사 이력 조회, 최신순 정렬 |
+| insp_inference_attempt | user_id, device_id, ai_model_id | FK 조인 (자동 생성) |
+| insp_detection_box | result_id | 결과별 박스 조회 (자동 생성) |
+| dash_lakehouse_raw | file_sha256 | 같은 이미지가 다시 들어왔는지 조회 |
+| dash_inspection_mart | requested_at | 일별 · 기간별 통계 집계 |
+| dash_class_mart | requested_at | 기간별 클래스 통계 집계 |
+| dash_class_mart | (attempt_id, label) | UK 제약이 만드는 인덱스 (검사별 클래스 조회에도 사용) |

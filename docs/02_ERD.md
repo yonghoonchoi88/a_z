@@ -9,7 +9,7 @@
 | 관련 문서 | [docs 안내](README.md) · [01 기능정의서](01_기능정의서.md) · 03 테이블명세서(컬럼 · 제약조건 · 마트 컬럼) · [03 · 7_데이터매핑](03_테이블명세서/7_데이터매핑.md) · [06 · 2-2_데이터파이프라인](06_실행검증및연결도/2-2_데이터파이프라인.md) |
 
 - ERD 는 v1.2 이후 v1.8 까지 바뀌지 않았습니다. (v1.3 ~ v1.8 은 API · 화면 · 인증 · AI 서빙 변경)
-- v1.9: 쓰지 않는 컬럼 5개 삭제 (7-1). 4장 물리 ERD 그림 · Lucidchart 원본은 v1.2 기준이라 이 컬럼들이 아직 보입니다.
+- v1.9: 쓰지 않는 컬럼 5개 삭제 (7-1), 테이블 이름을 `앱약어_낱말` 로 바꿈 (`insp_inference_attempt` · `dash_inspection_mart` · `acc_user` 등, [07 공통개발규약 9-2](07_공통개발규약.md) · 마이그레이션 `0006_rename_models_tables` 등). 이 문서의 엔티티 이름(대문자)은 논리 이름이라 그대로입니다. 4장 물리 ERD 그림 · Lucidchart 원본은 v1.2 기준이라 이 컬럼들이 아직 보입니다.
 
 ---
 
@@ -17,24 +17,24 @@
 
 | 테이블 | Django 앱 | DB 테이블명 | 한 줄의 의미 (Grain) |
 | --- | --- | --- | --- |
-| User (회원) | accounts | `accounts_user` | 회원 1명 |
-| Device (디바이스) | inspections | `inspections_device` | 장치 1대 (웹 업로드도 "upload" 장치 1대) |
-| AI Model (AI) | inspections | `inspections_aimodel` | 모델 1개 (`model_key` 기준) |
-| Inference Attempt (추론 시도) | inspections | `inspections_inferenceattempt` | 검사 요청 1회 (성공·실패 모두 기록) |
-| Inference Result (추론 결과) | inspections | `inspections_inferenceresult` | 성공한 추론 1회 |
-| Detection Box (상세 결과) | inspections | `inspections_detectionbox` | 검출된 이물 1개 |
-| Lakehouse Raw (레이크하우스 원본) | dashboard | `dashboard_lakehouseraw` | 업로드된 원본 이미지 1장 |
-| Inspection Mart (검사 마트) | dashboard | `dashboard_inspectionmart` | 검사 요청 1회 (실패 포함, 통계용으로 펼친 한 줄) |
-| Class Mart (클래스별 마트) | dashboard | `dashboard_classmart` | 검사 1회 × 검출된 클래스 1종 (박스가 있는 클래스만) |
+| User (회원) | accounts | `acc_user` | 회원 1명 |
+| Device (디바이스) | inspections | `insp_device` | 장치 1대 (웹 업로드도 "upload" 장치 1대) |
+| AI Model (AI) | inspections | `insp_ai_model` | 모델 1개 (`model_key` 기준) |
+| Inference Attempt (추론 시도) | inspections | `insp_inference_attempt` | 검사 요청 1회 (성공·실패 모두 기록) |
+| Inference Result (추론 결과) | inspections | `insp_inference_result` | 성공한 추론 1회 |
+| Detection Box (상세 결과) | inspections | `insp_detection_box` | 검출된 이물 1개 |
+| Lakehouse Raw (레이크하우스 원본) | dashboard | `dash_lakehouse_raw` | 업로드된 원본 이미지 1장 |
+| Inspection Mart (검사 마트) | dashboard | `dash_inspection_mart` | 검사 요청 1회 (실패 포함, 통계용으로 펼친 한 줄) |
+| Class Mart (클래스별 마트) | dashboard | `dash_class_mart` | 검사 1회 × 검출된 클래스 1종 (박스가 있는 클래스만) |
 
 앱 구성 (앱을 역할별로 먼저 나누고, 모델은 그 앱이 쓰는 곳에 둠 · 결정 이유는 [06 · 3_코드구조 4장](06_실행검증및연결도/3_코드구조.md))
 
 | 앱 | 역할 | 모델 |
 | --- | --- | --- |
 | accounts | 회원가입과 로그인 | User |
-| inspections | 김치 사진을 받아 검사하고 기록을 남김 (검사 화면 `/`, 추론 API, 파일 검사, 검사 기록) | Device, AIModel, InferenceAttempt, InferenceResult, DetectionBox |
+| inspections | 김치 사진을 받아 검사하고 기록을 남김 (검사 화면 `/`, 추론 API, 파일 검사, 검사 기록) | Device, AIModel, InspInferenceAttempt, InspInferenceResult, InspDetectionBox |
 | ai_gateway | AI 서버(FastAPI)에 이미지를 보내고 결과를 받아옴 (통로) | 없음 |
-| dashboard | 검사 데이터를 원본(Bronze) · 마트로 정리하고, 이미지 조회 · 기간 분석을 보여줌 | LakehouseRaw, InspectionMart, ClassMart |
+| dashboard | 검사 데이터를 원본(Bronze) · 마트로 정리하고, 이미지 조회 · 기간 분석을 보여줌 | DashLakehouseRaw, DashInspectionMart, DashClassMart |
 
 ---
 
@@ -216,10 +216,10 @@ erDiagram
 
 | 계층 | 계층의 역할 | 우리 프로젝트 | 테이블 |
 | --- | --- | --- | --- |
-| Bronze (원본) | 들어온 그대로 적재 | `dashboard_lakehouseraw` + `media/raw/` 이미지 파일 (위치 · 해시 · 업로드 정보) | 있음 |
+| Bronze (원본) | 들어온 그대로 적재 | `dash_lakehouse_raw` + `media/raw/` 이미지 파일 (위치 · 해시 · 업로드 정보) | 있음 |
 | Silver (정제 · 표준화) | 타입 정리, 결측 처리, 조인 가능한 형태 | 운영 테이블 (추론 시도 · 결과 · 박스). 저장 전에 serializer · 모델 제약으로 검사되고, 0개일 때 확신도 0.0 → NULL 같은 정리를 마침 | 따로 없음 |
 | Gold (집계 · KPI) | 일자 · 장치 · 이물 종류별 집계 | 기간 분석 API 가 조회할 때 마트를 GROUP BY 해서 계산 | 따로 없음 |
-| Mart (주제별 소비) | 대시보드가 바로 읽는 최종 테이블 | `dashboard_inspectionmart`, `dashboard_classmart` | 있음 |
+| Mart (주제별 소비) | 대시보드가 바로 읽는 최종 테이블 | `dash_inspection_mart`, `dash_class_mart` | 있음 |
 
 - Silver · Gold 를 테이블로 두지 않은 이유: Silver 는 운영 테이블과 같은 데이터를 한 번 더 복사하는 셈이고, Gold 는 지금 데이터 양에서 조회할 때 계산해도 충분히 빠릅니다. 기존 ERD 는 그대로 두고 필요할 때 단계적으로 확장합니다.
 - 일반적인 레이크하우스는 각 계층을 **파일**(jsonl · parquet)로 두지만, 우리는 원본 · 마트를 **DB 테이블**로 두었습니다. 웹 서비스에서 바로 조회하기 위해서입니다.
@@ -251,7 +251,7 @@ erDiagram
 | 저장 단위 (Grain) | **검사 요청 1회당 1줄 (실패 포함)** | **검사 1회 × 검출된 클래스 1종당 1줄** (실패 · 박스 0개면 0줄) |
 | 분석 기준 (Dimension) | 날짜(`requested_at`), 장치(`device_code`, `is_device_on`), 모델(`model_key`), 회원(`username`), 상태(`status`), 판정(`decision`) | 날짜(`requested_at`), 회원(`username`), 클래스(`label`) |
 | 측정값 (Measure) | `box_count`, `max_confidence`, `min_confidence`, `avg_confidence`, `inference_ms` | `box_count`, `max_confidence`, `min_confidence`, `avg_confidence` |
-| 생성 함수 | `build_mart(attempt)` (`update_or_create` 로 덮어씀) | `build_class_mart(attempt)` (그 시도의 줄을 지우고 다시 만듦) |
+| 생성 함수 | `dash_build_mart(attempt)` (`update_or_create` 로 덮어씀) | `dash_build_class_mart(attempt)` (그 시도의 줄을 지우고 다시 만듦) |
 | 생성 시점 | 검사를 저장할 때 바로 (실시간, 7번부터) | 같음 |
 | 검증 기준 | 마트 행 수 = 추론 시도 행 수, `box_count` 합 = 상세 결과 행 수 | `box_count` 합 = 상세 결과 행 수, 행 수 = (검사, 클래스) 종류 수 |
 
