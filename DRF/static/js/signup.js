@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const passwordInput = document.getElementById("password");
     const signupBtn = document.getElementById("signupBtn");
 
-    signupBtn.addEventListener("click", async function () {
+    signupBtn.addEventListener("click", async function acc_signup() {
         const username = usernameInput.value.trim();
         const password = passwordInput.value;
 
@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
             alert("회원가입이 완료되었습니다. 로그인 버튼을 눌러주세요.");
         } catch (error) {
             console.error("회원가입 실패:", error.response?.data || error);
-            alert("회원가입 실패: " + getErrorMessage(error));
+            alert("회원가입 실패: " + com_get_error_message(error));
         }
     });
 });
