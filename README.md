@@ -5,7 +5,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 저장소 | `yonghoonchoi88/a_z` |
-| 버전 | v1.8 (2026-12-08) — 변경 이력은 [docs 안내 3장](docs/README.md) · Git 커밋 |
+| 버전 | v1.9 (2026-12-09) — 변경 이력은 [docs 안내 3장](docs/README.md) · Git 커밋 |
 
 ---
 

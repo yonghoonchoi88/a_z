@@ -6,3 +6,19 @@
 2026-12-09,최용훈,Done,AI 서빙 STEP 05 화면 통합 검증,AI3 잘못된 파일 400 · 저장 안 함 / AI4 화면 · F12 · 로그 · DB · 상세 일치 / AI5 서버 꺼짐 · 멈춤 (pkill -STOP) 503 · FAILED / AI6 로그인 · 권한 · 본인 기록 · 꺼진 장치 409 → AI1 ~ AI6 모두 성공,완료,88fa89c · v1.8
 2026-12-09,최용훈,Docs,실행검증 문서 나누기,06 · 1_실행검증 (514줄) → 1_실행검증 (1 ~ 11장 데이터 · DB · API) + 4_인증화면AI검증 (12 ~ 17장 JWT · 화면 · AI 서빙) · 장 번호 그대로 · 다른 문서 링크 수정,완료,06 실행검증및연결도
 2026-12-09,최용훈,Docs,작업 기록 daily_csv,12-08 AI 서빙 STEP 01 ~ 03 추가 · 12-09 작성,완료,docs/daily_csv
+2026-12-09,최용훈,Docs,v1.9 A 이름 · 문서 규칙,07 공통개발규약 9장: 앱 약어 acc · insp · dash · aig (JS 공통 com) · 클래스 약어+PascalCase · 함수 약어_snake · URL /약어/api/ · URL 이름 약어_낱말_api · 테이블 약어_낱말 · 파이프라인 낱말 inference · image · summary · device · 예외(Django 훅 · User · Simple JWT) · 문서 ID · 파일 -1 · -2 · 목록 표 ID 맨 앞,완료,284b9ae · v1.9
+2026-12-09,최용훈,Done,v1.9 B 쓰지 않는 컬럼 삭제,AI 모델 imgsz · conf (+ CHECK) · 검사 마트 device_type · conf_threshold · top_label 삭제 · 지운 이유 02 ERD 7-1 · 마이그레이션 전 DB 백업,완료,e4bf83d
+2026-12-09,최용훈,Done,v1.9 C1 모델 · 테이블 이름,Insp · Dash 모델 이름 · insp_ · dash_ · acc_user 테이블 (Meta.db_table) · User 는 클래스 이름 예외 (AbstractUser.Meta 상속),완료,5e8c1ee
+2026-12-09,최용훈,Done,v1.9 C2 클래스 · 함수 이름,Acc · Insp · Dash · Aig 클래스 · 약어_동사_낱말 함수 · 파이프라인 낱말 통일 (insp_run_inference · insp_save_inference · dash_get_summary 등),완료,62979b7
+2026-12-09,최용훈,Done,v1.9 C3 URL 주소 · 이름,/acc/api · /insp/api · /dash/api · 화면 /dash/ · URL 이름 약어_낱말_api · 템플릿 링크 {% url %},완료,e7f7575
+2026-12-09,최용훈,Done,v1.9 C4 JS 함수 이름,com · acc · insp · dash 약어 · 이름 없던 이벤트 처리 함수에 이름 붙이기 (acc_signup · insp_run_inference · dash_select_image 등),완료,bc40e88
+2026-12-09,최용훈,Docs,v1.9 D1 · D2 코드구조 · 파이프라인,3_코드구조 새 이름 · v1.8 → v1.9 이름 대응표 (6장) · 실행검증 파일명 1-1 · 1-2 · 06-2 를 2-1 기능별 / 2-2 데이터로 나누기 · 기능별 파이프라인 SVG 5개 (make_pipeline.py),완료,409e3c4 · 870c87e · 56c71df
+2026-12-09,최용훈,Docs,v1.9 D3 API ID,API 번호 3-1 → API-3-1 · API 목록 칸 순서 ID · 화면 · 기능 · 04 · 03 · 02 새 주소 · 테이블 이름,완료,4fba8a2
+2026-12-09,최용훈,Docs,흐름 그림 SVG 통일,README 아키텍처 · 06 코드 흐름 · 06 · 2-2 JWT 로그인 · 로그아웃 · 데이터 파이프라인 전체 · 저장 순서 6개를 Mermaid → SVG · README 실행 명령 가로 스크롤 없앰 · 07 3-3 그림 · 코드 블록 규칙,완료,2df31ee
+2026-12-09,최용훈,Docs,v1.9 D4 화면설계서,05 화면 구성도 표에 기능 ID 칸 (SCR-001 · SCR-002 화면 기능 ID · SCR-003 은 01 F-xx) · 05 API ID · 05 · 01 · README 남은 옛 주소 · 함수 · 테이블 이름 정리,완료,8cc05fc
+2026-12-09,최용훈,Docs,물리 ERD 다시 그림,Lucidchart 원본 상자 제목 = DB 테이블 이름 (괄호 논리 이름) · 지운 컬럼 5개 반영 · erd_v1.9.png · 07 3-3 ERD 그림 규칙,완료,fd030ac
+2026-12-09,최용훈,Docs,v1.9 E 목록 표 점검,문서 전체 표 검사 → README 주요 기능 · 06 · 2-1 핵심 기능 · 06 · 1-1 검증 지도 표 ID 칸 맨 앞 · API 번호 → API ID 용어 통일 · 07 9-4 목록 표 규칙,완료,f0dbc7e
+2026-12-09,최용훈,Done,v1.9 회귀 검증 N1 ~ N4,check · 마이그레이션 / 가짜 AI 서버 7가지 / 전체 API 새 주소 / 헤드리스 Chrome 화면 19개 → 모두 v1.8 과 같은 결과 · 실제 모델 N5 는 직접 확인 예정,완료,06 · 1-2 18장 · v1.9
+2026-12-09,최용훈,Docs,v1.9 완료 표시,docs 안내 버전 요약 v1.9 완료 · README · docs 안내 버전 v1.9 · 06 검증 지도에 N1 ~ N5 · 07 검증 번호에 N,완료,v1.9
+2026-12-09,최용훈,Todo,실제 모델 확인 (N5),ai-server 켜고 메인 화면 AI 버튼 1번 → F12 주소 /insp/api/inference/ · AI4 와 같은 결과인지 확인 후 06 · 1-2 18장에 기록,예정,v1.9
+2026-12-09,최용훈,Todo,도커 직전 정리 목록,CSRF 흔적 (api.js X-CSRFToken · ensure_csrf_cookie 2곳) · 기본 권한 AllowAny → IsAuthenticated · insp_ · dash_ to_percent · el 중복 · admin 그룹 메뉴 (제안 먼저) · pyproject description · DRF/src 잔여물 · DRF README · 3_코드구조 재점검 · 코드 주석 옛 문서 번호 · api.js 18줄 토큰 보관 주석 문구 · SECRET_KEY · DEBUG 환경변수 · 비밀값 파일 .gitignore · AI/README 정리,예정,07 5장
