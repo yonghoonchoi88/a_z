@@ -23,3 +23,4 @@
 2026-12-09,최용훈,Done,실제 모델 확인 (N5),ai-server 켜고 메인 화면 AI 버튼 1번 → F12 POST /insp/api/inference/ 200 · 이물 검출 · 3개 · 80.7% / 73.8% / 31.8% = AI4 와 같음 → N1 ~ N5 모두 성공,완료,06 · 1-2 18장 · v1.9
 2026-12-09,최용훈,Todo,도커 직전 정리 목록,CSRF 흔적 (api.js X-CSRFToken · ensure_csrf_cookie 2곳) · 기본 권한 AllowAny → IsAuthenticated · insp_ · dash_ to_percent · el 중복 · admin 그룹 메뉴 (제안 먼저) · pyproject description · DRF/src 잔여물 · DRF README · 3_코드구조 재점검 · 코드 주석 옛 문서 번호 · api.js 18줄 토큰 보관 주석 문구 · SECRET_KEY · DEBUG 환경변수 · 비밀값 파일 .gitignore · AI/README 정리,예정,07 5장
 2026-12-09,최용훈,Fix,AI/README 다른 실습 내용 (RF11),한국어 AI/README.md 가 첫 커밋부터 콩잎 분류 실습 README 였음 (영어 README.en.md 는 김치 모델) → 원래 저장소 kimchi-foreign-object-detection 의 최신 한국어 · 영어 README 로 맞춤 · 기술 문서 PDF 는 원래 저장소 링크 · a_z 안에서의 위치 한 줄 추가 · 관계없는 실습 보고서 AI/reports/ (3개 + 그림 2개) 삭제,완료,07 5-1 RF11
+2026-12-09,최용훈,Docs,07 빠진 규칙 추가,학업 표현을 쓰지 않는 규칙 (AI/ 안쪽 기록은 원본 그대로 · README 2개만 정리) · F12 요청 헤더 사진은 토큰 · 쿠키 부분 잘라 내기,완료,07 3-2 · 3-3
