@@ -9,7 +9,7 @@
 | 관련 문서 | [docs 안내](README.md) · [01 기능정의서](01_기능정의서.md) · 03 테이블명세서(컬럼 · 제약조건 · 마트 컬럼) · [03 · 7_데이터매핑](03_테이블명세서/7_데이터매핑.md) · [06 · 2-2_데이터파이프라인](06_실행검증및연결도/2-2_데이터파이프라인.md) |
 
 - ERD 는 v1.2 이후 v1.8 까지 바뀌지 않았습니다. (v1.3 ~ v1.8 은 API · 화면 · 인증 · AI 서빙 변경)
-- v1.9: 쓰지 않는 컬럼 5개 삭제 (7-1), 테이블 이름을 `앱약어_낱말` 로 바꿈 (`insp_inference_attempt` · `dash_inspection_mart` · `acc_user` 등, [07 공통개발규약 9-2](07_공통개발규약.md) · 마이그레이션 `0006_rename_models_tables` 등). 이 문서의 엔티티 이름(대문자)은 논리 이름이라 그대로입니다. 4장 물리 ERD 그림 · Lucidchart 원본은 v1.2 기준이라 이 컬럼들이 아직 보입니다.
+- v1.9: 쓰지 않는 컬럼 5개 삭제 (7-1), 테이블 이름을 `앱약어_낱말` 로 바꿈 (`insp_inference_attempt` · `dash_inspection_mart` · `acc_user` 등, [07 공통개발규약 9-2](07_공통개발규약.md) · 마이그레이션 `0006_rename_models_tables` 등). 이 문서의 엔티티 이름(대문자)은 논리 이름이라 그대로입니다. 4장 물리 ERD 그림과 Lucidchart 원본도 v1.9 로 다시 그렸습니다. (상자 제목 = DB 테이블 이름, 괄호 = 논리 이름 · 지운 컬럼 없음. v1.2 그림은 `images/erd_v1.2.png` 에 남겨 둠)
 
 ---
 
@@ -32,7 +32,7 @@
 | 앱 | 역할 | 모델 |
 | --- | --- | --- |
 | accounts | 회원가입과 로그인 | User |
-| inspections | 김치 사진을 받아 검사하고 기록을 남김 (검사 화면 `/`, 추론 API, 파일 검사, 검사 기록) | Device, AIModel, InspInferenceAttempt, InspInferenceResult, InspDetectionBox |
+| inspections | 김치 사진을 받아 검사하고 기록을 남김 (검사 화면 `/`, 추론 API, 파일 검사, 검사 기록) | InspDevice, InspAIModel, InspInferenceAttempt, InspInferenceResult, InspDetectionBox |
 | ai_gateway | AI 서버(FastAPI)에 이미지를 보내고 결과를 받아옴 (통로) | 없음 |
 | dashboard | 검사 데이터를 원본(Bronze) · 마트로 정리하고, 이미지 조회 · 기간 분석을 보여줌 | DashLakehouseRaw, DashInspectionMart, DashClassMart |
 
@@ -194,15 +194,17 @@ erDiagram
 
 실제 DB 의 자료형 · NULL 여부까지 그린 그림입니다. 컬럼별 제약조건 · 인덱스는 03 테이블명세서에 있습니다.
 
-![ERD v1.2](images/erd_v1.2.png)
+![물리 ERD v1.9](images/erd_v1.9.png)
+
+- 상자 제목은 실제 DB 테이블 이름(`앱약어_낱말`, [07 공통개발규약 9-2](07_공통개발규약.md)), 괄호 안은 논리 이름입니다. 마트 컬럼 뒤 `← 추론 시도` 는 그 값을 가져온 테이블입니다.
 
 | 색 | 구분 | 테이블 |
 | --- | --- | --- |
-| 파랑 | 기준 정보 (먼저 등록, 계속 재사용) | User, Device, AI Model |
-| 주황 | 중심 테이블 | Inference Attempt |
-| 초록 | 추론 결과 | Inference Result, Detection Box |
-| 보라 | 레이크하우스 원본 (Bronze) | Lakehouse Raw |
-| 청록 | 데이터 마트 (Mart) | Inspection Mart, Class Mart |
+| 파랑 | 기준 정보 (먼저 등록, 계속 재사용) | `acc_user` · `insp_device` · `insp_ai_model` |
+| 주황 | 중심 테이블 | `insp_inference_attempt` |
+| 초록 | 추론 결과 | `insp_inference_result` · `insp_detection_box` |
+| 보라 | 레이크하우스 원본 (Bronze) | `dash_lakehouse_raw` |
+| 청록 | 데이터 마트 (Mart) | `dash_inspection_mart` · `dash_class_mart` |
 
 - User 는 Django `AbstractUser` 를 상속합니다. ERD에는 주요 컬럼 5개만 표시하고 나머지 기본 컬럼(last_login, email 등)은 생략했습니다. 전체 컬럼은 [03 · 3_운영DB테이블](03_테이블명세서/3_운영DB테이블.md)에 있습니다.
 - 모든 선은 **PK 행 → FK 행** 으로 연결했습니다.
