@@ -75,7 +75,7 @@ a_z/
 
 ## 6. 실제 구현 화면
 
-| SCR-001 메인 화면 `/` | SCR-002 검사 기록 · 분석 `/dashboard/` | SCR-003 관리자 화면 `/admin/` |
+| SCR-001 메인 화면 `/` | SCR-002 검사 기록 · 분석 `/dash/` | SCR-003 관리자 화면 `/admin/` |
 | --- | --- | --- |
 | ![메인 화면](docs/images/screen_main_real.png) | ![검사 기록 · 분석 화면](docs/images/screen_dashboard_real.png) | ![관리자 화면](docs/images/screen_admin_real.png) |
 | 회원가입 · 로그인 · 이미지 불러오기 · AI 추론 · 검사 장치 · 결과 | 기간 · 회원 선택(관리자) · 이미지 목록(15건씩) · 원본 위 박스 · 상세 지표 · 기간 분석 | 회원 권한 · 장치 · AI 모델 관리, 검사 기록은 보기 전용 |
@@ -114,7 +114,7 @@ uv run python manage.py runserver
 | 주소 | 화면 |
 | --- | --- |
 | `http://127.0.0.1:8000/` | SCR-001 메인 화면 (회원가입 · 로그인 · 검사) |
-| `http://127.0.0.1:8000/dashboard/` | SCR-002 검사 기록 · 분석 |
+| `http://127.0.0.1:8000/dash/` | SCR-002 검사 기록 · 분석 |
 | `http://127.0.0.1:8000/admin/` | SCR-003 관리자 화면 |
 | `http://127.0.0.1:8001/health` | AI 서버 · 모델 준비 상태 (모델이 없으면 503) |
 | `http://127.0.0.1:8001/docs` | AI 서버 Swagger |
