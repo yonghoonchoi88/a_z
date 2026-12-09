@@ -4,10 +4,10 @@
 | --- | --- |
 | 문서 | 04 API명세서 — [API 목록](README.md) |
 | 버전 | v1.8 |
-| 작성일 | 2026-12-08 |
+| 작성일 | 2026-12-09 |
 | 관련 문서 | [01 기능정의서](../01_기능정의서.md)(F-ID) · [06 · 2_기능구현파이프라인](../06_실행검증및연결도/2_기능구현파이프라인.md)(P 단계) · [03 · 1_데이터기준](../03_테이블명세서/1_데이터기준.md) · [06 · 1_실행검증](../06_실행검증및연결도/1_실행검증.md) |
 
-상태 표시: ✅ 구현됨 · 🔄 다시 구현 중 (v1.8 AI 서빙 — 6-3 DRF 처리는 STEP 04) · **API 번호**(3-1 ~ 6-2)는 v1.6 부터 쓰던 번호 그대로입니다. ([README 1장](README.md))
+상태 표시: ✅ 구현됨 · **API 번호**(3-1 ~ 6-2)는 v1.6 부터 쓰던 번호 그대로입니다. ([README 1장](README.md))
 
 ---
 
@@ -34,9 +34,9 @@
   "is_device_on": true,
   "is_defect": true,
   "detections": [
-    {"label": "plastic_stone_metal", "confidence": 0.91, "bbox": [120, 80, 180, 140]},
-    {"label": "plastic_stone_metal", "confidence": 0.77, "bbox": [400, 300, 450, 360]},
-    {"label": "insect", "confidence": 0.64, "bbox": [900, 500, 930, 520]}
+    {"class_id": 1, "label": "plastic_stone_metal", "confidence": 0.91, "bbox": [120.0, 80.0, 180.0, 140.0]},
+    {"class_id": 1, "label": "plastic_stone_metal", "confidence": 0.77, "bbox": [400.0, 300.0, 450.0, 360.0]},
+    {"class_id": 3, "label": "insect", "confidence": 0.64, "bbox": [900.0, 500.0, 930.0, 520.0]}
   ],
   "confidence": 0.91,
   "model_name": "kimchi-yolo11-exp001",
@@ -189,6 +189,8 @@ JSON 만 · `Authorization: Bearer` 필요
 
 - 어떤 실패도 OK / NG 로 저장하지 않고, 가짜 결과로 대신하지 않습니다.
 - 시간 초과 8초는 브라우저 요청 제한(10초, `static/js/api.js`)보다 짧게 둡니다. 그래야 화면이 실패를 보여 줄 때 서버에도 실패로 저장됩니다.
+- DRF 는 업로드된 원본 파일을 **다시 압축하지 않고 그대로** 보냅니다. 다시 압축하면 픽셀이 바뀌어 확신도가 FastAPI 단독 결과와 달라집니다. ([06 · 1_실행검증 17장](../06_실행검증및연결도/1_실행검증.md) AI4)
+- 판정은 `inspections/services.py` 의 `judge()` 가 합니다. 불량 클래스(`settings.NOT_DEFECT_CLASSES` 에 없는 클래스) 박스가 1개 이상이면 `is_defect = true`, `confidence` = 불량 박스 중 최고 확신도입니다.
 - DRF 가 이미지 · 10MB 검사(4-1 의 400)를 먼저 하므로 FastAPI 의 400 · 413 · 422 는 보통 나오지 않습니다. 나오면 "오류 응답" 으로 처리합니다.
 
 ---
