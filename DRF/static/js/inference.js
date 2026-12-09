@@ -138,7 +138,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // ------------------------------
     // ② AI 추론
-    // POST /inspections/api/inference/
+    // POST /insp/api/inference/
     // ------------------------------
     inferBtn.addEventListener("click", async function () {
         const file = imageInput.files[0];
@@ -163,7 +163,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             // FormData 를 보내면 axios 가 multipart/form-data 헤더를 자동으로 붙입니다.
-            const response = await api.post("/inspections/api/inference/", formData);
+            const response = await api.post("/insp/api/inference/", formData);
 
             renderResult(response.data);
         } catch (error) {

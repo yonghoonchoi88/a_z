@@ -111,10 +111,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // ------------------------------
     // ⑪ 이미지 목록 (SCR-002-F02) — 한 페이지씩
-    // GET /dashboard/api/images/?...&page=&page_size=15
+    // GET /dash/api/images/?...&page=&page_size=15
     // ------------------------------
     async function loadList(query, page) {
-        const response = await api.get("/dashboard/api/images/", {
+        const response = await api.get("/dash/api/images/", {
             params: { ...query, page: page, page_size: PAGE_SIZE },
         });
         const items = response.data.results;
@@ -152,7 +152,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // ------------------------------
     // ⑭ ⑮ ⑯ 기간 분석 (SCR-002-F02)
-    // GET /dashboard/api/summary/
+    // GET /dash/api/summary/
     // ------------------------------
     function renderCards(s, r) {
         const cards = [
@@ -216,7 +216,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function loadSummary(query) {
-        const response = await api.get("/dashboard/api/summary/", { params: query });
+        const response = await api.get("/dash/api/summary/", { params: query });
         const { inspection, rates, daily, classes } = response.data;
 
         renderCards(inspection, rates);
@@ -310,7 +310,7 @@ document.addEventListener("DOMContentLoaded", function () {
         detailBox.replaceChildren();
     }
 
-    // F03 : GET /dashboard/api/images/<id>/
+    // F03 : GET /dash/api/images/<id>/
     async function loadDetail(attemptId) {
         currentId = String(attemptId);
         imageList.querySelectorAll("tr").forEach(function (tr) {
@@ -319,7 +319,7 @@ document.addEventListener("DOMContentLoaded", function () {
         clearDetail("이미지를 불러오는 중입니다...");
 
         try {
-            const detail = (await api.get(`/dashboard/api/images/${attemptId}/`)).data;
+            const detail = (await api.get(`/dash/api/images/${attemptId}/`)).data;
             if (String(attemptId) !== currentId) return;   // 그 사이 다른 줄을 고름
 
             const who = isStaff ? ` · ${detail.username}` : "";
@@ -467,7 +467,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // ------------------------------
     // 화면 열기 (SCR-002-F01)
-    // 토큰 확인 → GET /accounts/api/me/ → (관리자면) GET /accounts/api/users/ → 조회 1번
+    // 토큰 확인 → GET /acc/api/me/ → (관리자면) GET /acc/api/users/ → 조회 1번
     // ------------------------------
     function showLoginNotice() {
         loginNotice.style.display = "block";
@@ -503,7 +503,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         try {
-            const me = (await api.get("/accounts/api/me/")).data;
+            const me = (await api.get("/acc/api/me/")).data;
 
             isStaff = me.is_staff;
             loginInfo.textContent = `${me.username} 님 로그인 중`;
@@ -511,7 +511,7 @@ document.addEventListener("DOMContentLoaded", function () {
             dashBody.style.display = "grid";
 
             if (isStaff) {
-                const users = (await api.get("/accounts/api/users/")).data;
+                const users = (await api.get("/acc/api/users/")).data;
                 renderUserOptions(users, me.id);
             }
         } catch (error) {

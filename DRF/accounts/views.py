@@ -10,7 +10,7 @@ from .serializers import AccSignupSerializer
 class AccSignupView(APIView):
     """
     [회원가입] 피그마 ③ · JWT STEP 03
-    POST /accounts/api/signup/
+    POST /acc/api/signup/
 
     요청 예시:
     {
@@ -48,7 +48,7 @@ class AccSignupView(APIView):
 class AccMeView(APIView):
     """
     [내 정보 · 로그인 상태 확인] JWT STEP 06
-    GET /accounts/api/me/
+    GET /acc/api/me/
 
     - 화면이 처음 열릴 때 · 로그인 직후 호출 (Authorization: Bearer <access>)
     - JWTAuthentication 이 토큰을 검증해서 request.user 에 사용자를 넣어 줌
@@ -68,7 +68,7 @@ class AccMeView(APIView):
 class AccUserListView(APIView):
     """
     [회원 목록] F-21 (관리자가 이미지 목록 · 기간 분석에서 회원을 고를 때)
-    GET /accounts/api/users/
+    GET /acc/api/users/
 
     - 관리자(is_staff)만 (IsAdminUser) → 일반 사용자는 403 · JWT STEP 08
     - 아이디순, 비밀번호 등은 넣지 않음

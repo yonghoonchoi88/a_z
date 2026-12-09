@@ -15,10 +15,10 @@ from .services import dash_get_image_detail, dash_get_image_file, dash_get_summa
 def dash_page(request):
     """
     [검사 기록 · 분석 화면] SCR-002 (02 화면설계서 3장)
-    GET /dashboard/
+    GET /dash/
 
     - Page View : 화면(HTML)만 내려줌 → 데이터는 dashboard.js 가 조회 API 로 가져옴
-    - 로그인 확인도 화면(JS)이 토큰으로 함 (insp_main_page 와 같은 방식)
+    - 로그인 확인도 화면(JS)이 토큰으로 함 (insp_page 와 같은 방식)
     """
     return render(request, "dashboard/dashboard.html")
 
@@ -38,7 +38,7 @@ def _dash_get_visible_image(request, attempt_id, not_found_message):
 class DashImageListView(APIView):
     """
     [이미지 목록] F-09 · F-21
-    GET /dashboard/api/images/?from=YYYY-MM-DD&to=YYYY-MM-DD&user=<회원 번호 | all>&page=1&page_size=15
+    GET /dash/api/images/?from=YYYY-MM-DD&to=YYYY-MM-DD&user=<회원 번호 | all>&page=1&page_size=15
 
     - 로그인 후 사용 가능 (JWT · IsAuthenticated) · 실패한 검사도 포함 · 최신순
     - 조회 조건 검사(400 · 403)는 DashRecordQuerySerializer, 조회는 services.dash_list_images
@@ -64,7 +64,7 @@ class DashImageListView(APIView):
 class DashImageDetailView(APIView):
     """
     [이미지 1장 상세] F-10
-    GET /dashboard/api/images/<attempt_id>/
+    GET /dash/api/images/<attempt_id>/
 
     - 본인 또는 관리자만 (남의 검사 403, 없는 번호 404)
     - 실패한 검사는 result 가 null (원본 이미지 file_url 은 있음)
@@ -80,7 +80,7 @@ class DashImageDetailView(APIView):
 class DashImageFileView(APIView):
     """
     [원본 이미지 파일] F-10 · F-22
-    GET /dashboard/api/images/<attempt_id>/file/
+    GET /dash/api/images/<attempt_id>/file/
 
     - 본인 또는 관리자만 · 공개 주소(/media/) 대신 이 API 로만 원본을 받음
     - 응답은 JSON 이 아니라 이미지 바이트
@@ -101,7 +101,7 @@ class DashImageFileView(APIView):
 class DashSummaryView(APIView):
     """
     [기간 분석] F-13 · F-14 · F-15 · F-21
-    GET /dashboard/api/summary/?from=YYYY-MM-DD&to=YYYY-MM-DD&user=<회원 번호 | all>
+    GET /dash/api/summary/?from=YYYY-MM-DD&to=YYYY-MM-DD&user=<회원 번호 | all>
 
     - 조회 조건은 이미지 목록과 같음 (DashRecordQuerySerializer)
     - 마트 2개만 읽어서 집계 (services.dash_get_summary · 계산식은 05 KPI정의서)

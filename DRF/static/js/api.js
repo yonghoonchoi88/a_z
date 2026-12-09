@@ -82,14 +82,14 @@ api.interceptors.request.use(function (config) {
 // - 동시에 여러 요청이 401 이어도 재발급은 1번만 (refreshPromise 공유)
 // - refresh 도 만료 · 잘못됨 → 토큰 삭제 후 로그인 칸으로 (login.js 의 renderAuth)
 // ------------------------------
-const TOKEN_URLS = ["/accounts/api/token/", "/accounts/api/token/refresh/"];
+const TOKEN_URLS = ["/acc/api/token/", "/acc/api/token/refresh/"];
 let refreshPromise = null;
 
 function refreshAccessToken() {
     if (!refreshPromise) {
         // api 가 아니라 axios 로 보냄 → 이 요청은 위 인터셉터를 다시 타지 않음
         refreshPromise = axios
-            .post("/accounts/api/token/refresh/", { refresh: getRefreshToken() })
+            .post("/acc/api/token/refresh/", { refresh: getRefreshToken() })
             .then(function (response) {
                 saveAccessToken(response.data.access);
                 return response.data.access;

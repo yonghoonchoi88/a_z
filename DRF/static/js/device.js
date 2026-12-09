@@ -70,11 +70,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // ------------------------------
     // 장치 목록 불러오기
-    // GET /inspections/api/devices/
+    // GET /insp/api/devices/
     // ------------------------------
     async function loadDevices() {
         try {
-            const response = await api.get("/inspections/api/devices/");
+            const response = await api.get("/insp/api/devices/");
             devices = response.data;
             renderOptions();
         } catch (error) {
@@ -104,7 +104,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // ------------------------------
     // ⑥ 켜기 / 끄기 (관리자만)
-    // PATCH /inspections/api/devices/<code>/
+    // PATCH /insp/api/devices/<code>/
     // ------------------------------
     deviceOnToggle.addEventListener("change", async function () {
         const device = getSelectedDevice();
@@ -115,7 +115,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
             const response = await api.patch(
-                `/inspections/api/devices/${encodeURIComponent(device.code)}/`,
+                `/insp/api/devices/${encodeURIComponent(device.code)}/`,
                 { is_device_on: nextState }
             );
             device.is_device_on = response.data.is_device_on;

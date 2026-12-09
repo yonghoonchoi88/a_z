@@ -13,7 +13,7 @@
     <!-- ==================== 위 : ⑰ ⑨ ⑩ + 로그인 정보 ==================== -->
     <div class="dash-top">
         <!-- ⑰ 검사 화면으로 -->
-        <a href="/" id="backLink" class="btn btn-small btn-link">← 검사 화면</a>
+        <a href="{% url 'insp_page' %}" id="backLink" class="btn btn-small btn-link">← 검사 화면</a>
 
         <!-- ⑨ 기간 (한국시간 날짜, 비우면 전체) -->
         <label class="dash-label" for="fromDate">기간</label>
@@ -36,7 +36,7 @@
 
     <!-- 로그인 전 안내 (JS 가 보여 줌) -->
     <div id="loginNotice" class="dash-panel" style="display: none;">
-        <p>로그인 후 사용할 수 있습니다. <a href="/">검사 화면</a>에서 로그인해 주세요.</p>
+        <p>로그인 후 사용할 수 있습니다. <a href="{% url 'insp_page' %}">검사 화면</a>에서 로그인해 주세요.</p>
     </div>
 
     <!-- 본문 : ⑪ | ⑫ ⑬ | ⑭ ⑮ ⑯ (로그인 확인 뒤 JS 가 보여 줌) -->

@@ -1,8 +1,8 @@
 // ==============================
 // ④ 로그인 (JWT STEP 05 · 06)
-// 1. 로그인 버튼 → POST /accounts/api/token/ → access · refresh 받기
+// 1. 로그인 버튼 → POST /acc/api/token/ → access · refresh 받기
 // 2. localStorage 에 저장 (api.js 의 saveTokens)
-// 3. 토큰으로 내 정보 확인 GET /accounts/api/me/ → 화면 바꾸기
+// 3. 토큰으로 내 정보 확인 GET /acc/api/me/ → 화면 바꾸기
 //    (토큰이 있다고 로그인 상태는 아님 → 서버가 토큰을 검증해야 확정)
 // ==============================
 document.addEventListener("DOMContentLoaded", function () {
@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // ------------------------------
     // 로그인 상태 확인 (화면 처음 열릴 때 · 로그인 직후)
-    // GET /accounts/api/me/ (api.js 가 Bearer 토큰 첨부)
+    // GET /acc/api/me/ (api.js 가 Bearer 토큰 첨부)
     // ------------------------------
     async function checkLogin() {
         if (!getAccessToken()) {   // 토큰 없음 → 로그인 칸
@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         try {
-            const response = await api.get("/accounts/api/me/");
+            const response = await api.get("/acc/api/me/");
             renderAuth(true, response.data.username, response.data.is_staff);
         } catch (error) {
             // access · refresh 둘 다 만료 · 잘못됨 → 401 (api.js 가 재발급을 먼저 시도함)
@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // ------------------------------
     // ④ 로그인
-    // POST /accounts/api/token/ → 200 { access, refresh } · 틀리면 401
+    // POST /acc/api/token/ → 200 { access, refresh } · 틀리면 401
     // ------------------------------
     async function doLogin() {
         const username = usernameInput.value.trim();
@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         try {
-            const response = await api.post("/accounts/api/token/", { username, password });
+            const response = await api.post("/acc/api/token/", { username, password });
             saveTokens(response.data.access, response.data.refresh);   // 성공했을 때만 저장
             passwordInput.value = "";
             await checkLogin();

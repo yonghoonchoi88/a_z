@@ -159,4 +159,4 @@ class DashImageDetailSerializer(serializers.ModelSerializer):
         ]
 
     def get_file_url(self, obj):
-        return reverse("image-file-api", args=[obj.pk])
+        return reverse("dash_image_file_api", args=[obj.pk])

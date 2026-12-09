@@ -13,7 +13,7 @@ from .services import insp_run_inference
 
 
 @ensure_csrf_cookie
-def insp_main_page(request):
+def insp_page(request):
     """
     [메인 화면] = 검사 화면 (피그마 Desktop - 1)
     GET /
@@ -27,7 +27,7 @@ def insp_main_page(request):
 class InspInferenceView(APIView):
     """
     [AI 추론] 피그마 ②
-    POST /inspections/api/inference/
+    POST /insp/api/inference/
 
     - 로그인 후 사용 가능 (JWT · IsAuthenticated) · JWT STEP 07
     - image       : ⑤ 파일 불러오기로 선택한 이미지
@@ -89,7 +89,7 @@ class InspInferenceView(APIView):
 class InspDeviceListView(APIView):
     """
     [장치 목록] 화면의 장치 선택 드롭다운
-    GET /inspections/api/devices/
+    GET /insp/api/devices/
 
     - 로그인 후 사용 가능 (JWT · IsAuthenticated) · JWT STEP 07
     """
@@ -104,7 +104,7 @@ class InspDeviceListView(APIView):
 class InspDeviceStateView(APIView):
     """
     [장치 켜기 / 끄기] 화면의 체크박스
-    PATCH /inspections/api/devices/<code>/
+    PATCH /insp/api/devices/<code>/
     body : {"is_device_on": true | false}
 
     - 관리자(is_staff)만 사용 가능 (IsAdminUser) → 일반 사용자는 403 · JWT STEP 07
