@@ -4,7 +4,7 @@ from django.db import transaction
 from ai_gateway.services import BAD_RESPONSE_MESSAGE, AIServerError, analyze_image, load_image   # AI 서버 호출은 통로(ai_gateway)에 맡김
 from dashboard.services import build_class_mart, build_mart, save_raw
 
-from .models import AIModel, DetectionBox, InferenceAttempt, InferenceResult
+from .models import InspAIModel, InspDetectionBox, InspInferenceAttempt, InspInferenceResult
 
 # 실패 이유 (DB 에 저장되는 문장, 화면 안내는 view 가 뒤에 덧붙임)
 # AI 서버 실패 문장 4가지는 ai_gateway/services.py 에 있음 (04 · 2_업무API 6-3)
@@ -47,7 +47,7 @@ def run_inspection(*, user, device, image_file, requested_at):
     image = load_image(image_file)
     try:
         ai_result = analyze_image(image_file)   # 원본 그대로 전송 (image 는 가로 · 세로 크기용)
-        if not AIModel.objects.filter(model_key=ai_result["model_name"]).exists():
+        if not InspAIModel.objects.filter(model_key=ai_result["model_name"]).exists():
             raise AIServerError(BAD_RESPONSE_MESSAGE)   # 등록되지 않은 모델 이름 = 잘못된 응답
     except AIServerError as error:
         attempt = save_inspection(
@@ -66,7 +66,7 @@ def run_inspection(*, user, device, image_file, requested_at):
 
 
 @transaction.atomic
-def save_inspection(*, user, device, image_file, requested_at, ai_result=None, error_message=None) -> InferenceAttempt:
+def save_inspection(*, user, device, image_file, requested_at, ai_result=None, error_message=None) -> InspInferenceAttempt:
     """
     [검사 기록 저장] 검사 요청 1회 → 추론 시도 · 원본 · 결과 · 박스 · 검사 마트 · 클래스별 마트
 
@@ -78,16 +78,16 @@ def save_inspection(*, user, device, image_file, requested_at, ai_result=None, e
 
     # 실제로 추론한 모델 (실패해서 응답이 없으면 설정의 기본 모델)
     model_key = ai_result["model_name"] if ai_result else settings.AI_MODEL_KEY
-    ai_model = AIModel.objects.get(model_key=model_key)
+    ai_model = InspAIModel.objects.get(model_key=model_key)
 
     # 1️⃣ 추론 시도 (장치 상태는 지금 값을 복사 → 검사 당시 값으로 남음)
-    attempt = InferenceAttempt.objects.create(
+    attempt = InspInferenceAttempt.objects.create(
         user=user,
         device=device,
         ai_model=ai_model,
         is_device_on=device.is_device_on,
         file_name=image_file.name,
-        status=InferenceAttempt.Status.SUCCESS if ai_result else InferenceAttempt.Status.FAILED,
+        status=InspInferenceAttempt.Status.SUCCESS if ai_result else InspInferenceAttempt.Status.FAILED,
         error_message=error_message,
         requested_at=requested_at,
     )
@@ -98,15 +98,15 @@ def save_inspection(*, user, device, image_file, requested_at, ai_result=None, e
     # 3️⃣ 결과 · 박스 (성공했을 때만)
     if ai_result:
         detections = ai_result["detections"]
-        result = InferenceResult.objects.create(
+        result = InspInferenceResult.objects.create(
             attempt=attempt,
             decision="NG" if ai_result["is_defect"] else "OK",
             confidence=ai_result["confidence"] if detections else None,   # 0개면 0.0 → NULL
             box_count=len(detections),
             inference_ms=ai_result["inference_ms"],
         )
-        DetectionBox.objects.bulk_create([
-            DetectionBox(
+        InspDetectionBox.objects.bulk_create([
+            InspDetectionBox(
                 result=result, label=d["label"], confidence=d["confidence"],
                 x1=d["bbox"][0], y1=d["bbox"][1], x2=d["bbox"][2], y2=d["bbox"][3],
             )

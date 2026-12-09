@@ -3,7 +3,7 @@ from django.urls import reverse
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
-from inspections.models import DetectionBox, InferenceAttempt, InferenceResult
+from inspections.models import InspDetectionBox, InspInferenceAttempt, InspInferenceResult
 
 from .services import image_stats
 
@@ -89,7 +89,7 @@ class ImageListSerializer(serializers.ModelSerializer):
     box_count = serializers.IntegerField(source="result.box_count", read_only=True)  # 결과 없으면 null
 
     class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
-        model = InferenceAttempt
+        model = InspInferenceAttempt
         fields = [
             "attempt_id", "requested_at", "username", "file_name", "device_code",
             "is_device_on", "status", "error_message", "decision", "box_count",
@@ -103,7 +103,7 @@ class BoxSerializer(serializers.ModelSerializer):
     """
 
     class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
-        model = DetectionBox
+        model = InspDetectionBox
         fields = ["label", "confidence", "x1", "y1", "x2", "y2"]
 
 
@@ -119,7 +119,7 @@ class ResultDetailSerializer(serializers.ModelSerializer):
     classes = serializers.SerializerMethodField()
 
     class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
-        model = InferenceResult
+        model = InspInferenceResult
         fields = [
             "decision", "box_count", "inference_ms",
             "max_confidence", "min_confidence", "avg_confidence", "boxes", "classes",
@@ -152,7 +152,7 @@ class ImageDetailSerializer(serializers.ModelSerializer):
     result = ResultDetailSerializer(read_only=True)   # 결과 없으면 null
 
     class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
-        model = InferenceAttempt
+        model = InspInferenceAttempt
         fields = [
             "attempt_id", "requested_at", "username", "file_name", "file_url",
             "device_code", "is_device_on", "model_key", "status", "error_message", "result",

@@ -9,12 +9,12 @@ from django.db.models.functions import TruncDate
 from django.utils import timezone
 from django.utils.text import get_valid_filename
 
-from inspections.models import DetectionBox, InferenceAttempt, InferenceResult
+from inspections.models import InspDetectionBox, InspInferenceAttempt, InspInferenceResult
 
-from .models import ClassMart, InspectionMart, LakehouseRaw
+from .models import DashClassMart, DashInspectionMart, DashLakehouseRaw
 
 
-def save_raw(attempt: InferenceAttempt, image_file) -> LakehouseRaw:
+def save_raw(attempt: InspInferenceAttempt, image_file) -> DashLakehouseRaw:
     """
     [원본 저장 · Bronze] 업로드 이미지 1장 → 파일 1개 + 원본 1줄
 
@@ -34,7 +34,7 @@ def save_raw(attempt: InferenceAttempt, image_file) -> LakehouseRaw:
             f.write(chunk)
             sha256.update(chunk)
 
-    return LakehouseRaw.objects.create(
+    return DashLakehouseRaw.objects.create(
         attempt=attempt,
         object_uri=target.relative_to(settings.BASE_DIR).as_posix(),   # "media/raw/2026/12/04/12_kimchi.jpg"
         file_sha256=sha256.hexdigest(),
@@ -46,7 +46,7 @@ def save_raw(attempt: InferenceAttempt, image_file) -> LakehouseRaw:
     )
 
 
-def _label_stats(attempt: InferenceAttempt) -> list[dict]:
+def _label_stats(attempt: InspInferenceAttempt) -> list[dict]:
     """
     상세 결과(박스)를 클래스별로 묶은 통계
     → [{"label", "box_count", "max_confidence", "min_confidence", "avg_confidence"}, ...]
@@ -68,11 +68,11 @@ def _label_stats(attempt: InferenceAttempt) -> list[dict]:
     )
 
 
-def build_mart(attempt: InferenceAttempt) -> InspectionMart:
+def build_mart(attempt: InspInferenceAttempt) -> DashInspectionMart:
     """
     [마트 만들기] 추론 시도 1건 → 검사 마트 1줄
 
-    - 여러 테이블(추론 시도 · User · Device · AI · 추론 결과 · 상세 결과)의 값을
+    - 여러 테이블(추론 시도 · User · InspDevice · AI · 추론 결과 · 상세 결과)의 값을
     한 줄로 펼쳐서 저장합니다.
     - 같은 시도로 다시 부르면 새로 만들지 않고 덮어씁니다. (update_or_create)
     - 실패한 시도는 결과 쪽 컬럼이 전부 NULL, 박스 0개면 확신도 3개가 NULL 입니다.
@@ -87,13 +87,13 @@ def build_mart(attempt: InferenceAttempt) -> InspectionMart:
         min_confidence = stats["min"]
         avg_confidence = stats["avg"]          # 박스 전체 평균 (박스 0개면 None)
 
-    mart, _ = InspectionMart.objects.update_or_create(
+    mart, _ = DashInspectionMart.objects.update_or_create(
         attempt=attempt,
         defaults={
             "requested_at": attempt.requested_at,
             "username": attempt.user.username,
             "device_code": attempt.device.code,
-            "is_device_on": attempt.is_device_on,    # Device(지금 상태)가 아니라 추론 시도(검사 당시)에서 복사
+            "is_device_on": attempt.is_device_on,    # InspDevice(지금 상태)가 아니라 추론 시도(검사 당시)에서 복사
             "model_key": attempt.ai_model.model_key,
             "status": attempt.status,
             "error_message": attempt.error_message,
@@ -108,17 +108,17 @@ def build_mart(attempt: InferenceAttempt) -> InspectionMart:
     return mart
 
 
-def build_class_mart(attempt: InferenceAttempt) -> list[ClassMart]:
+def build_class_mart(attempt: InspInferenceAttempt) -> list[DashClassMart]:
     """
     [클래스별 마트 만들기] 추론 시도 1건 → 클래스 종류 수만큼 N줄
 
     - 다시 부르면 그 시도의 줄을 지우고 새로 만듭니다. (덮어쓰기)
     - 실패했거나 박스가 0개면 줄을 만들지 않습니다.
     """
-    ClassMart.objects.filter(attempt=attempt).delete()
+    DashClassMart.objects.filter(attempt=attempt).delete()
 
     rows = [
-        ClassMart(
+        DashClassMart(
             attempt=attempt,
             requested_at=attempt.requested_at,
             username=attempt.user.username,
@@ -126,7 +126,7 @@ def build_class_mart(attempt: InferenceAttempt) -> list[ClassMart]:
         )
         for stat in _label_stats(attempt)
     ]
-    return ClassMart.objects.bulk_create(rows)
+    return DashClassMart.objects.bulk_create(rows)
 
 
 
@@ -150,7 +150,7 @@ def list_attempts(*, user, date_from, date_to):
     [이미지 목록] 추론 시도 (실패 포함, 최신순)
     - user 가 None 이면 전체 회원
     """
-    attempts = InferenceAttempt.objects.select_related("user", "device", "result").order_by("-requested_at", "-id")
+    attempts = InspInferenceAttempt.objects.select_related("user", "device", "result").order_by("-requested_at", "-id")
 
     if user is not None:
         attempts = attempts.filter(user=user)
@@ -170,7 +170,7 @@ def get_attempt_detail(attempt_id):
     [이미지 1장] 추론 시도 + 회원 · 장치 · 모델 · 결과 · 박스 · 원본을 한 번에 (없으면 None)
     """
     return (
-        InferenceAttempt.objects
+        InspInferenceAttempt.objects
         .select_related("user", "device", "ai_model", "result", "raw")
         .prefetch_related("result__boxes")
         .filter(pk=attempt_id)
@@ -182,13 +182,13 @@ def _round4(value):
     return None if value is None else round(value, 4)
 
 
-def image_stats(result: InferenceResult) -> dict:
+def image_stats(result: InspInferenceResult) -> dict:
     """
     [이미지 1장 지표] 05 KPI 4장 · 검사 마트 · 클래스별 마트와 같은 계산
     → {"min_confidence", "avg_confidence", "classes": [{label, box_count, avg/max/min_confidence}, ...]}
     - 박스 0개면 확신도 None, classes 빈 목록
     """
-    stats = DetectionBox.objects.filter(result=result).aggregate(min=Min("confidence"), avg=Avg("confidence"))
+    stats = InspDetectionBox.objects.filter(result=result).aggregate(min=Min("confidence"), avg=Avg("confidence"))
     classes = [
         {
             "label": row["label"],
@@ -206,7 +206,7 @@ def image_stats(result: InferenceResult) -> dict:
     }
 
 
-def raw_file(attempt: InferenceAttempt):
+def raw_file(attempt: InspInferenceAttempt):
     """
     [원본 이미지 파일] → (파일 경로, Content-Type) · 원본 기록이나 파일이 없으면 (None, None)
     - media/ 폴더 밖을 가리키면 열지 않음
@@ -255,7 +255,7 @@ def summarize(*, user, date_from, date_to) -> dict:
     - 검사 단위 = 검사 마트, 클래스 단위 = 클래스별 마트 (운영 테이블은 읽지 않음)
     - 확신도 평균은 박스 수로 가중 (평균끼리 다시 평균내지 않음)
     """
-    marts = _in_period(InspectionMart.objects.all(), user=user, date_from=date_from, date_to=date_to)
+    marts = _in_period(DashInspectionMart.objects.all(), user=user, date_from=date_from, date_to=date_to)
     weighted = Sum(F("avg_confidence") * F("box_count"), output_field=FloatField())   # Σ(평균 × 박스 수)
 
     # 1️⃣ 검사 현황 · 비율 (F-13 · F-14)
@@ -288,7 +288,7 @@ def summarize(*, user, date_from, date_to) -> dict:
 
     # 3️⃣ 클래스별 (F-15)
     classes = (
-        _in_period(ClassMart.objects.all(), user=user, date_from=date_from, date_to=date_to)
+        _in_period(DashClassMart.objects.all(), user=user, date_from=date_from, date_to=date_to)
         .values("label")
         .annotate(
             boxes=Sum("box_count"),

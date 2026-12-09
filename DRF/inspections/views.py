@@ -7,7 +7,7 @@ from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Device
+from .models import InspDevice
 from .serializers import DeviceSerializer, InferenceRequestSerializer
 from .services import run_inspection
 
@@ -33,7 +33,7 @@ class InferenceView(APIView):
     - image       : ⑤ 파일 불러오기로 선택한 이미지
     - device_code : 화면에서 고른 장치 (없으면 web-upload)
     - view 는 "요청 검사 → 검사 실행 → 결과를 HTTP 응답으로" 만 담당
-    검사 흐름(장치 확인 · AI 추론 · 기록 저장)은 services.run_inspection 이 담당
+      검사 흐름(장치 확인 · AI 추론 · 기록 저장)은 services.run_inspection 이 담당
     """
 
     permission_classes = [IsAuthenticated]
@@ -47,7 +47,7 @@ class InferenceView(APIView):
         serializer.is_valid(raise_exception=True)
 
         image_file = serializer.validated_data["image"]
-        device = serializer.validated_data["device_code"]   # validate_device_code 가 Device 객체로 바꿔 둠
+        device = serializer.validated_data["device_code"]   # validate_device_code 가 InspDevice 객체로 바꿔 둠
 
         # 2️⃣ 검사 실행 (실패해도 기록은 저장됨)
         attempt, result, image_size = run_inspection(
@@ -97,7 +97,7 @@ class DeviceListView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        devices = Device.objects.order_by("id")
+        devices = InspDevice.objects.order_by("id")
         return Response(DeviceSerializer(devices, many=True).data)
 
 
@@ -114,7 +114,7 @@ class DeviceStateView(APIView):
     parser_classes = [JSONParser]
 
     def patch(self, request, code):
-        device = get_object_or_404(Device, code=code)
+        device = get_object_or_404(InspDevice, code=code)
 
         serializer = DeviceSerializer(device, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)

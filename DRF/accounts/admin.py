@@ -8,8 +8,8 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from dashboard.models import ClassMart, InspectionMart, LakehouseRaw
-from inspections.models import AIModel, DetectionBox, Device, InferenceAttempt, InferenceResult
+from dashboard.models import DashClassMart, DashInspectionMart, DashLakehouseRaw
+from inspections.models import InspAIModel, InspDetectionBox, InspDevice, InspInferenceAttempt, InspInferenceResult
 
 from .models import User
 
@@ -74,19 +74,19 @@ class AccountUserAdmin(StaffAdmin, UserAdmin):
 
 
 # ---------- inspections: 기준 정보 (편집 가능) ----------
-@admin.register(Device)
+@admin.register(InspDevice)
 class DeviceAdmin(StaffAdmin):
     list_display = ("id", "code", "name", "type", "is_device_on", "created_at")
     list_editable = ("is_device_on",)   # 목록에서 바로 켜고 끄기
 
 
-@admin.register(AIModel)
+@admin.register(InspAIModel)
 class AIModelAdmin(StaffAdmin):
     list_display = ("id", "model_key", "name", "created_at")
 
 
 # ---------- inspections: 검사 기록 (보기 전용) ----------
-@admin.register(InferenceAttempt)
+@admin.register(InspInferenceAttempt)
 class InferenceAttemptAdmin(ReadOnlyAdmin):
     list_display = ("id", "user", "device", "is_device_on", "ai_model", "file_name", "status", "requested_at")
     list_filter = ("status", "is_device_on", "device", "ai_model")
@@ -94,7 +94,7 @@ class InferenceAttemptAdmin(ReadOnlyAdmin):
 
 class DetectionBoxInline(admin.TabularInline):
     """결과 화면 안의 박스 표도 보기만"""
-    model = DetectionBox
+    model = InspDetectionBox
     extra = 0
 
     def has_view_permission(self, request, obj=None):
@@ -110,7 +110,7 @@ class DetectionBoxInline(admin.TabularInline):
         return False
 
 
-@admin.register(InferenceResult)
+@admin.register(InspInferenceResult)
 class InferenceResultAdmin(ReadOnlyAdmin):
     list_display = ("id", "attempt", "decision", "confidence", "box_count", "inference_ms")
     list_filter = ("decision",)
@@ -118,12 +118,12 @@ class InferenceResultAdmin(ReadOnlyAdmin):
 
 
 # ---------- dashboard: 원본 · 마트 (보기 전용) ----------
-@admin.register(LakehouseRaw)
+@admin.register(DashLakehouseRaw)
 class LakehouseRawAdmin(ReadOnlyAdmin):
     list_display = ("id", "attempt", "object_uri", "file_sha256")
 
 
-@admin.register(InspectionMart)
+@admin.register(DashInspectionMart)
 class InspectionMartAdmin(ReadOnlyAdmin):
     list_display = (
         "id", "attempt", "requested_at", "username", "device_code", "is_device_on",
@@ -132,7 +132,7 @@ class InspectionMartAdmin(ReadOnlyAdmin):
     list_filter = ("status", "decision", "is_device_on", "device_code", "model_key")
 
 
-@admin.register(ClassMart)
+@admin.register(DashClassMart)
 class ClassMartAdmin(ReadOnlyAdmin):
     list_display = (
         "id", "attempt", "requested_at", "username", "label",

@@ -1,13 +1,13 @@
 from django.db import models
 
-from inspections.models import InferenceAttempt
+from inspections.models import InspInferenceAttempt
 
 
 # ─────────────────────────────────────────────
 # 데이터 레이어 (원본 · 마트)
 # - 검사 기록(inspections)의 추론 시도 1건에 1:1 로 붙습니다.
 # ─────────────────────────────────────────────
-class LakehouseRaw(models.Model):
+class DashLakehouseRaw(models.Model):
     """
     [레이크하우스 원본] 업로드된 원본 1장당 1줄
     - 이미지 자체는 파일로 두고, DB에는 위치(object_uri)만 저장합니다.
@@ -15,7 +15,7 @@ class LakehouseRaw(models.Model):
     """
 
     attempt = models.OneToOneField(
-        InferenceAttempt,
+        InspInferenceAttempt,
         on_delete=models.CASCADE,
         related_name="raw",
         verbose_name="추론 시도",
@@ -25,6 +25,7 @@ class LakehouseRaw(models.Model):
     raw_payload = models.JSONField("업로드 요청 정보")
 
     class Meta:
+        db_table = "dash_lakehouse_raw"
         verbose_name = "레이크하우스 원본"
         verbose_name_plural = "레이크하우스 원본"
 
@@ -34,7 +35,7 @@ class LakehouseRaw(models.Model):
         return f"원본 #{self.pk} (시도 #{self.attempt_id})"
 
 
-class InspectionMart(models.Model):
+class DashInspectionMart(models.Model):
     """
     [검사 마트] 검사 요청 1회당 1줄 (실패 포함)
     - 통계 화면용으로 여러 테이블 값을 한 줄에 펼쳐 둔 테이블
@@ -43,14 +44,14 @@ class InspectionMart(models.Model):
     """
 
     attempt = models.OneToOneField(
-        InferenceAttempt,
+        InspInferenceAttempt,
         on_delete=models.CASCADE,
         related_name="mart",
         verbose_name="추론 시도",
     )
     requested_at = models.DateTimeField("요청 날짜, 시간", db_index=True)               # ← 추론 시도
     username = models.CharField("요청자 ID", max_length=150)                           # ← User
-    device_code = models.CharField("디바이스 코드", max_length=50)                      # ← Device
+    device_code = models.CharField("디바이스 코드", max_length=50)                      # ← InspDevice
     is_device_on = models.BooleanField("디바이스 작동 여부 (검사 당시)", default=True)    # ← 추론 시도
     model_key = models.CharField("모델 키", max_length=100)                            # ← AI
     status = models.CharField("성공/실패", max_length=10)                               # ← 추론 시도
@@ -64,6 +65,7 @@ class InspectionMart(models.Model):
     
 
     class Meta:
+        db_table = "dash_inspection_mart"
         verbose_name = "검사 마트"
         verbose_name_plural = "검사 마트"
         ordering = ["-requested_at"]
@@ -75,7 +77,7 @@ class InspectionMart(models.Model):
 
 
 
-class ClassMart(models.Model):
+class DashClassMart(models.Model):
     """
     [클래스별 마트] 검사 1회 × 클래스 1종당 1줄
     - 상세 결과(박스)를 클래스별로 묶어 개수 · 확신도(최고/최저/평균)를 미리 계산해 둔 테이블
@@ -83,7 +85,7 @@ class ClassMart(models.Model):
     """
 
     attempt = models.ForeignKey(
-        InferenceAttempt,
+        InspInferenceAttempt,
         on_delete=models.CASCADE,
         related_name="class_marts",
         verbose_name="추론 시도",
@@ -98,6 +100,7 @@ class ClassMart(models.Model):
     avg_confidence = models.FloatField("평균 확신도")
 
     class Meta:
+        db_table = "dash_class_mart"
         verbose_name = "클래스별 마트"
         verbose_name_plural = "클래스별 마트"
         ordering = ["-requested_at", "label"]

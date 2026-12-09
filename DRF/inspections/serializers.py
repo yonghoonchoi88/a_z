@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import DEVICE_ONLY_CAMERA_MESSAGE, Device
+from .models import DEVICE_ONLY_CAMERA_MESSAGE, InspDevice
 
 
 # 업로드 최대 용량 (10MB)
@@ -16,7 +16,7 @@ class InferenceRequestSerializer(serializers.Serializer):
 
     - image       : 이미지 파일 (필수)
     → ImageField 가 Pillow 로 실제로 열어서 이미지가 맞는지 검사
-    - device_code : 검사한 장치 코드 (선택, 없으면 web-upload) → 검사 후 Device 객체
+    - device_code : 검사한 장치 코드 (선택, 없으면 web-upload) → 검사 후 InspDevice 객체
     """
 
     image = serializers.ImageField()
@@ -34,9 +34,9 @@ class InferenceRequestSerializer(serializers.Serializer):
     def validate_device_code(self, value):
         """
         등록된 장치인지 검사
-        → 통과하면 코드 대신 Device 객체를 돌려줌 (view 에서 다시 조회하지 않음)
+        → 통과하면 코드 대신 InspDevice 객체를 돌려줌 (view 에서 다시 조회하지 않음)
         """
-        device = Device.objects.filter(code=value).first()
+        device = InspDevice.objects.filter(code=value).first()
         if device is None:
             raise serializers.ValidationError("등록되지 않은 장치입니다.")
 
@@ -52,7 +52,7 @@ class DeviceSerializer(serializers.ModelSerializer):
     can_turn_off = serializers.BooleanField(read_only=True)
 
     class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
-        model = Device
+        model = InspDevice
         fields = ["code", "name", "type", "is_device_on", "can_turn_off"]
         read_only_fields = ["code", "name", "type"]
 
