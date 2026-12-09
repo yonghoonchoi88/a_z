@@ -42,9 +42,9 @@
 <text x="350.0" y="68.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">① POST /acc/api/token/</text>
 <rect x="293.1" y="114.0" width="113.8" height="20" rx="10" fill="#FFFFFF" stroke="#E5484D" stroke-width="1"/>
 <text x="350.0" y="128.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#E5484D">401 ID · PW 틀림</text>
-<rect x="107.6" y="134.0" width="134.7" height="20" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<rect x="107.6" y="134.0" width="134.8" height="20" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
 <text x="175.0" y="148.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">② access · refresh</text>
-<rect x="282.6" y="154.0" width="134.7" height="20" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<rect x="282.6" y="154.0" width="134.8" height="20" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
 <text x="350.0" y="168.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">③ GET /acc/api/me/</text>
 <rect x="256.9" y="214.0" width="186.3" height="20" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
 <text x="350.0" y="228.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">④ {id, username, is_staff}</text>

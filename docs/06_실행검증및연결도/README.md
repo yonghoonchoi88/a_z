@@ -26,15 +26,4 @@
 
 ## 2. 한눈에 보기
 
-```mermaid
-flowchart LR
-    H["HTML<br/>templates/"] --> J["JS<br/>static/js/*.js"]
-    J --> A["api.js<br/>Bearer · 재발급"]
-    A --> U["urls.py"]
-    U --> V["views.py<br/>APIView · permission_classes"]
-    V --> S["serializers.py<br/>입력 검사 400 · 403"]
-    V --> SV["services.py<br/>검사 흐름 · 저장 · 집계"]
-    SV --> G["ai_gateway → FastAPI<br/>(AI 검사만)"]
-    SV --> D[("DB<br/>운영 · 원본 · 마트")]
-    V --> R["JSON 응답"] --> J
-```
+![코드 흐름 한눈에 보기 — HTML · JS → urls → views → serializers · services → DB · FastAPI](../images/pipeline/overview_code_flow.svg)

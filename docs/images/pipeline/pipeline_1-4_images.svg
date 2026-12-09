@@ -31,8 +31,8 @@
 <text x="500.0" y="192.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">최신순 · 본인 / 관리자 선택</text>
 <path d="M723.0,154.0 A100.0,7 0 0 1 923.0,154.0 L923.0,204.0 A100.0,7 0 0 1 723.0,204.0 Z" fill="#ECFDF5" stroke="#2FA67F" stroke-width="1.5" filter="url(#s)"/>
 <path d="M723.0,154.0 A100.0,7 0 0 0 923.0,154.0" fill="none" stroke="#2FA67F" stroke-width="1.5"/>
-<text x="823.0" y="175.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">insp_inference_attempt</text>
-<text x="823.0" y="192.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">· insp_inference_result</text>
+<text x="823.0" y="179.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">insp_inference_attempt</text>
+<text x="823.0" y="196.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">· insp_inference_result</text>
 <rect x="25.0" y="150.0" width="210" height="58" rx="8" fill="#EFEAFF" stroke="#8B7BE8" stroke-width="1.5" filter="url(#s)"/>
 <text x="130.0" y="175.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#33268A">⑪ 목록 · ⑱ 1 / N</text>
 <text x="130.0" y="192.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#33268A">dash_render_pager()</text>
@@ -48,8 +48,8 @@
 <text x="500.0" y="372.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">dash_get_image_stats()</text>
 <path d="M723.0,334.0 A100.0,7 0 0 1 923.0,334.0 L923.0,384.0 A100.0,7 0 0 1 723.0,384.0 Z" fill="#ECFDF5" stroke="#2FA67F" stroke-width="1.5" filter="url(#s)"/>
 <path d="M723.0,334.0 A100.0,7 0 0 0 923.0,334.0" fill="none" stroke="#2FA67F" stroke-width="1.5"/>
-<text x="823.0" y="355.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">insp_inference_result</text>
-<text x="823.0" y="372.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">· insp_detection_box</text>
+<text x="823.0" y="359.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">insp_inference_result</text>
+<text x="823.0" y="376.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">· insp_detection_box</text>
 <rect x="25.0" y="330.0" width="210" height="58" rx="8" fill="#EFEAFF" stroke="#8B7BE8" stroke-width="1.5" filter="url(#s)"/>
 <text x="130.0" y="355.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#33268A">⑬ 상세 지표</text>
 <text x="130.0" y="372.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#33268A">dash_render_image_detail()</text>
@@ -58,8 +58,8 @@
 <text x="500.0" y="462.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">dash_get_image_file()</text>
 <path d="M723.0,424.0 A100.0,7 0 0 1 923.0,424.0 L923.0,474.0 A100.0,7 0 0 1 723.0,474.0 Z" fill="#ECFDF5" stroke="#2FA67F" stroke-width="1.5" filter="url(#s)"/>
 <path d="M723.0,424.0 A100.0,7 0 0 0 923.0,424.0" fill="none" stroke="#2FA67F" stroke-width="1.5"/>
-<text x="823.0" y="445.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">dash_lakehouse_raw</text>
-<text x="823.0" y="462.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">+ media/raw/ 원본</text>
+<text x="823.0" y="449.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">dash_lakehouse_raw</text>
+<text x="823.0" y="466.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">+ media/raw/ 원본</text>
 <rect x="25.0" y="420.0" width="210" height="58" rx="8" fill="#EFEAFF" stroke="#8B7BE8" stroke-width="1.5" filter="url(#s)"/>
 <text x="130.0" y="445.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#33268A">⑫ 원본 + 박스</text>
 <text x="130.0" y="462.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#33268A">dash_draw_image() · canvas</text>

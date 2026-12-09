@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 664" width="780" height="664" font-family="Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E5484D"/></marker><filter id="s" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#0F172A" flood-opacity="0.10"/></filter></defs>
+<rect x="0" y="0" width="780" height="664" fill="#FFFFFF"/>
+<rect x="14" y="10" width="432" height="618" rx="10" fill="#F2F8FF" stroke="#D6E6FA"/>
+<text x="230.0" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#1F4E8C">Django DRF · insp_save_inference() 한 트랜잭션</text>
+<rect x="454" y="10" width="312" height="618" rx="10" fill="#FFF8F0" stroke="#F5E2CC"/>
+<text x="610.0" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5A1F">저장소</text>
+<path d="M270.0,108.0 L270.0,124.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M270.0,180.0 L270.0,196.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M270.0,252.0 L270.0,268.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M270.0,324.0 L270.0,340.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M125.0,296.0 L58.0,296.0 L58.0,440.0 L125.0,440.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M270.0,396.0 L270.0,412.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M270.0,468.0 L270.0,484.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M270.0,540.0 L270.0,556.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M415.0,152.0 L490.0,152.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M415.0,224.0 L490.0,224.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M415.0,368.0 L490.0,368.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M415.0,440.0 L490.0,440.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M415.0,512.0 L490.0,512.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="125.0" y="52.0" width="290" height="56" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
+<text x="270.0" y="76.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">트랜잭션 시작</text>
+<text x="270.0" y="93.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">transaction.atomic()</text>
+<rect x="125.0" y="124.0" width="290" height="56" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
+<text x="270.0" y="148.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">① 추론 시도</text>
+<text x="270.0" y="165.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">장치 상태 · 모델 · 요청 시각</text>
+<rect x="125.0" y="196.0" width="290" height="56" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
+<text x="270.0" y="220.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">② 원본 (Bronze)</text>
+<text x="270.0" y="237.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">dash_save_raw()</text>
+<rect x="125.0" y="268.0" width="290" height="56" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
+<text x="270.0" y="292.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">AI 결과 있음?</text>
+<text x="270.0" y="309.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">실패 검사는 ③ 건너뜀</text>
+<rect x="125.0" y="340.0" width="290" height="56" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
+<text x="270.0" y="364.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">③ 추론 결과 + 상세 결과</text>
+<text x="270.0" y="381.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">박스 N개</text>
+<rect x="125.0" y="412.0" width="290" height="56" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
+<text x="270.0" y="436.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">④ 검사 마트</text>
+<text x="270.0" y="453.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">dash_build_mart()</text>
+<rect x="125.0" y="484.0" width="290" height="56" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
+<text x="270.0" y="508.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">⑤ 클래스별 마트</text>
+<text x="270.0" y="525.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">dash_build_class_mart() · 박스 없으면 0줄</text>
+<rect x="125.0" y="556.0" width="290" height="56" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
+<text x="270.0" y="580.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">커밋</text>
+<text x="270.0" y="597.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">하나라도 실패하면 전부 되돌림</text>
+<path d="M490.0,131.0 A120.0,7 0 0 1 730.0,131.0 L730.0,173.0 A120.0,7 0 0 1 490.0,173.0 Z" fill="#ECFDF5" stroke="#2FA67F" stroke-width="1.5" filter="url(#s)"/>
+<path d="M490.0,131.0 A120.0,7 0 0 0 730.0,131.0" fill="none" stroke="#2FA67F" stroke-width="1.5"/>
+<text x="610.0" y="152.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">insp_inference_attempt</text>
+<text x="610.0" y="169.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">1줄</text>
+<path d="M490.0,203.0 A120.0,7 0 0 1 730.0,203.0 L730.0,245.0 A120.0,7 0 0 1 490.0,245.0 Z" fill="#ECFDF5" stroke="#2FA67F" stroke-width="1.5" filter="url(#s)"/>
+<path d="M490.0,203.0 A120.0,7 0 0 0 730.0,203.0" fill="none" stroke="#2FA67F" stroke-width="1.5"/>
+<text x="610.0" y="224.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">media/raw/ 파일 1벌</text>
+<text x="610.0" y="241.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">+ dash_lakehouse_raw 1줄</text>
+<path d="M490.0,347.0 A120.0,7 0 0 1 730.0,347.0 L730.0,389.0 A120.0,7 0 0 1 490.0,389.0 Z" fill="#ECFDF5" stroke="#2FA67F" stroke-width="1.5" filter="url(#s)"/>
+<path d="M490.0,347.0 A120.0,7 0 0 0 730.0,347.0" fill="none" stroke="#2FA67F" stroke-width="1.5"/>
+<text x="610.0" y="368.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">insp_inference_result 1줄</text>
+<text x="610.0" y="385.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">+ insp_detection_box N줄</text>
+<path d="M490.0,419.0 A120.0,7 0 0 1 730.0,419.0 L730.0,461.0 A120.0,7 0 0 1 490.0,461.0 Z" fill="#ECFDF5" stroke="#2FA67F" stroke-width="1.5" filter="url(#s)"/>
+<path d="M490.0,419.0 A120.0,7 0 0 0 730.0,419.0" fill="none" stroke="#2FA67F" stroke-width="1.5"/>
+<text x="610.0" y="440.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">dash_inspection_mart</text>
+<text x="610.0" y="457.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">1줄</text>
+<path d="M490.0,491.0 A120.0,7 0 0 1 730.0,491.0 L730.0,533.0 A120.0,7 0 0 1 490.0,533.0 Z" fill="#ECFDF5" stroke="#2FA67F" stroke-width="1.5" filter="url(#s)"/>
+<path d="M490.0,491.0 A120.0,7 0 0 0 730.0,491.0" fill="none" stroke="#2FA67F" stroke-width="1.5"/>
+<text x="610.0" y="512.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">dash_class_mart</text>
+<text x="610.0" y="529.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">클래스 종류 수만큼</text>
+<rect x="257.4" y="322.0" width="25.3" height="20" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="270.0" y="336.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">예</text>
+<rect x="34.1" y="358.0" width="47.8" height="20" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="58.0" y="372.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">아니오</text>
+<rect x="14" y="638" width="16" height="12" rx="3" fill="#ECFDF5" stroke="#2FA67F" stroke-width="1.3"/>
+<text x="36" y="648" font-size="12" fill="#475569">저장소</text>
+</svg>

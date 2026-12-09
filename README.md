@@ -41,35 +41,11 @@
 | 화면 | Django 템플릿 · HTML · CSS · JavaScript (axios) |
 | DB | SQLite (개발) → PostgreSQL (운영 예정) |
 | 개발 환경 | Windows + WSL2 (Ubuntu) · uv · VS Code · Git / GitHub |
-| 설계 도구 | Figma (화면) · Lucidchart (ERD) · Mermaid (문서 안 그림) |
+| 설계 도구 | Figma (화면) · Lucidchart (ERD) · SVG 흐름 그림 (`docs/images/pipeline/make_pipeline.py`) · Mermaid (분기 · 순서 그림) |
 
 ## 4. 시스템 아키텍처
 
-```mermaid
-flowchart LR
-    U["브라우저 (일반 · 관리자)<br/>SCR-001 메인 · SCR-002 기록 · 분석"]
-    A["브라우저 (관리자)<br/>SCR-003 /admin/"]
-    subgraph D["DRF 웹 서버 :8000"]
-        AC["accounts<br/>회원 · JWT 발급 · 재발급"]
-        IN["inspections<br/>검사 · 장치"]
-        DB2["dashboard<br/>원본 · 마트 · 조회"]
-        AD["Django admin<br/>기준 정보 관리 · 기록 보기"]
-        GW["ai_gateway<br/>AI 서버 호출"]
-    end
-    subgraph F["FastAPI AI 서버 :8001"]
-        P["POST /predict<br/>YOLO11 추론"]
-    end
-    subgraph ST["저장소"]
-        S[("DB<br/>운영 · 원본(Bronze) · 마트")]
-        M["media/raw/<br/>원본 이미지 (Git 제외)"]
-    end
-    U -- "로그인" --> AC
-    U -- "Bearer JWT" --> IN
-    U -- "Bearer JWT" --> DB2
-    A -- "세션 로그인 (is_staff)" --> AD
-    IN --> GW -- "이미지 → 검출 결과" --> P
-    D --> ST
-```
+![시스템 아키텍처 — 브라우저 · Django DRF 웹 서버 · FastAPI AI 서버 · 저장소](docs/images/pipeline/overview_architecture.svg)
 
 - **화면(SCR-001 · SCR-002)과 API 는 모두 JWT** 입니다. 일반 회원과 관리자가 같은 방식으로 로그인해 토큰을 받고, 회원 목록 · 장치 켜기/끄기 같은 관리자 전용 API 는 같은 토큰에서 `is_staff` 를 확인합니다. (일반 회원 403)
 - **`/admin/`(SCR-003)만 Django 관리자 사이트 기본 방식인 세션 로그인**을 씁니다. 이 세션으로는 API 를 부를 수 없습니다. (401, [06 · 1-2_인증화면AI검증 12장](docs/06_실행검증및연결도/1-2_인증화면AI검증.md) J5)
@@ -114,17 +90,25 @@ a_z/
 | AI 서버 `ai-server/` | 3.10 (학습 환경과 같음) | uv (`requirements.txt` 도 있음) | 모델 파일 `ai-server/models/final_best.pt` (NDA, Git 에 없음 → 따로 받아서 넣기) · NVIDIA GPU (없으면 CPU 로 동작, 느림) |
 
 ```bash
-# 1) AI 서버 (터미널 1)
+# 1) AI 서버 (터미널 1, a_z 최상위에서)
 cd ai-server
 uv sync
 uv run uvicorn main:app --host 127.0.0.1 --port 8001
+```
 
-# 2) 웹 서버 (터미널 2)
+```bash
+# 2) 웹 서버 (터미널 2, a_z 최상위에서)
 cd DRF
 uv sync
-uv run python manage.py migrate            # 테이블 생성 + 기본 장치(web-upload · camera-01) · AI 모델 등록
-uv run python manage.py createsuperuser    # 관리자 계정
-uv run python manage.py runserver          # http://127.0.0.1:8000/
+
+# 테이블 생성 + 기본 장치(web-upload · camera-01) · AI 모델 등록
+uv run python manage.py migrate
+
+# 관리자 계정
+uv run python manage.py createsuperuser
+
+# http://127.0.0.1:8000/
+uv run python manage.py runserver
 ```
 
 | 주소 | 화면 |

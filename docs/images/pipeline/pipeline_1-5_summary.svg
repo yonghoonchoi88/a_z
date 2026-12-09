@@ -24,8 +24,8 @@
 <text x="500.0" y="96.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">IsAdminUser (일반 403)</text>
 <path d="M723.0,61.0 A100.0,7 0 0 1 923.0,61.0 L923.0,105.0 A100.0,7 0 0 1 723.0,105.0 Z" fill="#ECFDF5" stroke="#2FA67F" stroke-width="1.5" filter="url(#s)"/>
 <path d="M723.0,61.0 A100.0,7 0 0 0 923.0,61.0" fill="none" stroke="#2FA67F" stroke-width="1.5"/>
-<text x="823.0" y="79.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">acc_user</text>
-<text x="823.0" y="96.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">읽기</text>
+<text x="823.0" y="83.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">acc_user</text>
+<text x="823.0" y="100.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">읽기</text>
 <rect x="25.0" y="132.0" width="210" height="58" rx="8" fill="#EFEAFF" stroke="#8B7BE8" stroke-width="1.5" filter="url(#s)"/>
 <text x="130.0" y="157.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#33268A">⑩ 회원 선택</text>
 <text x="130.0" y="174.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#33268A">dash_render_user_options()</text>
@@ -41,8 +41,8 @@
 <text x="500.0" y="330.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">마트 2개만 읽어 KPI 계산</text>
 <path d="M723.0,292.0 A100.0,7 0 0 1 923.0,292.0 L923.0,342.0 A100.0,7 0 0 1 723.0,342.0 Z" fill="#ECFDF5" stroke="#2FA67F" stroke-width="1.5" filter="url(#s)"/>
 <path d="M723.0,292.0 A100.0,7 0 0 0 923.0,292.0" fill="none" stroke="#2FA67F" stroke-width="1.5"/>
-<text x="823.0" y="313.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">dash_inspection_mart</text>
-<text x="823.0" y="330.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">· dash_class_mart</text>
+<text x="823.0" y="317.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">dash_inspection_mart</text>
+<text x="823.0" y="334.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">· dash_class_mart</text>
 <rect x="25.0" y="285.0" width="210" height="64" rx="8" fill="#EFEAFF" stroke="#8B7BE8" stroke-width="1.5" filter="url(#s)"/>
 <text x="130.0" y="305.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#33268A">⑭ 카드 · ⑮ 일별 · ⑯ 클래스</text>
 <text x="130.0" y="322.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#33268A">dash_render_summary_cards()</text>
