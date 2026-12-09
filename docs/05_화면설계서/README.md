@@ -32,7 +32,7 @@ flowchart LR
 ```
 
 - SCR-001 · SCR-002 는 JWT 토큰(localStorage)을 함께 씁니다. SCR-001 에서 로그인하면 SCR-002 도 로그인 상태입니다.
-- SCR-003 은 Django 세션으로 따로 로그인합니다. (API 는 세션으로 통과하지 않음, [06 · 4_인증화면AI검증 12장](../06_실행검증및연결도/4_인증화면AI검증.md) J5)
+- SCR-003 은 Django 세션으로 따로 로그인합니다. (API 는 세션으로 통과하지 않음, [06 · 1-2_인증화면AI검증 12장](../06_실행검증및연결도/1-2_인증화면AI검증.md) J5)
 
 ## 3. 공통 파일
 
@@ -49,4 +49,4 @@ flowchart LR
 | `../images/screen_desktop1_figma.png` | 처음 Figma 초안 (메인 ① ~ ⑤) |
 | `../images/screen_main_v1.3.png` · `screen_dashboard_v1.3.png` | 설계 그림 (Figma) |
 | `../images/screen_main_real.png` · `screen_dashboard_real.png` · `screen_admin_real.png` | 실제 구현 화면 (2026-12-07, NDA 때문에 김치가 아닌 이미지로 찍음) |
-| `../images/scr002_network.png` | 화면 · API 연결 증거 (F12 Network, [06 · 4_인증화면AI검증 13장](../06_실행검증및연결도/4_인증화면AI검증.md)) |
+| `../images/scr002_network.png` | 화면 · API 연결 증거 (F12 Network, [06 · 1-2_인증화면AI검증 13장](../06_실행검증및연결도/1-2_인증화면AI검증.md)) |
