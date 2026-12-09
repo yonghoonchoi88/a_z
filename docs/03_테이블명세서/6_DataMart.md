@@ -3,8 +3,8 @@
 | 항목 | 내용 |
 | --- | --- |
 | 문서 | 03 테이블명세서 — [목차](README.md) |
-| 버전 | v1.7 |
-| 작성일 | 2026-12-07 |
+| 버전 | v1.9 |
+| 작성일 | 2026-12-09 |
 | 구현 | 테이블 `dashboard_inspectionmart` · `dashboard_classmart`, 함수 `dashboard/services.py` 의 `build_mart()` · `build_class_mart()` |
 | 관련 문서 | [02 ERD 6장 Data Mart 구조](../02_ERD.md) · 4_KPI · 7_데이터매핑 3 · 4장 |
 
@@ -21,10 +21,8 @@ Grain: 검사 요청 1회당 1줄 (실패 포함) · 통계 화면용으로 여�
 | requested_at | TIMESTAMP WITH TIME ZONE |  | 불가 | 요청 시각 |
 | username | VARCHAR(150) |  | 불가 | 요청자 ID |
 | device_code | VARCHAR(50) |  | 불가 | 디바이스 코드 |
-| device_type | VARCHAR(20) |  | 불가 | 디바이스 타입 |
 | is_device_on | BOOLEAN |  | 불가 | 검사 당시 장치 상태 (← 추론 시도) |
 | model_key | VARCHAR(100) |  | 불가 | 모델 키 |
-| conf_threshold | DOUBLE PRECISION |  | 불가 | 확신도 기준점 |
 | status | VARCHAR(10) |  | 불가 | `SUCCESS` / `FAILED` |
 | error_message | TEXT |  | 허용 | 실패 이유 (성공이면 NULL) |
 | decision | VARCHAR(2) |  | 허용 | `OK` / `NG` (실패면 NULL) |
@@ -33,7 +31,8 @@ Grain: 검사 요청 1회당 1줄 (실패 포함) · 통계 화면용으로 여�
 | avg_confidence | DOUBLE PRECISION |  | 허용 | 평균 확신도 = 박스 전체 평균 (실패 또는 박스 0개면 NULL) |
 | box_count | INTEGER (≥ 0) |  | 허용 | 박스 개수 (실패면 NULL) |
 | inference_ms | DOUBLE PRECISION |  | 허용 | 추론 시간 ms (실패면 NULL) |
-| top_label | VARCHAR(50) |  | 허용 | 가장 많이 나온 클래스, 같으면 이름순 (실패 또는 박스 0개면 NULL) |
+
+- `device_type` · `conf_threshold` · `top_label` 은 v1.9 에서 삭제했습니다. 저장만 하고 읽는 곳이 없었습니다. ([02 ERD 7-1](../02_ERD.md))
 
 ---
 
@@ -67,10 +66,8 @@ Grain: 검사 1회 × 검출된 클래스 1종당 1줄 · 박스가 있는 클�
 | requested_at | Dimension: 날짜 | DATETIME | 추론 시도 |
 | username | Dimension: 회원 | VARCHAR(150) | User |
 | device_code | Dimension: 장치 | VARCHAR(50) | Device |
-| device_type | Dimension: 장치 종류 | VARCHAR(20) | Device |
 | is_device_on | Dimension: 검사 당시 장치 상태 (실패 원인 구분) | BOOLEAN | 추론 시도 |
 | model_key | Dimension: 모델 | VARCHAR(100) | AI Model |
-| conf_threshold | 참고: 당시 확신도 기준점 | FLOAT | AI Model |
 | status | Dimension: 작업 상태 | VARCHAR(10) | 추론 시도 |
 | error_message | 참고: 실패 이유 | TEXT | 추론 시도 |
 | decision | Dimension: 판정 | VARCHAR(2) | 추론 결과 |
@@ -79,7 +76,6 @@ Grain: 검사 1회 × 검출된 클래스 1종당 1줄 · 박스가 있는 클�
 | avg_confidence | Measure: 평균 확신도 (박스 전체 평균) | FLOAT | 상세 결과 (집계) |
 | box_count | Measure | INTEGER | 추론 결과 |
 | inference_ms | Measure | FLOAT | 추론 결과 |
-| top_label | Dimension: 대표 이물 | VARCHAR(50) | 상세 결과 (집계) |
 
 ### 3-2. 클래스별 마트
 
@@ -106,7 +102,6 @@ Grain: 검사 1회 × 검출된 클래스 1종당 1줄 · 박스가 있는 클�
 | 장치별 검사 수 | `InspectionMart.objects.values("device_code").annotate(total=Count("id"))` |
 | 모델별 평균 추론 시간 | `InspectionMart.objects.values("model_key").annotate(avg_ms=Avg("inference_ms"))` |
 | 실패 원인별 건수 | `InspectionMart.objects.filter(status="FAILED").values("is_device_on").annotate(n=Count("id"))` |
-| 대표 이물별 불량 건수 | `InspectionMart.objects.filter(decision="NG").values("top_label").annotate(n=Count("id"))` |
 | 전체 평균 확신도 (박스 가중) | `InspectionMart.objects.aggregate(s=Sum(F("avg_confidence") * F("box_count")), n=Sum("box_count"))` → `s ÷ n` |
 | 클래스별 개수 · 확신도 | `ClassMart.objects.values("label").annotate(boxes=Sum("box_count"), conf_sum=Sum(F("avg_confidence") * F("box_count")), max_conf=Max("max_confidence"), min_conf=Min("min_confidence"))` → 평균 = `conf_sum ÷ boxes` |
 

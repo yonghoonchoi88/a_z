@@ -82,7 +82,7 @@ class DeviceAdmin(StaffAdmin):
 
 @admin.register(AIModel)
 class AIModelAdmin(StaffAdmin):
-    list_display = ("id", "model_key", "name", "imgsz", "conf", "created_at")
+    list_display = ("id", "model_key", "name", "created_at")
 
 
 # ---------- inspections: 검사 기록 (보기 전용) ----------
@@ -127,7 +127,7 @@ class LakehouseRawAdmin(ReadOnlyAdmin):
 class InspectionMartAdmin(ReadOnlyAdmin):
     list_display = (
         "id", "attempt", "requested_at", "username", "device_code", "is_device_on",
-        "model_key", "status", "decision", "box_count", "top_label",
+        "model_key", "status", "decision", "box_count",
     )
     list_filter = ("status", "decision", "is_device_on", "device_code", "model_key")
 

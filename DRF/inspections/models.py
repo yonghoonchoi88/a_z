@@ -65,19 +65,12 @@ class AIModel(models.Model):
 
     model_key = models.CharField("모델 키", max_length=100, unique=True)
     name = models.CharField("모델 이름", max_length=100)
-    imgsz = models.IntegerField("이미지 사이즈")
-    conf = models.FloatField("확신도 기준점")
+    # imgsz · conf 는 v1.9 에서 삭제: 실제 추론은 FastAPI(ai-server/main.py) 설정값을 쓰고 DB 값은 아무 곳에서도 읽지 않았음 (03 · 3_운영DB테이블)
     created_at = models.DateTimeField("추가 날짜", auto_now_add=True)
 
     class Meta:
         verbose_name = "AI 모델"
         verbose_name_plural = "AI 모델"
-        constraints = [
-            models.CheckConstraint(
-                condition=Q(conf__gte=0) & Q(conf__lte=1),
-                name="aimodel_conf_0_1",
-            ),
-        ]
 
     def __str__(self):
         return self.model_key

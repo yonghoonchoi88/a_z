@@ -75,19 +75,17 @@ def build_mart(attempt: InferenceAttempt) -> InspectionMart:
     - 여러 테이블(추론 시도 · User · Device · AI · 추론 결과 · 상세 결과)의 값을
     한 줄로 펼쳐서 저장합니다.
     - 같은 시도로 다시 부르면 새로 만들지 않고 덮어씁니다. (update_or_create)
-    - 실패한 시도는 결과 쪽 컬럼이 전부 NULL, 박스 0개면 확신도 3개 · top_label 이 NULL 입니다.
+    - 실패한 시도는 결과 쪽 컬럼이 전부 NULL, 박스 0개면 확신도 3개가 NULL 입니다.
     """
 
     # 추론 결과 (실패한 시도에는 없음)
     result = getattr(attempt, "result", None)
 
-    min_confidence = avg_confidence = top_label = None
+    min_confidence = avg_confidence = None
     if result is not None:
         stats = result.boxes.aggregate(min=Min("confidence"), avg=Avg("confidence"))
         min_confidence = stats["min"]
         avg_confidence = stats["avg"]          # 박스 전체 평균 (박스 0개면 None)
-        labels = _label_stats(attempt)
-        top_label = labels[0]["label"] if labels else None
 
     mart, _ = InspectionMart.objects.update_or_create(
         attempt=attempt,
@@ -95,10 +93,8 @@ def build_mart(attempt: InferenceAttempt) -> InspectionMart:
             "requested_at": attempt.requested_at,
             "username": attempt.user.username,
             "device_code": attempt.device.code,
-            "device_type": attempt.device.type,
             "is_device_on": attempt.is_device_on,    # Device(지금 상태)가 아니라 추론 시도(검사 당시)에서 복사
             "model_key": attempt.ai_model.model_key,
-            "conf_threshold": attempt.ai_model.conf,
             "status": attempt.status,
             "error_message": attempt.error_message,
             "decision": result.decision if result else None,
@@ -107,7 +103,6 @@ def build_mart(attempt: InferenceAttempt) -> InspectionMart:
             "avg_confidence": avg_confidence,
             "box_count": result.box_count if result else None,
             "inference_ms": result.inference_ms if result else None,
-            "top_label": top_label,
         },
     )
     return mart

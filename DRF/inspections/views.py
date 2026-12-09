@@ -33,7 +33,7 @@ class InferenceView(APIView):
     - image       : ⑤ 파일 불러오기로 선택한 이미지
     - device_code : 화면에서 고른 장치 (없으면 web-upload)
     - view 는 "요청 검사 → 검사 실행 → 결과를 HTTP 응답으로" 만 담당
-      검사 흐름(장치 확인 · AI 추론 · 기록 저장)은 services.run_inspection 이 담당
+    검사 흐름(장치 확인 · AI 추론 · 기록 저장)은 services.run_inspection 이 담당
     """
 
     permission_classes = [IsAuthenticated]

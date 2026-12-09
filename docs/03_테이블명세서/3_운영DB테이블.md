@@ -3,8 +3,8 @@
 | 항목 | 내용 |
 | --- | --- |
 | 문서 | 03 테이블명세서 — [목차](README.md) |
-| 버전 | v1.7 |
-| 작성일 | 2026-12-07 |
+| 버전 | v1.9 |
+| 작성일 | 2026-12-09 |
 | 기준 | `DRF/accounts`, `DRF/inspections`, `DRF/dashboard` 의 models.py 에서 추출 |
 | DB | 현재 SQLite (개발용) · 운영 PostgreSQL 기준 자료형으로 표기 |
 | 관련 문서 | [02 ERD](../02_ERD.md) · 5_Lakehouse · 6_DataMart (원본 · 마트 테이블) |
@@ -68,9 +68,9 @@ Grain: 모델 1개(model_key)당 1줄
 | id | BIGINT | PK | 불가 | AI 번호 |
 | model_key | VARCHAR(100) | UK | 불가 | 모델 키. FastAPI `MODEL_NAME` 과 같은 값 (예: `kimchi-yolo11-exp001`, 데이터 마이그레이션으로 자동 등록) |
 | name | VARCHAR(100) |  | 불가 | 모델 이름 (예: YOLO11 exp001 (final_best.pt)) |
-| imgsz | INTEGER |  | 불가 | 추론 이미지 크기 (exp001 = 1280) |
-| conf | DOUBLE PRECISION |  | 불가 | 확신도 기준점 0~1 (팀 기준 0.25) |
 | created_at | TIMESTAMP WITH TIME ZONE |  | 불가 | 등록 시각 (자동) |
+
+- `imgsz` · `conf` 는 v1.9 에서 삭제했습니다. 추론 설정은 FastAPI 에 있습니다. (이유 [02 ERD 7-1](../02_ERD.md))
 
 ---
 
@@ -131,7 +131,6 @@ Grain: 검출된 이물 1개당 1줄
 | inspections_device | (자동) | UNIQUE | code | 같은 장치 중복 등록 방지 |
 | inspections_device | device_only_camera_can_turn_off | CHECK | type = 'camera' OR is_device_on = true | 웹 업로드는 끌 수 없음 (카메라만 켜고 끔) |
 | inspections_aimodel | (자동) | UNIQUE | model_key | 같은 모델 중복 등록 방지 |
-| inspections_aimodel | aimodel_conf_0_1 | CHECK | 0 ≤ conf ≤ 1 | 잘못된 기준점 방지 |
 | inspections_inferenceattempt | attempt_status_valid | CHECK | status IN ('SUCCESS', 'FAILED') | 상태값 표준화 |
 | inspections_inferenceresult | (자동) | UNIQUE | attempt_id | 시도 1건당 결과 1건 (1:1) |
 | inspections_inferenceresult | result_decision_valid | CHECK | decision IN ('OK', 'NG') | 판정값 표준화 |

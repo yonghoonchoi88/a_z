@@ -2,13 +2,14 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.7 |
-| 작성일 | 2026-12-07 |
+| 버전 | v1.9 |
+| 작성일 | 2026-12-09 |
 | 원본 | [Lucidchart ERD](https://lucid.app/lucidchart/d7021a7f-08ac-4d83-834f-14f465c291a7/edit) |
 | 구현 | `DRF/accounts/models.py` (User), `DRF/inspections/models.py` (검사 5개), `DRF/dashboard/models.py` (원본 · 마트 2개) |
 | 관련 문서 | [docs 안내](README.md) · [01 기능정의서](01_기능정의서.md) · 03 테이블명세서(컬럼 · 제약조건 · 마트 컬럼) · [03 · 7_데이터매핑](03_테이블명세서/7_데이터매핑.md) · [06 · 2_기능구현파이프라인](06_실행검증및연결도/2_기능구현파이프라인.md) |
 
-- ERD 는 v1.2 이후 바뀌지 않았습니다. (v1.3 ~ v1.6.4 는 API · 화면 · 인증 변경, DB 구조 변경 없음)
+- ERD 는 v1.2 이후 v1.8 까지 바뀌지 않았습니다. (v1.3 ~ v1.8 은 API · 화면 · 인증 · AI 서빙 변경)
+- v1.9: 쓰지 않는 컬럼 5개 삭제 (7-1). 4장 물리 ERD 그림 · Lucidchart 원본은 v1.2 기준이라 이 컬럼들이 아직 보입니다.
 
 ---
 
@@ -119,8 +120,6 @@ erDiagram
         bigint id PK
         varchar model_key UK
         varchar name
-        int imgsz
-        float conf
         datetime created_at
     }
     INFERENCE_ATTEMPT {
@@ -165,10 +164,8 @@ erDiagram
         datetime requested_at
         varchar username
         varchar device_code
-        varchar device_type
         boolean is_device_on "← 추론 시도"
         varchar model_key
-        float conf_threshold
         varchar status
         text error_message "NULL"
         varchar decision "NULL"
@@ -177,7 +174,6 @@ erDiagram
         float avg_confidence "NULL"
         int box_count "NULL"
         float inference_ms "NULL"
-        varchar top_label "NULL"
     }
     CLASS_MART {
         bigint id PK
@@ -253,7 +249,7 @@ erDiagram
 | 답하는 질문 | 몇 번 검사했나, OK/NG · 실패 비율, 평균 확신도, 추론 시간 | 클래스별로 몇 개 나왔나, 클래스별 최고 · 최저 · 평균 확신도 |
 | 원본 데이터 | Inference Attempt, User, Device, AI Model, Inference Result, Detection Box | Inference Attempt, User, Detection Box |
 | 저장 단위 (Grain) | **검사 요청 1회당 1줄 (실패 포함)** | **검사 1회 × 검출된 클래스 1종당 1줄** (실패 · 박스 0개면 0줄) |
-| 분석 기준 (Dimension) | 날짜(`requested_at`), 장치(`device_code`, `device_type`, `is_device_on`), 모델(`model_key`), 회원(`username`), 상태(`status`), 판정(`decision`), 대표 이물(`top_label`) | 날짜(`requested_at`), 회원(`username`), 클래스(`label`) |
+| 분석 기준 (Dimension) | 날짜(`requested_at`), 장치(`device_code`, `is_device_on`), 모델(`model_key`), 회원(`username`), 상태(`status`), 판정(`decision`) | 날짜(`requested_at`), 회원(`username`), 클래스(`label`) |
 | 측정값 (Measure) | `box_count`, `max_confidence`, `min_confidence`, `avg_confidence`, `inference_ms` | `box_count`, `max_confidence`, `min_confidence`, `avg_confidence` |
 | 생성 함수 | `build_mart(attempt)` (`update_or_create` 로 덮어씀) | `build_class_mart(attempt)` (그 시도의 줄을 지우고 다시 만듦) |
 | 생성 시점 | 검사를 저장할 때 바로 (실시간, 7번부터) | 같음 |
@@ -289,6 +285,19 @@ erDiagram
 | 마트가 왜 2개인가요? | 화면이 묻는 질문의 단위가 두 가지입니다. "몇 번 검사했고 불량률은?" 은 **검사 1회**, "벌레류가 몇 개 나왔고 확신도는?" 은 **검사 × 클래스** 단위입니다. 한 테이블에 섞으면 검사 수가 클래스 수만큼 중복으로 세어집니다. 검사 마트에 클래스 칸(7종 × 4칸)을 붙이는 방법은 모델이 바뀔 때마다 컬럼을 고쳐야 해서 쓰지 않았습니다. |
 | Bronze · Silver · Gold 는 어디 있나요? | 원본 = Bronze, 마트 2개 = Mart 입니다. Silver(정제)는 규칙 검사를 통과해 저장된 운영 테이블이 맡고, Gold(KPI 집계)는 조회 API 가 마트를 GROUP BY 해서 계산합니다. 데이터가 많아지면 Gold 집계 테이블을 추가합니다. (5장) |
 | 같은 사진을 다시 올리면? | 새 검사입니다. 추론 시도가 1줄 더 생깁니다. 그래서 `file_sha256` 에 UK를 걸지 않았습니다. |
+
+### 7-1. v1.9 에서 지운 컬럼
+
+코드 전체(views · serializers · services · JS · 관리자 화면 · KPI)에서 **읽는 곳이 없는 컬럼**을 찾아 지웠습니다. (마이그레이션 `inspections 0005` · `dashboard 0004`)
+
+| 테이블 | 컬럼 | 지운 이유 |
+| --- | --- | --- |
+| AI 모델 | `imgsz` · `conf` (+ CHECK `aimodel_conf_0_1`) | 실제 추론은 FastAPI 설정값(`ai-server/main.py` 의 `IMGSZ` · `CONF`)을 씁니다. DB 값을 바꿔도 추론이 바뀌지 않아 오해를 만들고, 관리자 화면 표시 외에는 읽는 곳이 없었습니다. 추론 설정은 [04 · 2_업무API 6장](04_API명세서/2_업무API.md) 에 둡니다 |
+| 검사 마트 | `device_type` | 저장만 하고 화면 · API · KPI 에서 읽지 않음. 장치 구분은 `device_code` 로 충분 |
+| 검사 마트 | `conf_threshold` | AI 모델 `conf` 를 복사하던 값. 원본 컬럼이 없어졌고 읽는 곳도 없음 |
+| 검사 마트 | `top_label` | 저장만 하고 읽지 않음. 클래스별 통계는 클래스별 마트가 맡음 |
+
+- 회원 · 장치 · 모델의 `created_at`, 원본의 `file_sha256` 은 관리자 화면에서만 보이지만 **기록 · 무결성 확인용**이라 남겼습니다.
 
 ---
 
