@@ -1,0 +1,285 @@
+"""
+기능별 구현 파이프라인 그림(SVG) 만들기 — docs/06_실행검증및연결도/2-1_기능구현파이프라인.md 에서 씀
+
+실행 (a_z 최상위에서) : python docs/images/pipeline/make_pipeline.py
+- 표준 라이브러리만 씀 (설치할 것 없음). 결과는 이 폴더의 pipeline_*.svg
+- 그림을 고칠 때는 아래 DIAGRAMS 의 상자(nodes) · 화살표(edges)만 고치고 다시 실행한다
+- 격자: 레인(열) = 실행 위치(브라우저 · DRF · FastAPI · 저장소), 행 = 순서
+- 색 의미 (07 공통개발규약 3-3): 레인 바탕 = 실행 위치(브라우저 보라 · Django 파랑 · FastAPI · 저장소 살구), 보라 상자 화면(JS) · 흰 상자 서버 코드 · 초록 저장소 · 빨강 점선 실패 경로
+"""
+import html
+from pathlib import Path
+
+PAL = {
+  "ui":    ("#EFEAFF", "#8B7BE8", "#33268A"),
+  "base":  ("#FFFFFF", "#94A3B8", "#1E293B"),
+  "new":   ("#E8F0FE", "#4F7CF0", "#1E3A8A"),
+  "store": ("#ECFDF5", "#2FA67F", "#064E3B"),
+  "err":   ("#FFF5F5", "#E5484D", "#8B1C1C"),
+  "ext":   ("#FFF8EB", "#D79A2B", "#5C3B00"),
+}
+LANE_STYLE = {   # 레인 이름에 들어 있는 낱말 → (바탕, 테두리, 제목 글자)
+    "브라우저": ("#F8F6FF", "#E4DEFA", "#4C3FA0"),
+    "DRF":      ("#F2F8FF", "#D6E6FA", "#1F4E8C"),
+    "":         ("#FFF8F0", "#F5E2CC", "#8A5A1F"),   # FastAPI · 저장소
+}
+EDGE = "#475569"; EDGE_ERR = "#E5484D"
+FONT = "Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"
+MONO = "'JetBrains Mono', Consolas, 'D2Coding', monospace"
+
+def esc(s): return html.escape(s, quote=True)
+
+def render(lanes, nodes, edges, title=None, legend=True, lane_w=None, row_h=78, box_w=None, box_h=58, lane_dx=None):
+    lane_dx = lane_dx or [0]*len(lanes)
+    lane_w = lane_w or [270]*len(lanes)
+    box_w = box_w or [w-40 for w in lane_w]
+    top = 44 + (26 if title else 0)
+    rows = max(n["row"] for n in nodes.values()) + 1
+    H = top + rows*row_h + 14 + (30 if legend else 0)
+    W = sum(lane_w) + 20
+    x0 = [10]
+    for w in lane_w[:-1]: x0.append(x0[-1]+w)
+    pos = {}
+    for k,n in nodes.items():
+        L = n["lane"]; bw = n.get("w", box_w[L]); bh = n.get("h", box_h)
+        cx = x0[L] + lane_w[L]/2 + lane_dx[L] + n.get("dx",0); cy = top + n["row"]*row_h + row_h/2
+        pos[k] = (cx, cy, bw, bh)
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="{FONT}">']
+    o.append('<defs>'
+             f'<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{EDGE}"/></marker>'
+             f'<marker id="e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{EDGE_ERR}"/></marker>'
+             '<filter id="s" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#0F172A" flood-opacity="0.10"/></filter>'
+             '</defs>')
+    o.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="#FFFFFF"/>')
+    if title:
+        o.append(f'<text x="14" y="26" font-size="16" font-weight="700" fill="#0F172A">{esc(title)}</text>')
+    lt = top-34
+    for i,(name) in enumerate(lanes):
+        bg, line, txt = next(v for k, v in LANE_STYLE.items() if k in name)
+        o.append(f'<rect x="{x0[i]+4}" y="{lt}" width="{lane_w[i]-8}" height="{H-lt-(36 if legend else 8)}" rx="10" fill="{bg}" stroke="{line}"/>')
+        o.append(f'<text x="{x0[i]+lane_w[i]/2}" y="{lt+20}" text-anchor="middle" font-size="13" font-weight="700" fill="{txt}">{esc(name)}</text>')
+    # edges first (under boxes)
+    def side(k, s):
+        cx,cy,bw,bh = pos[k]
+        return {"l":(cx-bw/2,cy),"r":(cx+bw/2,cy),"t":(cx,cy-bh/2),"b":(cx,cy+bh/2)}[s]
+    labels=[]
+    for e in edges:
+        a,b = e["from"], e["to"]
+        ax,ay,_,_ = pos[a]; bx,by,_,_ = pos[b]
+        sa = e.get("sa") or ("r" if bx>ax+5 else "l" if bx<ax-5 else ("b" if by>ay else "t"))
+        sb = e.get("sb") or ("l" if bx>ax+5 else "r" if bx<ax-5 else ("t" if by>ay else "b"))
+        p1 = side(a,sa); p2 = side(b,sb)
+        off = e.get("off",0)
+        p1=(p1[0],p1[1]+off) if sa in "lr" else (p1[0]+off,p1[1])
+        p2=(p2[0],p2[1]+off) if sb in "lr" else (p2[0]+off,p2[1])
+        pts=[p1]
+        if sa in "lr" and sb in "lr":
+            if abs(p1[1]-p2[1])>1:
+                mx = e.get("mx", (p1[0]+p2[0])/2); pts += [(mx,p1[1]),(mx,p2[1])]
+        elif sa in "tb" and sb in "tb":
+            if abs(p1[0]-p2[0])>1:
+                my=(p1[1]+p2[1])/2; pts += [(p1[0],my),(p2[0],my)]
+        elif sa in "lr" and sb in "tb": pts += [(p2[0],p1[1])]
+        else: pts += [(p1[0],p2[1])]
+        pts.append(p2)
+        err = e.get("err",False)
+        col = EDGE_ERR if err else EDGE
+        d = "M"+" L".join(f"{x:.1f},{y:.1f}" for x,y in pts)
+        dash = ' stroke-dasharray="5 4"' if err or e.get("dash") else ""
+        both = ' marker-start="url(#a)"' if e.get("both") else ""
+        o.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="1.6"{dash} marker-end="url(#{"e" if err else "a"})"{both}/>')
+        if e.get("label"):
+            # 라벨 위치: 가장 긴 구간의 가운데
+            segs=[(pts[i],pts[i+1]) for i in range(len(pts)-1)]
+            (x1,y1),(x2,y2)=max(segs,key=lambda s:abs(s[0][0]-s[1][0])+abs(s[0][1]-s[1][1]))
+            lx,ly=(x1+x2)/2+e.get("lx",0),(y1+y2)/2+e.get("ly",0)
+            labels.append((lx,ly,e["label"],col))
+    for k,n in nodes.items():
+        cx,cy,bw,bh = pos[k]; f,s,t = PAL[n.get("style","base")]
+        shape = n.get("shape","box")
+        if shape=="db":
+            ry=7
+            o.append(f'<path d="M{cx-bw/2},{cy-bh/2+ry} A{bw/2},{ry} 0 0 1 {cx+bw/2},{cy-bh/2+ry} L{cx+bw/2},{cy+bh/2-ry} A{bw/2},{ry} 0 0 1 {cx-bw/2},{cy+bh/2-ry} Z" fill="{f}" stroke="{s}" stroke-width="1.5" filter="url(#s)"/>')
+            o.append(f'<path d="M{cx-bw/2},{cy-bh/2+ry} A{bw/2},{ry} 0 0 0 {cx+bw/2},{cy-bh/2+ry}" fill="none" stroke="{s}" stroke-width="1.5"/>')
+        else:
+            o.append(f'<rect x="{cx-bw/2}" y="{cy-bh/2}" width="{bw}" height="{bh}" rx="8" fill="{f}" stroke="{s}" stroke-width="1.5" filter="url(#s)"/>')
+        lines=[(n["title"],True)]+[(x,False) for x in n.get("sub",[])]
+        lh=17; y=cy-(len(lines)-1)*lh/2+5
+        for txt,bold in lines:
+            txt = txt.strip("`"); fam = ""
+            o.append(f'<text x="{cx}" y="{y}" text-anchor="middle" font-size="{13.5 if bold else 12.5}"{fam} font-weight="{700 if bold else 400}" fill="{t}">{esc(txt)}</text>')
+            y+=lh
+    def tw(s, fs): return sum((fs*0.98 if ord(ch)>0x1100 else fs*0.56) for ch in s)
+    for lx,ly,txt,col in labels:
+        ls=txt.split("\n"); fs=11.5; lh=14
+        w=max(tw(s,fs) for s in ls)+14; h=len(ls)*lh+6
+        o.append(f'<rect x="{lx-w/2:.1f}" y="{ly-h/2:.1f}" width="{w:.1f}" height="{h}" rx="{min(10,h/2)}" fill="#FFFFFF" stroke="{col}" stroke-width="1"/>')
+        y=ly-(len(ls)-1)*lh/2+4
+        for s in ls:
+            o.append(f'<text x="{lx:.1f}" y="{y:.1f}" text-anchor="middle" font-size="{fs}" font-weight="600" fill="{col}">{esc(s)}</text>'); y+=lh
+    if legend:
+        used={n.get("style","base") for n in nodes.values()} | ({"err"} if any(e.get("err") for e in edges) else set())
+        ly=H-16; items=[(k,v) for k,v in [("ui","화면 (JS)"),("store","저장소"),("err","실패 경로")] if k in used]
+        x=14
+        for st,name in items:
+            f,s,t=PAL[st]
+            o.append(f'<rect x="{x}" y="{ly-10}" width="16" height="12" rx="3" fill="{f}" stroke="{s}" stroke-width="1.3"/>')
+            o.append(f'<text x="{x+22}" y="{ly}" font-size="12" fill="#475569">{esc(name)}</text>')
+            x+=22+sum(12*0.98 if ord(ch)>0x1100 else 12*0.56 for ch in name)+24
+    o.append('</svg>')
+    return "\n".join(o)
+
+
+# ─────────────────────────────────────────────
+# 그림 5개 (06 · 2-1 의 1-1 ~ 1-5)
+# ─────────────────────────────────────────────
+def B(lane, row, title, *sub, style="base", **kw):
+    return dict(lane=lane, row=row, title=title, sub=list(sub), style=style, **kw)
+
+def E(a, b, label="", **kw):
+    return {"from": a, "to": b, "label": label, **kw}
+
+SCR1 = ["브라우저 · SCR-001", "Django DRF 웹 서버", "저장소"]
+SCR2 = ["브라우저 · SCR-002", "Django DRF 웹 서버", "저장소"]
+
+DIAGRAMS = {
+    "pipeline_1-1_signup.svg": dict(
+        lanes=SCR1,
+        nodes={
+            "js": B(0, 0, "③ 회원가입 클릭", "signup.js", "acc_signup()", style="ui", h=64),
+            "v":  B(1, 0, "AccSignupView", "AllowAny (토큰 필요 없음)"),
+            "s":  B(1, 1, "AccSignupSerializer", "아이디 중복 확인 · create_user()"),
+            "t":  B(2, 1, "acc_user", "INSERT 1줄 · 비밀번호 해시", style="store", shape="db"),
+            "w":  B(1, 2, "201 응답", "{id, username, message}"),
+            "e":  B(0, 1, "회원가입 실패: …", "알림 (아이디 중복 · 빈칸)", style="err"),
+            "r":  B(0, 2, "알림", "회원가입이 완료되었습니다", style="ui"),
+        },
+        edges=[
+            E("js", "v", "① POST\n/acc/api/signup/"),
+            E("v", "s"),
+            E("s", "t", "② 저장"),
+            E("s", "e", "400", err=True),
+            E("s", "w"),
+            E("w", "r", "③ 201"),
+        ],
+    ),
+    "pipeline_1-2_login.svg": dict(
+        lanes=["브라우저 · SCR-001", "Django DRF 웹 서버"],
+        nodes={
+            "js":  B(0, 0, "④ 로그인 클릭", "login.js", "acc_login() · Enter 도 같음", style="ui", h=64),
+            "v":   B(1, 0, "TokenObtainPairView", "Simple JWT · acc_user 확인"),
+            "tok": B(0, 1, "com_save_tokens()", "→ acc_check_login()", style="ui"),
+            "me":  B(1, 1, "AccMeView", "JWTAuthentication → request.user"),
+            "r":   B(0, 2, "acc_render_auth(true)", "auth:changed → ⑥ 장치 · ② 버튼", style="ui"),
+            "ref": B(0, 3, "com_refresh_access_token()", "api.js · access 만료(401) 때 1번", style="ui"),
+            "rv":  B(1, 3, "TokenRefreshView", "refresh → 새 access"),
+            "out": B(0, 4, "로그아웃 acc_logout()", "com_clear_tokens() · 서버 요청 없음", style="ui"),
+        },
+        edges=[
+            E("js", "v", "① POST /acc/api/token/", off=-8, ly=-22),
+            E("v", "js", "401 ID · PW 틀림", err=True, off=8, ly=22),
+            E("v", "tok", "② access · refresh", sa="b", sb="t", lx=-175),
+            E("tok", "me", "③ GET /acc/api/me/", off=-8, ly=-22),
+            E("me", "tok", "④ {id, username, is_staff}", off=8, ly=22),
+            E("tok", "r", "⑤"),
+            E("ref", "rv", "/acc/api/token/refresh/", off=-8, ly=-22),
+            E("rv", "ref", "새 access → 요청 다시 1번", off=8, ly=22),
+        ],
+        lane_w=[340, 340], box_w=[240, 240], lane_dx=[-30, 30], row_h=100,
+    ),
+    "pipeline_1-3_inference.svg": dict(
+        lanes=["브라우저 · SCR-001", "Django DRF 웹 서버", "FastAPI AI 서버 · 저장소"],
+        nodes={
+            "js": B(0, 0, "② AI 추론 클릭", "inference.js", "insp_run_inference()", style="ui", h=64),
+            "v":  B(1, 0, "InspInferenceView", "Serializer: 이미지 · 10MB · 장치"),
+            "s":  B(1, 1, "insp_run_inference()", "장치 켜짐 확인"),
+            "g":  B(1, 2, "aig_analyze_image()", "원본 그대로 전송 · 8초 제한"),
+            "p":  B(2, 2, "POST /predict", "YOLO11 final_best.pt"),
+            "j":  B(1, 3, "insp_judge_inference()", "불량 박스 1개 이상 = NG"),
+            "w":  B(1, 4, "insp_save_inference()", "한 트랜잭션 · 실패도 저장"),
+            "t":  B(2, 4, "DB 6개 테이블", "insp_ · dash_ · media/raw/", style="store", shape="db", h=64),
+            "e":  B(0, 2, "추론 실패: …", "409 · 503 (NG 와 구분)", style="err"),
+            "r":  B(0, 4, "결과 표시", "insp_render_inference_result()", "배지 · 신뢰도 · 검출 목록", style="ui", h=64),
+        },
+        edges=[
+            E("js", "v", "① POST\n/insp/api/inference/"),
+            E("v", "s"),
+            E("s", "g"),
+            E("g", "p", "② 이미지", off=-10, ly=-14),
+            E("p", "g", "③ 검출 JSON", off=10, ly=14),
+            E("g", "j"),
+            E("j", "w"),
+            E("w", "t", "④ 저장"),
+            E("w", "r", "⑤ 200\n판정 · 결과"),
+            E("s", "e", "장치 꺼짐 · 409", err=True, sa="l", sb="t"),
+            E("g", "e", "AI 실패 4가지\n503", err=True),
+        ],
+    ),
+    "pipeline_1-4_images.svg": dict(
+        lanes=SCR2,
+        nodes={
+            "js1": B(0, 0, "⑨ 조회 · ⑱ 페이지", "dash_search() · dash_go_page()", "→ dash_load_images()", style="ui", h=64),
+            "lv":  B(1, 0, "DashImageListView", "RecordQuery · Pagination 15건"),
+            "ls":  B(1, 1, "dash_list_images()", "최신순 · 본인 / 관리자 선택"),
+            "d1":  B(2, 1, "insp_inference_attempt", "· insp_inference_result", style="store", shape="db", h=64),
+            "r1":  B(0, 1, "⑪ 목록 · ⑱ 1 / N", "dash_render_pager()", style="ui"),
+            "js2": B(0, 2, "⑪ 줄 클릭", "dash_select_image()", "→ dash_load_image_detail()", style="ui", h=64),
+            "dv":  B(1, 2, "DashImageDetailView", "_dash_get_visible_image()"),
+            "ds":  B(1, 3, "dash_get_image_detail()", "dash_get_image_stats()"),
+            "d2":  B(2, 3, "insp_inference_result", "· insp_detection_box", style="store", shape="db", h=64),
+            "r2":  B(0, 3, "⑬ 상세 지표", "dash_render_image_detail()", style="ui"),
+            "fv":  B(1, 4, "DashImageFileView", "dash_get_image_file()"),
+            "d3":  B(2, 4, "dash_lakehouse_raw", "+ media/raw/ 원본", style="store", shape="db", h=64),
+            "r3":  B(0, 4, "⑫ 원본 + 박스", "dash_draw_image() · canvas", style="ui"),
+        },
+        edges=[
+            E("js1", "lv", "① GET\n/dash/api/images/"),
+            E("lv", "ls"),
+            E("ls", "d1", "읽기"),
+            E("ls", "r1", "② 200 목록"),
+            E("js2", "dv", "③ GET /images/<id>/", off=-8, ly=-22),
+            E("dv", "ds"),
+            E("ds", "d2", "읽기"),
+            E("ds", "r2", "④ 200 상세"),
+            E("r2", "fv", "⑤ GET …/file/ (blob)", sa="b", sb="t"),
+            E("fv", "d3", "파일"),
+            E("fv", "r3", "⑥ 이미지", off=10, ly=14),
+            E("dv", "js2", "남의 것 403 · 없음 404", err=True, off=8, ly=22),
+        ],
+        row_h=90,
+    ),
+    "pipeline_1-5_summary.svg": dict(
+        lanes=SCR2,
+        nodes={
+            "js1": B(0, 0, "화면 열기", "dash_init() → me", "관리자면 회원 목록", style="ui", h=64),
+            "uv":  B(1, 0, "AccUserListView", "IsAdminUser (일반 403)"),
+            "u":   B(2, 0, "acc_user", "읽기", style="store", shape="db"),
+            "r1":  B(0, 1, "⑩ 회원 선택", "dash_render_user_options()", style="ui"),
+            "js2": B(0, 2, "⑨ 조회", "dash_search()", "→ dash_load_summary()", style="ui", h=64),
+            "sv":  B(1, 2, "DashSummaryView", "DashRecordQuerySerializer"),
+            "ss":  B(1, 3, "dash_get_summary()", "마트 2개만 읽어 KPI 계산"),
+            "m":   B(2, 3, "dash_inspection_mart", "· dash_class_mart", style="store", shape="db", h=64),
+            "r2":  B(0, 3, "⑭ 카드 · ⑮ 일별 · ⑯ 클래스", "dash_render_summary_cards()", "· _daily() · _classes()", style="ui", h=64),
+        },
+        edges=[
+            E("js1", "uv", "① GET\n/acc/api/users/"),
+            E("uv", "u", "읽기"),
+            E("uv", "r1", "② 200 회원 목록"),
+            E("js2", "sv", "③ GET /dash/api/summary/", off=-8, ly=-22),
+            E("sv", "ss"),
+            E("ss", "m", "읽기"),
+            E("ss", "r2", "④ 200 KPI"),
+            E("sv", "js2", "날짜 400 · user=all 403", err=True, off=8, ly=22),
+        ],
+    ),
+}
+
+if __name__ == "__main__":
+    here = Path(__file__).parent
+    for name, d in DIAGRAMS.items():
+        d = dict(d)
+        d.setdefault("lane_w", [340, 300, 290][:len(d["lanes"])])
+        d.setdefault("box_w", [210, 220, 200][:len(d["lanes"])])
+        d.setdefault("lane_dx", [-50, 0, 28][:len(d["lanes"])])
+        (here / name).write_text(render(d.pop("lanes"), d.pop("nodes"), d.pop("edges"), **d), encoding="utf-8")
+        print("만듦:", name)

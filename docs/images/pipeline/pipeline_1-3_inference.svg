@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 478" width="950" height="478" font-family="Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E5484D"/></marker><filter id="s" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#0F172A" flood-opacity="0.10"/></filter></defs>
+<rect x="0" y="0" width="950" height="478" fill="#FFFFFF"/>
+<rect x="14" y="10" width="332" height="432" rx="10" fill="#F8F6FF" stroke="#E4DEFA"/>
+<text x="180.0" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#4C3FA0">브라우저 · SCR-001</text>
+<rect x="354" y="10" width="292" height="432" rx="10" fill="#F2F8FF" stroke="#D6E6FA"/>
+<text x="500.0" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#1F4E8C">Django DRF 웹 서버</text>
+<rect x="654" y="10" width="282" height="432" rx="10" fill="#FFF8F0" stroke="#F5E2CC"/>
+<text x="795.0" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5A1F">FastAPI AI 서버 · 저장소</text>
+<path d="M235.0,83.0 L390.0,83.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M500.0,112.0 L500.0,132.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M500.0,190.0 L500.0,210.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M610.0,229.0 L723.0,229.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M723.0,249.0 L610.0,249.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M500.0,268.0 L500.0,288.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M500.0,346.0 L500.0,366.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M610.0,395.0 L723.0,395.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M390.0,395.0 L235.0,395.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M390.0,161.0 L130.0,161.0 L130.0,210.0" fill="none" stroke="#E5484D" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#e)"/>
+<path d="M390.0,239.0 L235.0,239.0" fill="none" stroke="#E5484D" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#e)"/>
+<rect x="25.0" y="51.0" width="210" height="64" rx="8" fill="#EFEAFF" stroke="#8B7BE8" stroke-width="1.5" filter="url(#s)"/>
+<text x="130.0" y="71.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#33268A">② AI 추론 클릭</text>
+<text x="130.0" y="88.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#33268A">inference.js</text>
+<text x="130.0" y="105.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#33268A">insp_run_inference()</text>
+<rect x="390.0" y="54.0" width="220" height="58" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
+<text x="500.0" y="79.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">InspInferenceView</text>
+<text x="500.0" y="96.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">Serializer: 이미지 · 10MB · 장치</text>
+<rect x="390.0" y="132.0" width="220" height="58" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
+<text x="500.0" y="157.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">insp_run_inference()</text>
+<text x="500.0" y="174.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">장치 켜짐 확인</text>
+<rect x="390.0" y="210.0" width="220" height="58" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
+<text x="500.0" y="235.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">aig_analyze_image()</text>
+<text x="500.0" y="252.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">원본 그대로 전송 · 8초 제한</text>
+<rect x="723.0" y="210.0" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
+<text x="823.0" y="235.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">POST /predict</text>
+<text x="823.0" y="252.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">YOLO11 final_best.pt</text>
+<rect x="390.0" y="288.0" width="220" height="58" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
+<text x="500.0" y="313.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">insp_judge_inference()</text>
+<text x="500.0" y="330.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">불량 박스 1개 이상 = NG</text>
+<rect x="390.0" y="366.0" width="220" height="58" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
+<text x="500.0" y="391.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">insp_save_inference()</text>
+<text x="500.0" y="408.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">한 트랜잭션 · 실패도 저장</text>
+<path d="M723.0,370.0 A100.0,7 0 0 1 923.0,370.0 L923.0,420.0 A100.0,7 0 0 1 723.0,420.0 Z" fill="#ECFDF5" stroke="#2FA67F" stroke-width="1.5" filter="url(#s)"/>
+<path d="M723.0,370.0 A100.0,7 0 0 0 923.0,370.0" fill="none" stroke="#2FA67F" stroke-width="1.5"/>
+<text x="823.0" y="391.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#064E3B">DB 6개 테이블</text>
+<text x="823.0" y="408.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#064E3B">insp_ · dash_ · media/raw/</text>
+<rect x="25.0" y="210.0" width="210" height="58" rx="8" fill="#FFF5F5" stroke="#E5484D" stroke-width="1.5" filter="url(#s)"/>
+<text x="130.0" y="235.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#8B1C1C">추론 실패: …</text>
+<text x="130.0" y="252.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#8B1C1C">409 · 503 (NG 와 구분)</text>
+<rect x="25.0" y="363.0" width="210" height="64" rx="8" fill="#EFEAFF" stroke="#8B7BE8" stroke-width="1.5" filter="url(#s)"/>
+<text x="130.0" y="383.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#33268A">결과 표시</text>
+<text x="130.0" y="400.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#33268A">insp_render_inference_result()</text>
+<text x="130.0" y="417.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#33268A">배지 · 신뢰도 · 검출 목록</text>
+<rect x="241.1" y="66.0" width="142.8" height="34" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="312.5" y="80.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">① POST</text>
+<text x="312.5" y="94.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">/insp/api/inference/</text>
+<rect x="633.7" y="205.0" width="65.5" height="20" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="666.5" y="219.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">② 이미지</text>
+<rect x="623.3" y="253.0" width="86.4" height="20" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="666.5" y="267.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">③ 검출 JSON</text>
+<rect x="639.4" y="385.0" width="54.2" height="20" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="666.5" y="399.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">④ 저장</text>
+<rect x="273.3" y="378.0" width="78.4" height="34" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="312.5" y="392.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">⑤ 200</text>
+<text x="312.5" y="406.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">판정 · 결과</text>
+<rect x="207.9" y="151.0" width="104.2" height="20" rx="10" fill="#FFFFFF" stroke="#E5484D" stroke-width="1"/>
+<text x="260.0" y="165.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#E5484D">장치 꺼짐 · 409</text>
+<rect x="266.9" y="222.0" width="91.3" height="34" rx="10" fill="#FFFFFF" stroke="#E5484D" stroke-width="1"/>
+<text x="312.5" y="236.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#E5484D">AI 실패 4가지</text>
+<text x="312.5" y="250.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#E5484D">503</text>
+<rect x="14" y="452" width="16" height="12" rx="3" fill="#EFEAFF" stroke="#8B7BE8" stroke-width="1.3"/>
+<text x="36" y="462" font-size="12" fill="#475569">화면 (JS)</text>
+<rect x="117.12" y="452" width="16" height="12" rx="3" fill="#ECFDF5" stroke="#2FA67F" stroke-width="1.3"/>
+<text x="139.12" y="462" font-size="12" fill="#475569">저장소</text>
+<rect x="198.4" y="452" width="16" height="12" rx="3" fill="#FFF5F5" stroke="#E5484D" stroke-width="1.3"/>
+<text x="220.4" y="462" font-size="12" fill="#475569">실패 경로</text>
+</svg>
