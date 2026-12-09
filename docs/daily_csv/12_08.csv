@@ -1,6 +1,14 @@
 날짜,작성자,구분,항목,세부내용,상태,관련
 2026-12-08,최용훈,Docs,시스템 아키텍처 그림 수정,화면 · API 는 JWT · /admin/ 은 세션으로 구분 · FastAPI 를 별도 상자로 (버튼에 가려지던 문제) · DB · media/raw 를 저장소로 묶음 · 그림 아래 설명 3줄,완료,646144f · README 4장
 2026-12-08,최용훈,Docs,작업 기록 daily_csv,커밋 기록을 바탕으로 12-02 ~ 12-08 날짜별 작업 CSV 작성,완료,docs/daily_csv
+2026-12-08,최용훈,Done,시험용 AI 서버 정리 · 폴더 이름 변경,예전에 시험으로 만든 AI 서버 삭제 · kimchi/ → AI/ (학습 코드 · 보고서) · 모델 파일 · 데이터는 .gitignore 로 Git 제외,완료,32c54c1
+2026-12-08,최용훈,Docs,AI 서빙 설계 v1.8,OK / NG 판정을 FastAPI → DRF 로 · FastAPI 내부 API 재정의 (검출 결과만 · class_id 추가) · AI 서버 실패 4가지 · 시간 제한 8초 · 공통개발규약 8장 AI 서빙 규칙,완료,7375af1 · d9fd129 · v1.8
+2026-12-08,최용훈,Done,AI 서빙 STEP 01 기존 모델 확인,학습 환경 (Python 3.10 · PyTorch cu130 · Ultralytics 8.4.175) · 모델 지문 029c0e92e594 · 기존 추론 코드로 테스트 이미지 2장 기준값 확인,완료,06 17장 AI1 · AI2
+2026-12-08,최용훈,Done,AI 서빙 STEP 02 FastAPI 시작,ai-server/ uv 환경 (Python 3.10 · torch cu130) · main.py 시작 때 모델 로딩 · 미리 추론 · /health (모델 없으면 503) · requirements.txt (uv export),완료,6b20426 · 26987fa
+2026-12-08,최용훈,Done,VS Code 작업 공간,a_z.code-workspace 멀티 루트 (DRF · AI · ai-server 폴더별 가상환경),완료,9a05811
+2026-12-08,최용훈,Docs,STEP 01 · 02 검증 기록,06 17장 · 저장소 README 실행 방법 · ai-server README,완료,1ceed0b
+2026-12-08,최용훈,Done,AI 서빙 STEP 03 /predict,이미지 1장 → 검출 결과 (class_id · label · confidence · bbox) · 400 · 413 · 422 · 500 · 503 · 추론은 한 번에 하나씩 · Swagger · curl 결과가 STEP 01 기준값과 같음,완료,8b99b11 · AI2 · AI3
+2026-12-08,최용훈,Docs,STEP 03 검증 기록 · 문서 정리,검증 번호를 AI1 ~ AI6 로 (11장 S1 ~ S10 과 겹침 방지) · 코드구조 3장 AI 서버 · 04 상태 표시 정리,완료,34fc20c · 114906d · 3fb864f
 2026-12-08,최용훈,Todo,시간 제한 맞추기,브라우저 axios 10초(api.js) vs Django → AI 서버 30초(AI_SERVER_TIMEOUT) → 10~30초 걸리면 화면은 실패 · 서버는 성공 저장 가능,예정,도커 직전 리팩토링
 2026-12-08,최용훈,Todo,CSRF 흔적 정리,api.js X-CSRFToken 첨부 · views ensure_csrf_cookie (JWT 전 방식),예정,도커 직전 리팩토링
 2026-12-08,최용훈,Todo,옛 주석 정리,코드 주석의 옛 문서 번호(15 공통개발규약 · 02 화면설계서 · 05 KPI · 13 API명세서) · api.js 저장 방식 설명 · ai_gateway 옛 더미 함수 설명,예정,도커 직전 리팩토링
