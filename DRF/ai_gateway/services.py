@@ -1,14 +1,18 @@
-from io import BytesIO
-
 import requests
 from django.conf import settings
 from PIL import Image
 
+# AI 서버 실패 이유 (검사 기록 error_message 에 그대로 저장 · 04 · 2_업무API 6-3)
+CONNECTION_ERROR_MESSAGE = "AI 서버에 연결할 수 없습니다."
+TIMEOUT_MESSAGE = "AI 서버 응답 시간이 초과되었습니다."
+BAD_STATUS_MESSAGE = "AI 서버가 오류를 응답했습니다. (코드 {code})"
+BAD_RESPONSE_MESSAGE = "AI 서버 응답 형식이 올바르지 않습니다."
+
 
 class AIServerError(Exception):
     """
-    AI 서버(FastAPI) 호출 실패
-    - 서버가 꺼져 있음, 시간 초과, 서버 내부 에러 등
+    AI 서버(FastAPI) 호출 실패 — 연결 실패 · 시간 초과 · 오류 응답 · 잘못된 응답
+    - str(error) 가 위의 실패 이유 문장 (검사 기록에 저장)
     """
 
 
@@ -25,47 +29,59 @@ def load_image(image_file):
     return image.convert("RGB")
 
 
-def analyze_image(image):
+def analyze_image(image_file):
     """
-    [AI 분석] FastAPI 서버(AI/)에 이미지를 보내고 결과를 받음
+    [AI 분석] FastAPI 서버(ai-server/)에 이미지를 보내고 검출 결과를 받음 (04 · 2_업무API 6-2)
 
-    입력 : Pillow 이미지
+    입력 : 업로드된 이미지 파일 (원본 그대로 보냄 · 다시 압축하지 않음 → FastAPI 단독 결과와 같음)
     출력 :
     {
-        "is_defect": bool,
-        "detections": [{"label": str, "confidence": float, "bbox": [x1, y1, x2, y2]}],
-        "confidence": float,
+        "detections": [{"class_id": int, "label": str, "confidence": float, "bbox": [x1, y1, x2, y2]}],
         "model_name": str,
         "inference_ms": float,
     }
-
-    - 2번의 더미 함수와 입력 · 출력 모양이 같기 때문에 view 는 거의 바꾸지 않습니다.
+    - OK / NG 판정은 하지 않음 → inspections.services.judge() 가 함
+    - 실패하면 AIServerError (실패 이유 4가지를 나눠서)
     - 라이브 이벤트(이미지 들어오면 → 저장 → 분석)에서도 이 함수를 그대로 호출합니다.
     """
 
-    # 1️⃣ Pillow 이미지 → JPEG 바이트 (메모리에서만, 파일 저장 없음)
-    buffer = BytesIO()
-    image.save(buffer, format="JPEG", quality=95)
-    buffer.seek(0)
+    # 1️⃣ 원본 파일을 처음 위치로 (load_image 가 한 번 읽었기 때문)
+    image_file.seek(0)
+    content_type = getattr(image_file, "content_type", None) or "application/octet-stream"
 
-    # 2️⃣ FastAPI 서버로 전송
+    # 2️⃣ FastAPI 서버로 전송 (시간 제한 settings.AI_SERVER_TIMEOUT)
     try:
         response = requests.post(
             f"{settings.AI_SERVER_URL}/predict",
-            files={"image": ("image.jpg", buffer, "image/jpeg")},
+            files={"image": (image_file.name, image_file, content_type)},
             timeout=settings.AI_SERVER_TIMEOUT,
         )
-        response.raise_for_status()
+    except requests.Timeout as error:
+        raise AIServerError(TIMEOUT_MESSAGE) from error
     except requests.RequestException as error:
-        raise AIServerError(str(error)) from error
+        raise AIServerError(CONNECTION_ERROR_MESSAGE) from error
 
-    data = response.json()
+    if response.status_code != 200:
+        raise AIServerError(BAD_STATUS_MESSAGE.format(code=response.status_code))
 
-    # 3️⃣ 필요한 값만 꺼내서 반환 (파일 이름 · 크기는 DRF 가 원본 기준으로 채움)
-    return {
-        "is_defect": data["is_defect"],
-        "detections": data["detections"],
-        "confidence": data["confidence"],
-        "model_name": data["model_name"],
-        "inference_ms": data["inference_ms"],
-    }
+    # 3️⃣ 응답 모양 검사 → 필요한 값만 꺼내서 반환 (파일 이름 · 크기는 DRF 가 원본 기준으로 채움)
+    try:
+        data = response.json()
+        detections = []
+        for d in data["detections"]:
+            bbox = [float(v) for v in d["bbox"]]
+            if len(bbox) != 4:
+                raise ValueError("bbox 는 4개 값")
+            detections.append({
+                "class_id": int(d["class_id"]),
+                "label": str(d["label"]),
+                "confidence": float(d["confidence"]),
+                "bbox": bbox,
+            })
+        return {
+            "detections": detections,
+            "model_name": str(data["model_name"]),
+            "inference_ms": float(data["inference_ms"]),
+        }
+    except (ValueError, KeyError, TypeError) as error:
+        raise AIServerError(BAD_RESPONSE_MESSAGE) from error
