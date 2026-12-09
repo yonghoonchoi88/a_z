@@ -1,8 +1,8 @@
 from django.conf import settings
 from django.db import transaction
 
-from ai_gateway.services import BAD_RESPONSE_MESSAGE, AIServerError, analyze_image, load_image   # AI 서버 호출은 통로(ai_gateway)에 맡김
-from dashboard.services import build_class_mart, build_mart, save_raw
+from ai_gateway.services import BAD_RESPONSE_MESSAGE, AigServerError, aig_analyze_image, aig_load_image   # AI 서버 호출은 통로(ai_gateway)에 맡김
+from dashboard.services import dash_build_class_mart, dash_build_mart, dash_save_raw
 
 from .models import InspAIModel, InspDetectionBox, InspInferenceAttempt, InspInferenceResult
 
@@ -11,7 +11,7 @@ from .models import InspAIModel, InspDetectionBox, InspInferenceAttempt, InspInf
 DEVICE_OFF_MESSAGE = "{name} 장치가 꺼져 있습니다."
 
 
-def judge(detections):
+def insp_judge_inference(detections):
     """
     [OK / NG 판정] 01 기능정의서 4-1 — FastAPI 가 아니라 DRF 가 판정
     - 불량 클래스(NOT_DEFECT_CLASSES 에 없는 클래스) 박스가 1개 이상이면 NG
@@ -24,7 +24,7 @@ def judge(detections):
     }
 
 
-def run_inspection(*, user, device, image_file, requested_at):
+def insp_run_inference(*, user, device, image_file, requested_at):
     """
     [검사 1회 실행] 장치 확인 → AI 추론 → 판정 → 기록 저장
     (HTTP 를 모르는 검사 흐름 · 나중에 컨베이어 카메라도 이 함수를 그대로 사용)
@@ -37,28 +37,28 @@ def run_inspection(*, user, device, image_file, requested_at):
 
     # 1️⃣ 장치가 꺼져 있으면 AI 를 부르지 않고 실패로 기록
     if not device.is_device_on:
-        attempt = save_inspection(
+        attempt = insp_save_inference(
             user=user, device=device, image_file=image_file, requested_at=requested_at,
             error_message=DEVICE_OFF_MESSAGE.format(name=device.name),
         )
         return attempt, None, None
 
     # 2️⃣ 이미지 읽기 → AI 분석 (ai_gateway → FastAPI)
-    image = load_image(image_file)
+    image = aig_load_image(image_file)
     try:
-        ai_result = analyze_image(image_file)   # 원본 그대로 전송 (image 는 가로 · 세로 크기용)
+        ai_result = aig_analyze_image(image_file)   # 원본 그대로 전송 (image 는 가로 · 세로 크기용)
         if not InspAIModel.objects.filter(model_key=ai_result["model_name"]).exists():
-            raise AIServerError(BAD_RESPONSE_MESSAGE)   # 등록되지 않은 모델 이름 = 잘못된 응답
-    except AIServerError as error:
-        attempt = save_inspection(
+            raise AigServerError(BAD_RESPONSE_MESSAGE)   # 등록되지 않은 모델 이름 = 잘못된 응답
+    except AigServerError as error:
+        attempt = insp_save_inference(
             user=user, device=device, image_file=image_file, requested_at=requested_at,
             error_message=str(error),
         )
         return attempt, None, None
 
     # 3️⃣ 판정 (DRF 업무 규칙) → 결과까지 저장
-    ai_result = {**ai_result, **judge(ai_result["detections"])}
-    attempt = save_inspection(
+    ai_result = {**ai_result, **insp_judge_inference(ai_result["detections"])}
+    attempt = insp_save_inference(
         user=user, device=device, image_file=image_file, requested_at=requested_at,
         ai_result=ai_result,
     )
@@ -66,7 +66,7 @@ def run_inspection(*, user, device, image_file, requested_at):
 
 
 @transaction.atomic
-def save_inspection(*, user, device, image_file, requested_at, ai_result=None, error_message=None) -> InspInferenceAttempt:
+def insp_save_inference(*, user, device, image_file, requested_at, ai_result=None, error_message=None) -> InspInferenceAttempt:
     """
     [검사 기록 저장] 검사 요청 1회 → 추론 시도 · 원본 · 결과 · 박스 · 검사 마트 · 클래스별 마트
 
@@ -93,7 +93,7 @@ def save_inspection(*, user, device, image_file, requested_at, ai_result=None, e
     )
 
     # 2️⃣ 원본 (실패해도 저장)
-    save_raw(attempt, image_file)
+    dash_save_raw(attempt, image_file)
 
     # 3️⃣ 결과 · 박스 (성공했을 때만)
     if ai_result:
@@ -114,7 +114,7 @@ def save_inspection(*, user, device, image_file, requested_at, ai_result=None, e
         ])
 
     # 4️⃣ 마트 2개
-    build_mart(attempt)
-    build_class_mart(attempt)
+    dash_build_mart(attempt)
+    dash_build_class_mart(attempt)
 
     return attempt

@@ -10,7 +10,7 @@ MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 DEFAULT_DEVICE_CODE = "web-upload"
 
 
-class InferenceRequestSerializer(serializers.Serializer):
+class InspInferenceRequestSerializer(serializers.Serializer):
     """
     AI 추론 요청 형식
 
@@ -43,7 +43,7 @@ class InferenceRequestSerializer(serializers.Serializer):
         return device
 
 
-class DeviceSerializer(serializers.ModelSerializer):
+class InspDeviceSerializer(serializers.ModelSerializer):
     """
     장치 목록 · 상태 (화면의 장치 선택 드롭다운 · 켜짐/꺼짐 체크박스)
     - can_turn_off : 끌 수 있는 장치인지 (화면이 체크박스를 켤지 판단, 모델 규칙을 그대로 전달)

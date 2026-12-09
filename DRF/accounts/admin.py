@@ -14,32 +14,32 @@ from inspections.models import InspAIModel, InspDetectionBox, InspDevice, InspIn
 from .models import User
 
 
-def is_manager(request) -> bool:
+def acc_is_manager(request) -> bool:
     """관리자(is_staff) 인가"""
     return request.user.is_active and request.user.is_staff
 
 
 # ---------- 권한 틀 2개 ----------
-class StaffAdmin(admin.ModelAdmin):
+class AccStaffAdmin(admin.ModelAdmin):
     """[편집 가능] 관리자(is_staff)면 보기 · 추가 · 수정 · 삭제"""
 
     def has_module_permission(self, request):
-        return is_manager(request)
+        return acc_is_manager(request)
 
     def has_view_permission(self, request, obj=None):
-        return is_manager(request)
+        return acc_is_manager(request)
 
     def has_add_permission(self, request):
-        return is_manager(request)
+        return acc_is_manager(request)
 
     def has_change_permission(self, request, obj=None):
-        return is_manager(request)
+        return acc_is_manager(request)
 
     def has_delete_permission(self, request, obj=None):
-        return is_manager(request)
+        return acc_is_manager(request)
 
 
-class ReadOnlyAdmin(StaffAdmin):
+class AccReadOnlyAdmin(AccStaffAdmin):
     """
     [보기 전용] 프로그램이 만든 기록(추론 시도 · 결과 · 원본 · 마트)은 관리자도 보기만
     - 손으로 고치거나 지우면 원본 ↔ 마트 값이 어긋나 검증(V1 ~ V10)이 깨짐
@@ -57,7 +57,7 @@ class ReadOnlyAdmin(StaffAdmin):
 
 # ---------- 회원: 관리자 · 일반 사용자 구분 ----------
 @admin.register(User)
-class AccountUserAdmin(StaffAdmin, UserAdmin):
+class AccUserAdmin(AccStaffAdmin, UserAdmin):
     """
     회원 관리 — 관리자(is_staff)
     - 회원 상세 화면 [권한] 칸: "스태프 상태"(is_staff) 체크 = 관리자, 해제 = 일반 사용자
@@ -75,30 +75,30 @@ class AccountUserAdmin(StaffAdmin, UserAdmin):
 
 # ---------- inspections: 기준 정보 (편집 가능) ----------
 @admin.register(InspDevice)
-class DeviceAdmin(StaffAdmin):
+class AccDeviceAdmin(AccStaffAdmin):
     list_display = ("id", "code", "name", "type", "is_device_on", "created_at")
     list_editable = ("is_device_on",)   # 목록에서 바로 켜고 끄기
 
 
 @admin.register(InspAIModel)
-class AIModelAdmin(StaffAdmin):
+class AccAIModelAdmin(AccStaffAdmin):
     list_display = ("id", "model_key", "name", "created_at")
 
 
 # ---------- inspections: 검사 기록 (보기 전용) ----------
 @admin.register(InspInferenceAttempt)
-class InferenceAttemptAdmin(ReadOnlyAdmin):
+class AccInferenceAttemptAdmin(AccReadOnlyAdmin):
     list_display = ("id", "user", "device", "is_device_on", "ai_model", "file_name", "status", "requested_at")
     list_filter = ("status", "is_device_on", "device", "ai_model")
 
 
-class DetectionBoxInline(admin.TabularInline):
+class AccDetectionBoxInline(admin.TabularInline):
     """결과 화면 안의 박스 표도 보기만"""
     model = InspDetectionBox
     extra = 0
 
     def has_view_permission(self, request, obj=None):
-        return is_manager(request)
+        return acc_is_manager(request)
 
     def has_add_permission(self, request, obj=None):
         return False
@@ -111,20 +111,20 @@ class DetectionBoxInline(admin.TabularInline):
 
 
 @admin.register(InspInferenceResult)
-class InferenceResultAdmin(ReadOnlyAdmin):
+class AccInferenceResultAdmin(AccReadOnlyAdmin):
     list_display = ("id", "attempt", "decision", "confidence", "box_count", "inference_ms")
     list_filter = ("decision",)
-    inlines = [DetectionBoxInline]
+    inlines = [AccDetectionBoxInline]
 
 
 # ---------- dashboard: 원본 · 마트 (보기 전용) ----------
 @admin.register(DashLakehouseRaw)
-class LakehouseRawAdmin(ReadOnlyAdmin):
+class AccLakehouseRawAdmin(AccReadOnlyAdmin):
     list_display = ("id", "attempt", "object_uri", "file_sha256")
 
 
 @admin.register(DashInspectionMart)
-class InspectionMartAdmin(ReadOnlyAdmin):
+class AccInspectionMartAdmin(AccReadOnlyAdmin):
     list_display = (
         "id", "attempt", "requested_at", "username", "device_code", "is_device_on",
         "model_key", "status", "decision", "box_count",
@@ -133,7 +133,7 @@ class InspectionMartAdmin(ReadOnlyAdmin):
 
 
 @admin.register(DashClassMart)
-class ClassMartAdmin(ReadOnlyAdmin):
+class AccClassMartAdmin(AccReadOnlyAdmin):
     list_display = (
         "id", "attempt", "requested_at", "username", "label",
         "box_count", "max_confidence", "min_confidence", "avg_confidence",

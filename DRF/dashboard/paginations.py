@@ -2,7 +2,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
 
-class ImagePageNumberPagination(PageNumberPagination):
+class DashImagePagination(PageNumberPagination):
     """
     [이미지 목록 페이지 나누기] SCR-002 ⑱ · 13 API명세서 5-1
     ?page=2&page_size=15 (page_size 는 없으면 15, 최대 50)

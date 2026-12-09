@@ -5,14 +5,14 @@ from rest_framework.exceptions import PermissionDenied
 
 from inspections.models import InspDetectionBox, InspInferenceAttempt, InspInferenceResult
 
-from .services import image_stats
+from .services import dash_get_image_stats
 
 User = get_user_model()
 
 OTHER_USER_MESSAGE = "다른 회원의 기록은 볼 수 없습니다."
 
 
-class RecordQuerySerializer(serializers.Serializer):
+class DashRecordQuerySerializer(serializers.Serializer):
     """
     [조회 조건] 이미지 목록 · 기간 분석 공통 (?from=&to=&user=)
 
@@ -77,7 +77,7 @@ class RecordQuerySerializer(serializers.Serializer):
         return user
 
 
-class ImageListSerializer(serializers.ModelSerializer):
+class DashImageListSerializer(serializers.ModelSerializer):
     """
     [이미지 목록 1줄] 추론 시도 + 추론 결과 (실패한 검사는 결과 쪽이 null)
     """
@@ -97,7 +97,7 @@ class ImageListSerializer(serializers.ModelSerializer):
 
 
 
-class BoxSerializer(serializers.ModelSerializer):
+class DashImageBoxSerializer(serializers.ModelSerializer):
     """
     [박스 1개] 화면이 원본 이미지 위에 그릴 위치 (원본 픽셀 기준)
     """
@@ -107,7 +107,7 @@ class BoxSerializer(serializers.ModelSerializer):
         fields = ["label", "confidence", "x1", "y1", "x2", "y2"]
 
 
-class ResultDetailSerializer(serializers.ModelSerializer):
+class DashImageResultSerializer(serializers.ModelSerializer):
     """
     [이미지 1장 결과] 판정 · 박스 · 이미지 지표 (05 KPI 4장)
     """
@@ -115,7 +115,7 @@ class ResultDetailSerializer(serializers.ModelSerializer):
     max_confidence = serializers.FloatField(source="confidence", read_only=True)   # 박스 0개면 null
     min_confidence = serializers.SerializerMethodField()
     avg_confidence = serializers.SerializerMethodField()
-    boxes = BoxSerializer(many=True, read_only=True)
+    boxes = DashImageBoxSerializer(many=True, read_only=True)
     classes = serializers.SerializerMethodField()
 
     class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
@@ -126,7 +126,7 @@ class ResultDetailSerializer(serializers.ModelSerializer):
         ]
 
     def to_representation(self, instance):
-        self._stats = image_stats(instance)   # 최저 · 평균 · 클래스별을 한 번만 계산
+        self._stats = dash_get_image_stats(instance)   # 최저 · 평균 · 클래스별을 한 번만 계산
         return super().to_representation(instance)
 
     def get_min_confidence(self, obj):
@@ -139,7 +139,7 @@ class ResultDetailSerializer(serializers.ModelSerializer):
         return self._stats["classes"]
 
 
-class ImageDetailSerializer(serializers.ModelSerializer):
+class DashImageDetailSerializer(serializers.ModelSerializer):
     """
     [이미지 1장 상세] 추론 시도 + 결과 (실패한 검사는 result 가 null)
     """
@@ -149,7 +149,7 @@ class ImageDetailSerializer(serializers.ModelSerializer):
     file_url = serializers.SerializerMethodField()
     device_code = serializers.CharField(source="device.code", read_only=True)
     model_key = serializers.CharField(source="ai_model.model_key", read_only=True)
-    result = ResultDetailSerializer(read_only=True)   # 결과 없으면 null
+    result = DashImageResultSerializer(read_only=True)   # 결과 없으면 null
 
     class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
         model = InspInferenceAttempt

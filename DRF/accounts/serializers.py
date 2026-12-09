@@ -5,7 +5,7 @@ from rest_framework import serializers
 User = get_user_model()
 
 
-class SignupSerializer(serializers.Serializer):
+class AccSignupSerializer(serializers.Serializer):
     """
     회원가입용 Serializer
 

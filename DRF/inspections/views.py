@@ -8,12 +8,12 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import InspDevice
-from .serializers import DeviceSerializer, InferenceRequestSerializer
-from .services import run_inspection
+from .serializers import InspDeviceSerializer, InspInferenceRequestSerializer
+from .services import insp_run_inference
 
 
 @ensure_csrf_cookie
-def main_page(request):
+def insp_main_page(request):
     """
     [메인 화면] = 검사 화면 (피그마 Desktop - 1)
     GET /
@@ -24,7 +24,7 @@ def main_page(request):
     return render(request, "inspections/main.html")
 
 
-class InferenceView(APIView):
+class InspInferenceView(APIView):
     """
     [AI 추론] 피그마 ②
     POST /inspections/api/inference/
@@ -33,7 +33,7 @@ class InferenceView(APIView):
     - image       : ⑤ 파일 불러오기로 선택한 이미지
     - device_code : 화면에서 고른 장치 (없으면 web-upload)
     - view 는 "요청 검사 → 검사 실행 → 결과를 HTTP 응답으로" 만 담당
-      검사 흐름(장치 확인 · AI 추론 · 기록 저장)은 services.run_inspection 이 담당
+      검사 흐름(장치 확인 · AI 추론 · 기록 저장)은 services.insp_run_inference 이 담당
     """
 
     permission_classes = [IsAuthenticated]
@@ -43,14 +43,14 @@ class InferenceView(APIView):
         requested_at = timezone.now()   # 요청을 받은 순간 (AI 응답 시각이 아님)
 
         # 1️⃣ 요청 검사 (이미지 · 장치) → 잘못된 요청은 검사가 아니므로 저장하지 않음 (400)
-        serializer = InferenceRequestSerializer(data=request.data)
+        serializer = InspInferenceRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         image_file = serializer.validated_data["image"]
         device = serializer.validated_data["device_code"]   # validate_device_code 가 InspDevice 객체로 바꿔 둠
 
         # 2️⃣ 검사 실행 (실패해도 기록은 저장됨)
-        attempt, result, image_size = run_inspection(
+        attempt, result, image_size = insp_run_inference(
             user=request.user, device=device, image_file=image_file, requested_at=requested_at,
         )
 
@@ -86,7 +86,7 @@ class InferenceView(APIView):
         )
 
 
-class DeviceListView(APIView):
+class InspDeviceListView(APIView):
     """
     [장치 목록] 화면의 장치 선택 드롭다운
     GET /inspections/api/devices/
@@ -98,10 +98,10 @@ class DeviceListView(APIView):
 
     def get(self, request):
         devices = InspDevice.objects.order_by("id")
-        return Response(DeviceSerializer(devices, many=True).data)
+        return Response(InspDeviceSerializer(devices, many=True).data)
 
 
-class DeviceStateView(APIView):
+class InspDeviceStateView(APIView):
     """
     [장치 켜기 / 끄기] 화면의 체크박스
     PATCH /inspections/api/devices/<code>/
@@ -116,7 +116,7 @@ class DeviceStateView(APIView):
     def patch(self, request, code):
         device = get_object_or_404(InspDevice, code=code)
 
-        serializer = DeviceSerializer(device, data=request.data, partial=True)
+        serializer = InspDeviceSerializer(device, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
 

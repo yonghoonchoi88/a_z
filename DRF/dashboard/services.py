@@ -14,7 +14,7 @@ from inspections.models import InspDetectionBox, InspInferenceAttempt, InspInfer
 from .models import DashClassMart, DashInspectionMart, DashLakehouseRaw
 
 
-def save_raw(attempt: InspInferenceAttempt, image_file) -> DashLakehouseRaw:
+def dash_save_raw(attempt: InspInferenceAttempt, image_file) -> DashLakehouseRaw:
     """
     [원본 저장 · Bronze] 업로드 이미지 1장 → 파일 1개 + 원본 1줄
 
@@ -46,7 +46,7 @@ def save_raw(attempt: InspInferenceAttempt, image_file) -> DashLakehouseRaw:
     )
 
 
-def _label_stats(attempt: InspInferenceAttempt) -> list[dict]:
+def _dash_label_stats(attempt: InspInferenceAttempt) -> list[dict]:
     """
     상세 결과(박스)를 클래스별로 묶은 통계
     → [{"label", "box_count", "max_confidence", "min_confidence", "avg_confidence"}, ...]
@@ -68,7 +68,7 @@ def _label_stats(attempt: InspInferenceAttempt) -> list[dict]:
     )
 
 
-def build_mart(attempt: InspInferenceAttempt) -> DashInspectionMart:
+def dash_build_mart(attempt: InspInferenceAttempt) -> DashInspectionMart:
     """
     [마트 만들기] 추론 시도 1건 → 검사 마트 1줄
 
@@ -108,7 +108,7 @@ def build_mart(attempt: InspInferenceAttempt) -> DashInspectionMart:
     return mart
 
 
-def build_class_mart(attempt: InspInferenceAttempt) -> list[DashClassMart]:
+def dash_build_class_mart(attempt: InspInferenceAttempt) -> list[DashClassMart]:
     """
     [클래스별 마트 만들기] 추론 시도 1건 → 클래스 종류 수만큼 N줄
 
@@ -124,7 +124,7 @@ def build_class_mart(attempt: InspInferenceAttempt) -> list[DashClassMart]:
             username=attempt.user.username,
             **stat,     # label, box_count, max/min/avg_confidence
         )
-        for stat in _label_stats(attempt)
+        for stat in _dash_label_stats(attempt)
     ]
     return DashClassMart.objects.bulk_create(rows)
 
@@ -133,7 +133,7 @@ def build_class_mart(attempt: InspInferenceAttempt) -> list[DashClassMart]:
 # ─────────────────────────────────────────────
 # 조회 (이미지 목록 · 상세 · 기간 분석)
 # ─────────────────────────────────────────────
-def period_range(date_from, date_to):
+def dash_period_range(date_from, date_to):
     """
     한국시간 날짜 → 실제 비교할 시각 범위 [시작, 끝)
     - from 2026-12-04 → 2026-12-04 00:00 부터
@@ -145,7 +145,7 @@ def period_range(date_from, date_to):
     return start, end
 
 
-def list_attempts(*, user, date_from, date_to):
+def dash_list_images(*, user, date_from, date_to):
     """
     [이미지 목록] 추론 시도 (실패 포함, 최신순)
     - user 가 None 이면 전체 회원
@@ -155,7 +155,7 @@ def list_attempts(*, user, date_from, date_to):
     if user is not None:
         attempts = attempts.filter(user=user)
 
-    start, end = period_range(date_from, date_to)
+    start, end = dash_period_range(date_from, date_to)
     if start:
         attempts = attempts.filter(requested_at__gte=start)
     if end:
@@ -165,7 +165,7 @@ def list_attempts(*, user, date_from, date_to):
 
 
 
-def get_attempt_detail(attempt_id):
+def dash_get_image_detail(attempt_id):
     """
     [이미지 1장] 추론 시도 + 회원 · 장치 · 모델 · 결과 · 박스 · 원본을 한 번에 (없으면 None)
     """
@@ -178,11 +178,11 @@ def get_attempt_detail(attempt_id):
     )
 
 
-def _round4(value):
+def _dash_round4(value):
     return None if value is None else round(value, 4)
 
 
-def image_stats(result: InspInferenceResult) -> dict:
+def dash_get_image_stats(result: InspInferenceResult) -> dict:
     """
     [이미지 1장 지표] 05 KPI 4장 · 검사 마트 · 클래스별 마트와 같은 계산
     → {"min_confidence", "avg_confidence", "classes": [{label, box_count, avg/max/min_confidence}, ...]}
@@ -193,20 +193,20 @@ def image_stats(result: InspInferenceResult) -> dict:
         {
             "label": row["label"],
             "box_count": row["box_count"],
-            "avg_confidence": _round4(row["avg_confidence"]),
-            "max_confidence": _round4(row["max_confidence"]),
-            "min_confidence": _round4(row["min_confidence"]),
+            "avg_confidence": _dash_round4(row["avg_confidence"]),
+            "max_confidence": _dash_round4(row["max_confidence"]),
+            "min_confidence": _dash_round4(row["min_confidence"]),
         }
-        for row in _label_stats(result.attempt)
+        for row in _dash_label_stats(result.attempt)
     ]
     return {
-        "min_confidence": _round4(stats["min"]),
-        "avg_confidence": _round4(stats["avg"]),
+        "min_confidence": _dash_round4(stats["min"]),
+        "avg_confidence": _dash_round4(stats["avg"]),
         "classes": classes,
     }
 
 
-def raw_file(attempt: InspInferenceAttempt):
+def dash_get_image_file(attempt: InspInferenceAttempt):
     """
     [원본 이미지 파일] → (파일 경로, Content-Type) · 원본 기록이나 파일이 없으면 (None, None)
     - media/ 폴더 밖을 가리키면 열지 않음
@@ -231,17 +231,17 @@ def raw_file(attempt: InspInferenceAttempt):
 # ─────────────────────────────────────────────
 # 기간 분석 (Gold : 마트 2개를 조회할 때 집계 · 05 KPI 1 · 2장)
 # ─────────────────────────────────────────────
-def _rate(part, whole):
+def _dash_rate(part, whole):
     """비율 % (소수 둘째 자리) · 분모가 0 이면 None (화면은 N/A)"""
     return round(part / whole * 100, 2) if whole else None
 
 
-def _in_period(queryset, *, user, date_from, date_to):
+def _dash_in_period(queryset, *, user, date_from, date_to):
     """마트를 회원 · 기간으로 거르기 (마트에는 회원 번호 대신 username 이 있음)"""
     if user is not None:
         queryset = queryset.filter(username=user.username)
 
-    start, end = period_range(date_from, date_to)
+    start, end = dash_period_range(date_from, date_to)
     if start:
         queryset = queryset.filter(requested_at__gte=start)
     if end:
@@ -249,13 +249,13 @@ def _in_period(queryset, *, user, date_from, date_to):
     return queryset
 
 
-def summarize(*, user, date_from, date_to) -> dict:
+def dash_get_summary(*, user, date_from, date_to) -> dict:
     """
     [기간 분석] F-13 · F-14 · F-15 → 13 API명세서 5-4 응답 그대로
     - 검사 단위 = 검사 마트, 클래스 단위 = 클래스별 마트 (운영 테이블은 읽지 않음)
     - 확신도 평균은 박스 수로 가중 (평균끼리 다시 평균내지 않음)
     """
-    marts = _in_period(DashInspectionMart.objects.all(), user=user, date_from=date_from, date_to=date_to)
+    marts = _dash_in_period(DashInspectionMart.objects.all(), user=user, date_from=date_from, date_to=date_to)
     weighted = Sum(F("avg_confidence") * F("box_count"), output_field=FloatField())   # Σ(평균 × 박스 수)
 
     # 1️⃣ 검사 현황 · 비율 (F-13 · F-14)
@@ -288,7 +288,7 @@ def summarize(*, user, date_from, date_to) -> dict:
 
     # 3️⃣ 클래스별 (F-15)
     classes = (
-        _in_period(DashClassMart.objects.all(), user=user, date_from=date_from, date_to=date_to)
+        _dash_in_period(DashClassMart.objects.all(), user=user, date_from=date_from, date_to=date_to)
         .values("label")
         .annotate(
             boxes=Sum("box_count"),
@@ -314,9 +314,9 @@ def summarize(*, user, date_from, date_to) -> dict:
             "box_count": box_count,
         },
         "rates": {
-            "ng_rate": _rate(agg["ng"], agg["ok"] + agg["ng"]),
-            "failed_rate": _rate(agg["failed"], agg["total"]),
-            "avg_confidence": _round4(agg["confidence_sum"] / box_count) if box_count else None,
+            "ng_rate": _dash_rate(agg["ng"], agg["ok"] + agg["ng"]),
+            "failed_rate": _dash_rate(agg["failed"], agg["total"]),
+            "avg_confidence": _dash_round4(agg["confidence_sum"] / box_count) if box_count else None,
             "avg_inference_ms": round(agg["avg_inference_ms"], 1) if agg["avg_inference_ms"] is not None else None,
         },
         "daily": [
@@ -327,9 +327,9 @@ def summarize(*, user, date_from, date_to) -> dict:
             {
                 "label": row["label"],
                 "box_count": row["boxes"],
-                "avg_confidence": _round4(row["confidence_sum"] / row["boxes"]),
-                "max_confidence": _round4(row["max_conf"]),
-                "min_confidence": _round4(row["min_conf"]),
+                "avg_confidence": _dash_round4(row["confidence_sum"] / row["boxes"]),
+                "max_confidence": _dash_round4(row["max_conf"]),
+                "min_confidence": _dash_round4(row["min_conf"]),
             }
             for row in classes
         ],

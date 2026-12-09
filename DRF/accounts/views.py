@@ -4,10 +4,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import User
-from .serializers import SignupSerializer
+from .serializers import AccSignupSerializer
 
 
-class SignupView(APIView):
+class AccSignupView(APIView):
     """
     [회원가입] 피그마 ③ · JWT STEP 03
     POST /accounts/api/signup/
@@ -28,7 +28,7 @@ class SignupView(APIView):
 
     def post(self, request):
         # 1️⃣ 요청 검사
-        serializer = SignupSerializer(data=request.data)
+        serializer = AccSignupSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         # 2️⃣ 회원 생성
@@ -45,7 +45,7 @@ class SignupView(APIView):
         )
 
 
-class MeView(APIView):
+class AccMeView(APIView):
     """
     [내 정보 · 로그인 상태 확인] JWT STEP 06
     GET /accounts/api/me/
@@ -65,7 +65,7 @@ class MeView(APIView):
         })
 
 
-class UserListView(APIView):
+class AccUserListView(APIView):
     """
     [회원 목록] F-21 (관리자가 이미지 목록 · 기간 분석에서 회원을 고를 때)
     GET /accounts/api/users/
