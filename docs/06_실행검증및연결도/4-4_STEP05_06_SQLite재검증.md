@@ -91,9 +91,9 @@ AI 검사 버튼 ②          static/js/inference.js  insp_run_inference()
 | 5 | SQLite 전용 코드 · 기존 데이터 호환성 위험 검토 | [4-3](4-3_STEP03_파일별리뷰2.md) 5-7 (raw SQL 없음 · 길이 · NULL · FK · JSON · 날짜 점검 0 · RF67 고침 · RF68 ~ RF73 전환 때) | 완료 |
 | 6 | 수정한 파일과 이유를 설명할 수 있음 | 4-1 6-2 (필수 9개) · 7-1 · 4-2 · 4-3 리뷰 표 | 완료 |
 | 7 | SQLite 에서 핵심 기능 수정 전후 검증 완료 | 8-2 (자동 · 진짜 FastAPI) · 8-3 U1 ~ U8 모두 성공 | 완료 |
-| 8 | 지금 Git 버전과 SQLite DB 백업 | STEP 01 백업 (`~/a_z_backup/2026-12-10/`) 은 리팩토링 전 것이고, 그 뒤 migration 0007 이 적용됨 | 완료 |
-| 9 | 기존 데이터를 PostgreSQL 로 옮길지 결정 | 4-3 5-7 전환 방법 A (옮김) · B (새로 시작) | **남음**: 사용자 결정 |
+| 8 | 지금 Git 버전과 SQLite DB 백업 | 새 백업 `~/a_z_backup/2026-12-10_after_refactor/` (커밋 `b9515c3` · 그 뒤는 문서 2개만 바뀌어 코드 · DB 같음 · DB · media · 모델 파일). STEP 01 백업은 리팩토링 전 것 | 완료 |
+| 9 | 기존 데이터를 PostgreSQL 로 옮길지 결정 | 4-3 5-7 전환 방법 A (옮김) · B (새로 시작) | 완료: **A 옮김** (2026-12-11 사용자 결정 · 결과는 [06 · 5](5_PostgreSQL전환.md)) |
 
-- 필수 항목이 남아 있으면 PostgreSQL 로 넘어가지 않습니다. 남은 것: 9 (데이터 결정).
+- 필수 항목이 남아 있으면 PostgreSQL 로 넘어가지 않습니다. **9개 모두 완료 (2026-12-11) → STEP 07 PostgreSQL 전환 ([06 · 5](5_PostgreSQL전환.md)).**
 - `migrate` 는 새 DB 에 표를 만드는 명령이고 SQLite 데이터를 옮기지 않습니다. 옮기려면 4-3 5-7 의 A (`dumpdata` → 새 DB `migrate` → `loaddata` → PK · FK · 건수 · 자동 증가 번호 · 로그인 확인) 를 따릅니다. Django 기본 표 (contenttypes · 권한 · 관리자 기록 · 세션) 는 통째로 옮기지 않습니다.
 - 전환 뒤에는 8-2 를 같은 명령으로 다시 돌리고, DBeaver 로 PostgreSQL 의 실제 표 · 제약 · 데이터를 확인합니다. Lakehouse · Data Mart 설계는 그대로 둡니다.
