@@ -13,6 +13,25 @@ from inspections.models import InspDetectionBox, InspInferenceAttempt, InspInfer
 
 from .models import DashClassMart, DashInspectionMart, DashLakehouseRaw
 
+# 원본 파일 이름(추론 번호 뒤)의 최대 길이 — 리눅스 파일 이름 한도 255바이트에서 "<추론 번호>_" 자리를 남김 (RF31)
+RAW_NAME_MAX_BYTES = 200
+
+
+def _dash_cut_name(name: str) -> str:
+    """
+    저장용 파일 이름을 RAW_NAME_MAX_BYTES 이하로 자름 (RF31)
+    - 바이트 기준 (한글 1자 = 3바이트) · 확장자는 남기고 앞부분만 자름 · 글자 중간에서 자르지 않음
+    - 원래 이름은 추론 시도 file_name · 원본 raw_payload 에 그대로 남음
+    """
+    if len(name.encode()) <= RAW_NAME_MAX_BYTES:
+        return name
+    suffix = Path(name).suffix
+    if len(suffix.encode()) > 20:   # 확장자가 비정상적으로 길면 확장자도 이름처럼 자름
+        suffix = ""
+    stem = name[: len(name) - len(suffix)]
+    room = RAW_NAME_MAX_BYTES - len(suffix.encode())
+    return stem.encode()[:room].decode(errors="ignore") + suffix
+
 
 def dash_save_raw(attempt: InspInferenceAttempt, image_file) -> DashLakehouseRaw:
     """
@@ -20,11 +39,12 @@ def dash_save_raw(attempt: InspInferenceAttempt, image_file) -> DashLakehouseRaw
 
     - 파일 : media/raw/YYYY/MM/DD/<추론 번호>_<원래 파일명>  (날짜는 한국시간)
     → 추론 번호를 붙여서 같은 이름의 파일이 겹치지 않음
+    → 파일명이 200바이트를 넘으면 앞부분만 (확장자는 남김 · RF31)
     - 파일을 쓰면서 SHA-256 해시를 같이 계산 (한 번만 읽음)
     - raw_payload : 업로드 요청 정보 그대로 (파일명, 크기, 형식)
     """
     day = timezone.localtime(attempt.requested_at).strftime("%Y/%m/%d")
-    safe_name = get_valid_filename(Path(image_file.name).name)   # 경로 · 특수문자 제거
+    safe_name = _dash_cut_name(get_valid_filename(Path(image_file.name).name))   # 경로 · 특수문자 제거 · 길이 자름
     target = Path(settings.MEDIA_ROOT) / "raw" / day / f"{attempt.pk}_{safe_name}"
     target.parent.mkdir(parents=True, exist_ok=True)
 
