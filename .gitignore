@@ -9,3 +9,5 @@ db.sqlite3
 *.onnx
 *:Zone.Identifier
 media/
+# 로컬 전용 자동 테스트 (Git 에 올리지 않음 · 07 5장)
+DRF/local_tests/
