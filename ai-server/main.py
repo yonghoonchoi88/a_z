@@ -24,7 +24,7 @@ from ultralytics import YOLO
 # ------------------------------
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = Path(os.getenv("MODEL_PATH", BASE_DIR / "models" / "final_best.pt"))   # 환경변수로 바꿀 수 있음
-MODEL_NAME = "kimchi-yolo11-exp001"   # DRF aimodel.model_key 와 같아야 함
+MODEL_NAME = "kimchi-yolo11-exp001"   # DRF insp_ai_model.model_key 와 같아야 함
 IMGSZ = 1280
 CONF = 0.25
 IOU = 0.7                             # Ultralytics 기본값 (학습 평가와 같음)
