@@ -120,6 +120,18 @@ uv run python manage.py runserver
 | `http://127.0.0.1:8001/docs` | AI 서버 Swagger |
 
 - AI 서버가 꺼져 있어도 웹 서버는 동작하고, 검사는 실패로 기록됩니다.
+
+**실행 확인**
+
+```bash
+cd ~/a_z/DRF
+uv run python manage.py check            # 설정 · 모델 점검 (no issues 가 나와야 함)
+uv run python manage.py showmigrations   # 모든 migration 이 [X]
+curl http://127.0.0.1:8001/health         # AI 서버 · 모델 준비 (200)
+```
+
+- 화면에서: 회원가입 → 로그인 → 메인 화면에서 이미지 선택 → **추론** → 판정 표시 → `/dash/` 기록 목록 · 상세에 같은 판정이 보이면 정상입니다.
+- 코드 리뷰 · 리팩토링 뒤 확인 결과 (자동 테스트 · AI 서버와 이어 본 확인 · 측정값) 는 [06 · 4_코드리뷰리팩토링](docs/06_실행검증및연결도/4_코드리뷰리팩토링.md) 6 · 7장에 있습니다.
 - 모델 경로는 환경변수 `MODEL_PATH` 로 바꿀 수 있습니다. (`ai-server/main.py`)
 - uv 없이 설치할 때: `pip install -r ai-server/requirements.txt`. 파일 3번째 줄의 `--extra-index-url` 이 CUDA 용 PyTorch 주소입니다. `uv export` 로 파일을 다시 만들면 이 줄을 다시 넣어야 합니다.
 
