@@ -25,7 +25,7 @@ Grain: 회원 1명당 1줄 · Django `AbstractUser` 상속
 | 컬럼명 | PostgreSQL 자료형 | 키 | NULL | 설명 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | PK | 불가 | 회원 번호 |
-| username | VARCHAR(150) | UK | 불가 | 로그인 ID (중복 불가 · 글자(한글 포함) · 숫자 · `@ . + - _` 만, 07 4장 · v1.10) |
+| username | VARCHAR(150) | UK | 불가 | 로그인 ID (중복 불가 · 글자(한글 포함) · 숫자 · `@ . + - _` 만, 07 4장 · v1.10). DB UNIQUE 는 대 · 소문자를 구분하고, 가입할 때 검사(회원가입 API · 관리자 화면)는 대 · 소문자를 무시 |
 | password | VARCHAR(128) |  | 불가 | 비밀번호 해시 (평문 저장 안 함) |
 | date_joined | TIMESTAMP WITH TIME ZONE |  | 불가 | 가입 시각 |
 | is_staff | BOOLEAN |  | 불가 | 관리자 화면 접근 권한 |
