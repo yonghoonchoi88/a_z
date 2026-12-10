@@ -18,12 +18,15 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
+        signupBtn.disabled = true;   // 요청 중 중복 클릭 막기 (RF61)
         try {
             await api.post("/acc/api/signup/", { username, password });
             alert("회원가입이 완료되었습니다. 로그인 버튼을 눌러주세요.");
         } catch (error) {
             console.error("회원가입 실패:", error.response?.data || error);
             alert("회원가입 실패: " + com_get_error_message(error));
+        } finally {
+            signupBtn.disabled = false;
         }
     });
 });

@@ -16,8 +16,10 @@
         {% endblock %}
     </main>
 
-    <!-- Axios CDN (페이지에서 한 번만 불러옵니다) -->
-    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <!-- Axios CDN (페이지에서 한 번만 불러옵니다) — 버전 고정 + integrity: 파일이 바뀌면 브라우저가 실행하지 않음 (RF64) -->
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.22.0/dist/axios.min.js"
+            integrity="sha384-fwqZ41RyKyKqHok2nJs3RlvbhfnG5NBrBq4PIf4CYkgMCyu/EVjQbXg2tvBcrEt2"
+            crossorigin="anonymous"></script>
 
     <!-- 공통 API 인스턴스 -->
     <script src="{% static 'js/api.js' %}"></script>

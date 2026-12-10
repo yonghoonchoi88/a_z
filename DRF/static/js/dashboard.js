@@ -35,6 +35,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let isStaff = false;   // 관리자면 ⑩ 회원 선택 · user 조건을 보냄
     let currentId = null;   // 마지막으로 고른 검사 번호 (늦게 온 이전 응답은 그리지 않음)
+    let listRequestNo = 0;  // 목록 요청 번호 — 마지막 요청의 응답만 그림 (RF62)
 
     const PAGE_SIZE = 15;   // ⑱ 한 페이지 건수 (서버 paginations.py 와 같게)
     let lastQuery = {};     // 마지막으로 조회에 성공한 조건 (페이지를 넘겨도 같은 조건)
@@ -113,10 +114,13 @@ document.addEventListener("DOMContentLoaded", function () {
     // ⑪ 이미지 목록 (SCR-002-F02) — 한 페이지씩
     // GET /dash/api/images/?...&page=&page_size=15
     // ------------------------------
+    // 반환: 그렸으면 true, 더 나중 요청이 있어서 버렸으면 false
     async function dash_load_images(query, page) {
+        const requestNo = ++listRequestNo;
         const response = await api.get("/dash/api/images/", {
             params: { ...query, page: page, page_size: PAGE_SIZE },
         });
+        if (requestNo !== listRequestNo) return false;   // 늦게 온 이전 응답은 그리지 않음
         const items = response.data.results;
         const showUser = query.user === "all";   // 관리자 전체 조회면 회원 이름도
 
@@ -127,7 +131,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!items.length) {
             imageList.appendChild(dash_message_row(3, "기록이 없습니다."));
-            return;
+            return true;
         }
 
         items.forEach(function (item) {
@@ -148,6 +152,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             imageList.appendChild(tr);
         });
+        return true;
     }
 
     // ------------------------------
@@ -254,7 +259,8 @@ document.addEventListener("DOMContentLoaded", function () {
         dash_set_pager_busy();
 
         try {
-            await Promise.all([dash_load_images(query, 1), dash_load_summary(query)]);
+            const [drawn] = await Promise.all([dash_load_images(query, 1), dash_load_summary(query)]);
+            if (!drawn) return;   // 그 사이 다른 목록 요청이 있었음
             lastQuery = query;   // 성공한 조건만 기억 (⑱ 이 사용)
             dash_select_first_image();
         } catch (error) {
@@ -286,7 +292,8 @@ document.addEventListener("DOMContentLoaded", function () {
         dash_set_pager_busy();
 
         try {
-            await dash_load_images(lastQuery, page);   // 입력칸이 바뀌었어도 마지막 조회 조건 그대로
+            const drawn = await dash_load_images(lastQuery, page);   // 입력칸이 바뀌었어도 마지막 조회 조건 그대로
+            if (!drawn) return;   // 그 사이 [조회] 등 다른 목록 요청이 있었음
             dash_select_first_image();
         } catch (error) {
             dash_show_search_error(error);

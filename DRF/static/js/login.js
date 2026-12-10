@@ -59,6 +59,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // POST /acc/api/token/ → 200 { access, refresh } · 틀리면 401
     // ------------------------------
     async function acc_login() {
+        if (loginBtn.disabled) return;   // 요청 중 (Enter 키도 같은 함수) · RF61
         const username = usernameInput.value.trim();
         const password = passwordInput.value;
 
@@ -67,6 +68,7 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
+        loginBtn.disabled = true;   // 요청 중 중복 클릭 막기 (RF61)
         try {
             const response = await api.post("/acc/api/token/", { username, password });
             com_save_tokens(response.data.access, response.data.refresh);   // 성공했을 때만 저장
@@ -75,6 +77,8 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (error) {
             console.error("로그인 실패:", error.response?.data || error);
             alert("로그인 실패: " + com_get_error_message(error));
+        } finally {
+            loginBtn.disabled = false;
         }
     }
 

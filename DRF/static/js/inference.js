@@ -11,6 +11,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let isLoggedIn = false;
     let isDeviceOn = true;   // device.js 가 알려주는 선택 장치 상태
+    let isInferring = false; // 추론 요청 중 → 다른 이벤트가 와도 ② 를 다시 켜지 않음 (RF60)
+
+    const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;   // 10MB (서버 serializers.py 와 같은 기준 · RF35)
 
     // 0~1 값을 % 로 표시
     function insp_to_percent(value) {
@@ -23,7 +26,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // ------------------------------
     function insp_update_infer_button() {
         const hasImage = imageInput.files.length > 0;
-        inferBtn.disabled = !(isLoggedIn && hasImage);
+        inferBtn.disabled = isInferring || !(isLoggedIn && hasImage);
 
         if (!isLoggedIn) {
             inferHint.textContent = "로그인 후 AI 추론을 사용할 수 있습니다.";
@@ -147,7 +150,12 @@ document.addEventListener("DOMContentLoaded", function () {
             alert("파일 불러오기로 이미지를 먼저 선택해주세요.");
             return;
         }
+        if (file.size > MAX_UPLOAD_BYTES) {   // 큰 파일은 보내기 전에 막음 (서버와 같은 문장)
+            insp_show_message("error-text", "추론 실패: 이미지는 10MB 이하만 올릴 수 있습니다.");
+            return;
+        }
 
+        isInferring = true;
         inferBtn.disabled = true;
         inferBtn.textContent = "추론 중...";
         insp_show_message("muted", "AI 추론 중입니다...");
@@ -165,11 +173,14 @@ document.addEventListener("DOMContentLoaded", function () {
             // FormData 를 보내면 axios 가 multipart/form-data 헤더를 자동으로 붙입니다.
             const response = await api.post("/insp/api/inference/", formData);
 
+            if (imageInput.files[0] !== file) return;   // 그 사이 다른 파일을 고름 → 늦은 결과는 그리지 않음
             insp_render_inference_result(response.data);
         } catch (error) {
             console.error("AI 추론 실패:", error.response?.data || error);
+            if (imageInput.files[0] !== file) return;
             insp_show_message("error-text", `추론 실패: ${com_get_error_message(error)}`);
         } finally {
+            isInferring = false;
             inferBtn.textContent = "AI 추론";
             insp_update_infer_button();
         }

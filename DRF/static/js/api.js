@@ -15,7 +15,7 @@ function com_get_cookie(name) {
 }
 
 // ------------------------------
-// JWT 토큰 보관 (JWT STEP 05) — localStorage (교육용 저장 방식)
+// JWT 토큰 보관 (JWT STEP 05) — localStorage (개발용 저장 방식 · 운영은 HttpOnly 쿠키 검토)
 // - access_token  : API 를 부를 때 내는 출입증 (10분)
 // - refresh_token : access 가 만료되면 새 access 를 받는 갱신권 (7일, STEP 09)
 // ------------------------------
@@ -132,11 +132,17 @@ api.interceptors.response.use(
 // 에러 응답에서 사람이 읽을 메시지 꺼내기
 // 예: {"username": ["이미 사용 중인 아이디입니다."]} → "이미 사용 중인 아이디입니다."
 // ------------------------------
+// - JSON 이 아닌 응답(HTML 500 · 빈 502 등)은 내용 대신 상태 코드로 안내 (RF63)
+// - 응답이 없을 때: 시간 초과(10초)와 연결 실패를 나눔
 function com_get_error_message(error) {
-    const data = error.response?.data;
+    const response = error.response;
+    const data = response?.data;
 
-    if (!data) {
-        return "서버에 연결할 수 없습니다.";
+    if (!response) {
+        return error.code === "ECONNABORTED" ? "응답 시간이 초과되었습니다." : "서버에 연결할 수 없습니다.";
+    }
+    if (!data || typeof data !== "object" || data instanceof Blob) {
+        return `서버 오류가 발생했습니다. (코드 ${response.status})`;
     }
     if (data.detail) {
         return data.detail;
