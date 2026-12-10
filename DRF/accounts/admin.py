@@ -63,6 +63,8 @@ class AccUserAdmin(AccStaffAdmin, UserAdmin):
     - 회원 상세 화면 [권한] 칸: "스태프 상태"(is_staff) 체크 = 관리자, 해제 = 일반 사용자
     - 권한 칸에는 관리자 여부 · 활성 여부만 보임 (두 단계만 쓰므로 Django 의 최상위 관리자 · 그룹 · 세부 권한 칸은 숨김)
     - 검사 기록이 있는 회원은 삭제 안 됨 (추론 시도 → 회원 PROTECT). 그만둔 회원은 "활성"을 해제
+    - 이미 있는 회원의 아이디는 읽기 전용 (마트가 아이디를 복사해 두고 기간 분석도 아이디로 거름 · 07 4장 · RF22)
+      새 회원 추가 화면에서는 아이디를 입력함
     """
     list_display = ("id", "username", "is_staff", "is_active", "date_joined", "last_login")
     list_filter = ("is_staff", "is_active")
@@ -71,6 +73,12 @@ class AccUserAdmin(AccStaffAdmin, UserAdmin):
         ("권한", {"fields": ("is_staff", "is_active")}),
         ("날짜", {"fields": ("date_joined", "last_login")}),
     )
+
+    def get_readonly_fields(self, request, obj=None):
+        readonly = super().get_readonly_fields(request, obj)
+        if obj is not None:   # 회원 변경 화면 (추가 화면은 obj 가 None)
+            return (*readonly, "username")
+        return readonly
 
 
 # ---------- inspections: 기준 정보 (편집 가능) ----------
