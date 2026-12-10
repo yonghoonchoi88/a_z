@@ -31,7 +31,7 @@
 | 기본 주소 | DRF `http://127.0.0.1:8000` · FastAPI `http://127.0.0.1:8001` (DRF 만 호출, 외부 공개 안 함) |
 | 인증 | **JWT** (Simple JWT). 로그인(API-3-2)이 `access` · `refresh` 토큰을 주고, 이후 요청은 `Authorization: Bearer <access>` 헤더로 보냄. `static/js/api.js` 가 모든 요청에 자동으로 붙임 (v1.5 · [01 기능정의서 6장](../01_기능정의서.md)) |
 | 토큰 | access 10분 · refresh 7일. 브라우저 localStorage `access_token` · `refresh_token` 에 저장 (개발용 저장 방식). access 가 만료돼 401 이면 api.js 가 refresh 로 새 access 를 받아 실패한 요청을 **1번만** 다시 보냄. 로그아웃은 API 없이 브라우저에서 토큰 2개 삭제 |
-| CSRF | API 는 헤더 인증이라 CSRF 검사를 하지 않음. 관리자 화면(`/admin/`)은 세션 로그인 + CSRF 그대로. 메인 화면은 `csrftoken` 쿠키를 계속 심고 api.js 도 `X-CSRFToken` 을 계속 붙임 (CSRF 보호를 지우지 않음) |
+| CSRF | API 는 헤더 인증이라 CSRF 검사를 하지 않음. 관리자 화면(`/admin/`)은 세션 로그인 + CSRF 그대로. CSRF 미들웨어는 그대로 두고(관리자 화면 보호), API 용으로만 쓰던 흔적(화면의 `csrftoken` 쿠키 · api.js 의 `X-CSRFToken`)은 지움 (RF1 · 2026-12-10) |
 | 권한 표기 | 누구나 = 로그인 없이 가능 · 로그인 = 로그인한 회원 · 관리자 = `is_staff = true` · 본인 · 관리자 = 그 검사를 한 회원 또는 관리자 |
 
 - 권한은 각 앱 `views.py` 의 클래스(`APIView`)에 `permission_classes` 로 둡니다: 누구나 `AllowAny` · 로그인 `IsAuthenticated` · 관리자 `IsAdminUser`. 본인 · 관리자는 `IsAuthenticated` + 소유자 확인. ([04 · 5_접근권한](5_접근권한.md))

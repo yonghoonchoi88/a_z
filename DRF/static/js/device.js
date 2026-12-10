@@ -50,7 +50,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // 드롭다운 다시 그리기 (고르던 장치는 유지)
-    // 장치 이름 · 코드는 textContent 로 (HTML 로 해석하지 않음 · 15 공통개발규약 5장)
+    // 장치 이름 · 코드는 textContent 로 (HTML 로 해석하지 않음 · 07 공통개발규약 6장 "안전한 표시")
     function insp_render_device_options() {
         const current = deviceSelect.value;
 

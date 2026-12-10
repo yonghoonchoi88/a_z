@@ -1,6 +1,5 @@
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
-from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
@@ -12,14 +11,12 @@ from .serializers import InspDeviceSerializer, InspInferenceRequestSerializer
 from .services import insp_run_inference
 
 
-@ensure_csrf_cookie
 def insp_page(request):
     """
     [메인 화면] = 검사 화면 (피그마 Desktop - 1)
     GET /
 
-    - ensure_csrf_cookie : 화면이 열릴 때 csrftoken 쿠키를 브라우저에 심어줍니다.
-    → JS(api.js)가 POST 요청할 때 이 값을 X-CSRFToken 헤더로 보냅니다.
+    - 화면(HTML)만 내려줌 → API 는 JS 가 JWT 로 부름 (CSRF 쿠키 필요 없음 · RF1)
     """
     return render(request, "inspections/main.html")
 

@@ -1,6 +1,5 @@
 from django.http import FileResponse
 from django.shortcuts import render
-from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -11,10 +10,9 @@ from .serializers import OTHER_USER_MESSAGE, DashImageDetailSerializer, DashImag
 from .services import dash_get_image_detail, dash_get_image_file, dash_get_summary, dash_list_images
 
 
-@ensure_csrf_cookie
 def dash_page(request):
     """
-    [검사 기록 · 분석 화면] SCR-002 (02 화면설계서 3장)
+    [검사 기록 · 분석 화면] SCR-002 (05 화면설계서 SCR-002)
     GET /dash/
 
     - Page View : 화면(HTML)만 내려줌 → 데이터는 dashboard.js 가 조회 API 로 가져옴
@@ -105,7 +103,7 @@ class DashSummaryView(APIView):
     GET /dash/api/summary/?from=YYYY-MM-DD&to=YYYY-MM-DD&user=<회원 번호 | all>
 
     - 조회 조건은 이미지 목록과 같음 (DashRecordQuerySerializer)
-    - 마트 2개만 읽어서 집계 (services.dash_get_summary · 계산식은 05 KPI정의서)
+    - 마트 2개만 읽어서 집계 (services.dash_get_summary · 계산식은 03 · 4_KPI)
     """
 
     permission_classes = [IsAuthenticated]

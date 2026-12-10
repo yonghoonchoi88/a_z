@@ -123,7 +123,7 @@ class DashImageBoxSerializer(serializers.ModelSerializer):
 
 class DashImageResultSerializer(serializers.ModelSerializer):
     """
-    [이미지 1장 결과] 판정 · 박스 · 이미지 지표 (05 KPI 4장)
+    [이미지 1장 결과] 판정 · 박스 · 이미지 지표 (03 · 4_KPI 4장)
     """
 
     max_confidence = serializers.SerializerMethodField()   # 추론 결과 confidence · 박스 0개면 null

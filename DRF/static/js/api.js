@@ -1,20 +1,4 @@
 // ------------------------------
-// 쿠키 값 읽기
-// 예: com_get_cookie("csrftoken")
-// ------------------------------
-function com_get_cookie(name) {
-    const cookies = document.cookie ? document.cookie.split("; ") : [];
-
-    for (const cookie of cookies) {
-        const [key, ...rest] = cookie.split("=");
-        if (key === name) {
-            return decodeURIComponent(rest.join("="));
-        }
-    }
-    return null;
-}
-
-// ------------------------------
 // JWT 토큰 보관 (JWT STEP 05) — localStorage (개발용 저장 방식 · 운영은 HttpOnly 쿠키 검토)
 // - access_token  : API 를 부를 때 내는 출입증 (10분)
 // - refresh_token : access 가 만료되면 새 access 를 받는 갱신권 (7일, STEP 09)
@@ -53,25 +37,14 @@ const api = axios.create({
 
 // ------------------------------
 // 요청 인터셉터 (모든 요청이 보내지기 직전에 실행)
-// 1. JWT STEP 06 : access 토큰이 있으면 Authorization: Bearer <토큰> 자동 첨부
-// 2. POST / PUT / PATCH / DELETE 요청에 CSRF 토큰 자동 첨부
-//    (로그인 후 csrftoken 값이 바뀌기 때문에 매번 쿠키에서 새로 읽습니다)
+// - JWT STEP 06 : access 토큰이 있으면 Authorization: Bearer <토큰> 자동 첨부
+// - CSRF 토큰은 보내지 않음: API 는 세션 쿠키가 아니라 JWT 로 인증하므로 필요 없음 (RF1 · /admin/ 은 Django 세션 + CSRF 그대로)
 // ------------------------------
 api.interceptors.request.use(function (config) {
     const accessToken = com_get_access_token();
     if (accessToken) {
         config.headers["Authorization"] = `Bearer ${accessToken}`;
     }
-
-    const method = (config.method || "get").toLowerCase();
-
-    if (!["get", "head", "options"].includes(method)) {
-        const csrftoken = com_get_cookie("csrftoken");
-        if (csrftoken) {
-            config.headers["X-CSRFToken"] = csrftoken;
-        }
-    }
-
     return config;
 });
 
@@ -166,6 +139,17 @@ function com_notify_auth_changed(isAuthenticated, username = "", isStaff = false
     );
 }
 
+// ------------------------------
+// 태그 하나 만들기 — 글자는 textContent 로 넣음 (HTML 로 해석하지 않음 · 07 공통개발규약 6장 "안전한 표시")
+// inference.js · dashboard.js 가 같이 씀 (RF3)
+// ------------------------------
+function com_el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
 // 전역으로 사용 가능하게 등록
 window.api = api;
 window.com_get_error_message = com_get_error_message;
@@ -174,3 +158,4 @@ window.com_save_tokens = com_save_tokens;
 window.com_get_access_token = com_get_access_token;
 window.com_get_refresh_token = com_get_refresh_token;
 window.com_clear_tokens = com_clear_tokens;
+window.com_el = com_el;

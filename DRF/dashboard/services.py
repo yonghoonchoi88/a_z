@@ -219,7 +219,7 @@ def _dash_round4(value):
 
 def dash_get_image_stats(result: InspInferenceResult) -> dict:
     """
-    [이미지 1장 지표] 05 KPI 4장 · 검사 마트 · 클래스별 마트와 같은 계산
+    [이미지 1장 지표] 03 · 4_KPI 4장 · 검사 마트 · 클래스별 마트와 같은 계산
     → {"max_confidence", "min_confidence", "avg_confidence", "classes": [{label, box_count, avg/max/min_confidence}, ...]}
     - 확신도는 모두 소수 넷째 자리 (최고는 추론 결과 confidence 를 반올림 · RF40)
     - 박스 0개면 확신도 None, classes 빈 목록
@@ -265,7 +265,7 @@ def dash_get_image_file(attempt: InspInferenceAttempt):
 
 
 # ─────────────────────────────────────────────
-# 기간 분석 (Gold : 마트 2개를 조회할 때 집계 · 05 KPI 1 · 2장)
+# 기간 분석 (Gold : 마트 2개를 조회할 때 집계 · 03 · 4_KPI 1 · 2장)
 # ─────────────────────────────────────────────
 def _dash_rate(part, whole):
     """비율 % (소수 둘째 자리) · 분모가 0 이면 None (화면은 N/A)"""
@@ -287,7 +287,7 @@ def _dash_in_period(queryset, *, user, date_from, date_to):
 
 def dash_get_summary(*, user, date_from, date_to) -> dict:
     """
-    [기간 분석] F-13 · F-14 · F-15 → 13 API명세서 5-4 응답 그대로
+    [기간 분석] F-13 · F-14 · F-15 → 04 API-5-4 응답 그대로
     - 검사 단위 = 검사 마트, 클래스 단위 = 클래스별 마트 (운영 테이블은 읽지 않음)
     - 확신도 평균은 박스 수로 가중 (평균끼리 다시 평균내지 않음)
     """

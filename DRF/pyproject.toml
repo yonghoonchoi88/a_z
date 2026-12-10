@@ -1,7 +1,7 @@
 [project]
 name = "drf"
 version = "0.1.0"
-description = "Add your description here"
+description = "김치 이물 검사 웹 서버 (Django + DRF · JWT)"
 readme = "README.md"
 authors = [
     { name = "Yonghoon Choi", email = "hoonchoi@uw.edu" }
@@ -14,13 +14,6 @@ dependencies = [
     "pillow>=13.0.0",
     "requests>=2.34.2",
 ]
-
-[project.scripts]
-drf = "drf:main"
-
-[build-system]
-requires = ["uv_build>=0.13.7,<0.14.0"]
-build-backend = "uv_build"
 
 [dependency-groups]
 dev = [

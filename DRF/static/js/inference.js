@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;   // 10MB (서버 serializers.py 와 같은 기준 · RF35)
 
-    // 0~1 값을 % 로 표시
+    // 0~1 값을 % 로 표시 — 검사 화면은 소수 첫째 · 값 없으면 0.0% (기록 화면 dash_to_percent 와 형식이 달라 따로 둠 · RF3 · RF65)
     function insp_to_percent(value) {
         return `${(Number(value || 0) * 100).toFixed(1)}%`;
     }
@@ -40,23 +40,15 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // 태그 하나 만들기 (글자는 textContent → HTML 로 해석하지 않음 · 15 공통개발규약 5장)
-    function insp_el(tag, className, text) {
-        const node = document.createElement(tag);
-        if (className) node.className = className;
-        if (text !== undefined) node.textContent = text;
-        return node;
-    }
-
     // ⑦ 결과 칸에 문장 한 줄만
     function insp_show_message(className, text) {
-        resultBox.replaceChildren(insp_el("p", className, text));
+        resultBox.replaceChildren(com_el("p", className, text));
     }
 
     // "신뢰도: 91.0%" 처럼 굵은 이름 + 값
     function insp_labeled_line(name, value) {
-        const p = insp_el("p");
-        p.appendChild(insp_el("strong", "", `${name}:`));
+        const p = com_el("p");
+        p.appendChild(com_el("strong", "", `${name}:`));
         p.appendChild(document.createTextNode(` ${value}`));
         return p;
     }
@@ -116,26 +108,26 @@ document.addEventListener("DOMContentLoaded", function () {
         const detections = data.detections || [];
         resultBox.replaceChildren();
 
-        const badgeLine = insp_el("p");
+        const badgeLine = com_el("p");
         badgeLine.appendChild(data.is_defect
-            ? insp_el("span", "badge badge-ng", "이물 검출")
-            : insp_el("span", "badge badge-ok", "정상"));
+            ? com_el("span", "badge badge-ng", "이물 검출")
+            : com_el("span", "badge badge-ok", "정상"));
         resultBox.appendChild(badgeLine);
 
         resultBox.appendChild(insp_labeled_line("신뢰도", insp_to_percent(data.confidence)));
         resultBox.appendChild(insp_labeled_line("검출 수", `${detections.length}개`));
 
         if (detections.length) {
-            const list = insp_el("ul", "detection-list");
+            const list = com_el("ul", "detection-list");
             detections.forEach(function (d) {
-                list.appendChild(insp_el("li", "", `${d.label || "-"} (${insp_to_percent(d.confidence)})`));
+                list.appendChild(com_el("li", "", `${d.label || "-"} (${insp_to_percent(d.confidence)})`));
             });
             resultBox.appendChild(list);
         }
 
-        resultBox.appendChild(insp_el("p", "muted",
+        resultBox.appendChild(com_el("p", "muted",
             `파일: ${data.file_name} (${data.width} × ${data.height}) · 장치: ${data.device_code}`));
-        resultBox.appendChild(insp_el("p", "muted",
+        resultBox.appendChild(com_el("p", "muted",
             `모델: ${data.model_name} · 분석 시간 ${data.inference_ms} ms`));
     }
 

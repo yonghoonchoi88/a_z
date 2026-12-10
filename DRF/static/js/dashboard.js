@@ -1,12 +1,12 @@
 // ==============================
-// 검사 기록 · 분석 화면 (SCR-002) — 02 화면설계서 3장
+// 검사 기록 · 분석 화면 (SCR-002) — 05 화면설계서 SCR-002
 // 화면 개발 STEP 04 : 기존 API 연결 (모든 요청은 api.js 의 api → Bearer 자동)
 // - 04-1 화면 열기 (SCR-002-F01) : 로그인 확인 · 관리자면 ⑩ 회원 목록
 // - 04-2 조회 (SCR-002-F02) : ⑪ 이미지 목록 · ⑭ ⑮ ⑯ 기간 분석
 // - 04-3 상세 (SCR-002-F03 · F04) : ⑪ 줄 click → ⑫ 원본 + 박스 · ⑬ 상세 지표
 // - 04-4 페이지 이동 (SCR-002-F06) : ⑱ 이전 · 다음 (15건씩)
 // STEP 05 꾸미기 : ⑮ 범례 · 막대 안 숫자, ⑬ ⑯ 비율 칸, 라벨 · 파일 정보 줄바꿈
-// 글자는 모두 textContent 로 넣음 (15 공통개발규약 5장)
+// 글자는 모두 textContent 로 넣음 (07 공통개발규약 6장 "안전한 표시" · api.js 의 com_el)
 // ==============================
 document.addEventListener("DOMContentLoaded", function () {
     const fromDate = document.getElementById("fromDate");
@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // ------------------------------
     // 표시용 도우미
     // ------------------------------
-    // 확신도 0 ~ 1 → "77.33%" (값 없으면 -) · 05 KPI 2장
+    // 확신도 0 ~ 1 → "77.33%" (값 없으면 -) · 03 · 4_KPI 2장 (검사 화면 insp_to_percent 와 형식이 달라 따로 둠 · RF3)
     function dash_to_percent(value) {
         return value === null || value === undefined ? "-" : `${(value * 100).toFixed(2)}%`;
     }
@@ -60,18 +60,10 @@ document.addEventListener("DOMContentLoaded", function () {
         return `${iso.slice(5, 10)} ${iso.slice(11, 16)}`;
     }
 
-    // 태그 하나 만들기 (글자는 textContent)
-    function dash_el(tag, className, text) {
-        const node = document.createElement(tag);
-        if (className) node.className = className;
-        if (text !== undefined) node.textContent = text;
-        return node;
-    }
-
     // 표 한 줄 안내 ("기록이 없습니다." 등)
     function dash_message_row(colspan, text) {
-        const tr = dash_el("tr");
-        const td = dash_el("td", "muted", text);
+        const tr = com_el("tr");
+        const td = com_el("td", "muted", text);
         td.colSpan = colspan;
         tr.appendChild(td);
         return tr;
@@ -80,23 +72,23 @@ document.addEventListener("DOMContentLoaded", function () {
     // 클래스 표 한 줄 (⑬ 상세 · ⑯ 기간 분석이 같이 씀)
     // 비율 = 이 클래스 개수 ÷ 전체 이물 개수 (⑬ 은 이미지 1장, ⑯ 은 기간 전체)
     function dash_class_row(c, totalBoxes) {
-        const tr = dash_el("tr");
+        const tr = com_el("tr");
         const ratio = totalBoxes ? dash_to_rate((c.box_count / totalBoxes) * 100) : "N/A";
         [c.label, String(c.box_count), ratio, dash_to_percent(c.avg_confidence), dash_to_percent(c.max_confidence), dash_to_percent(c.min_confidence)]
-            .forEach((text) => tr.appendChild(dash_el("td", "", text)));
+            .forEach((text) => tr.appendChild(com_el("td", "", text)));
         return tr;
     }
 
     // 판정 배지 : 실패는 NG 와 구분해서 회색 + 이유
     function dash_badge(item) {
-        const box = dash_el("span");
+        const box = com_el("span");
         if (item.status === "FAILED") {
-            box.appendChild(dash_el("span", "badge badge-fail", "실패"));
-            box.appendChild(dash_el("span", "fail-reason", item.is_device_on ? "AI 서버 장애" : "장치 꺼짐"));
+            box.appendChild(com_el("span", "badge badge-fail", "실패"));
+            box.appendChild(com_el("span", "fail-reason", item.is_device_on ? "AI 서버 장애" : "장치 꺼짐"));
         } else if (item.decision === "NG") {
-            box.appendChild(dash_el("span", "badge badge-ng", "이물 검출"));
+            box.appendChild(com_el("span", "badge badge-ng", "이물 검출"));
         } else {
-            box.appendChild(dash_el("span", "badge badge-ok", "정상"));
+            box.appendChild(com_el("span", "badge badge-ok", "정상"));
         }
         return box;
     }
@@ -135,18 +127,18 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         items.forEach(function (item) {
-            const tr = dash_el("tr");
+            const tr = com_el("tr");
             tr.dataset.id = item.attempt_id;
 
-            tr.appendChild(dash_el("td", "", dash_to_short_time(item.requested_at)));
+            tr.appendChild(com_el("td", "", dash_to_short_time(item.requested_at)));
 
-            const fileCell = dash_el("td", "", item.file_name);
+            const fileCell = com_el("td", "", item.file_name);
             if (showUser) {
-                fileCell.appendChild(dash_el("span", "fail-reason", item.username));
+                fileCell.appendChild(com_el("span", "fail-reason", item.username));
             }
             tr.appendChild(fileCell);
 
-            const badgeCell = dash_el("td");
+            const badgeCell = com_el("td");
             badgeCell.appendChild(dash_badge(item));
             tr.appendChild(badgeCell);
 
@@ -172,9 +164,9 @@ document.addEventListener("DOMContentLoaded", function () {
         ];
         summaryCards.replaceChildren();
         cards.forEach(function ([name, value]) {
-            const card = dash_el("div", "dash-card");
-            card.appendChild(dash_el("span", "", name));
-            card.appendChild(dash_el("strong", "", value));
+            const card = com_el("div", "dash-card");
+            card.appendChild(com_el("span", "", name));
+            card.appendChild(com_el("strong", "", value));
             summaryCards.appendChild(card);
         });
     }
@@ -183,7 +175,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function dash_render_summary_daily(daily) {
         dailyChart.replaceChildren();
         if (!daily.length) {
-            dailyChart.appendChild(dash_el("p", "muted", "기록이 없습니다."));
+            dailyChart.appendChild(com_el("p", "muted", "기록이 없습니다."));
             return;
         }
 
@@ -191,13 +183,13 @@ document.addEventListener("DOMContentLoaded", function () {
         const unit = 110 / maxTotal;   // px
 
         daily.forEach(function (d) {
-            const day = dash_el("div", "dash-day");
+            const day = com_el("div", "dash-day");
             day.title = `전체 ${d.total} · 정상 ${d.ok} · 불량 ${d.ng} · 실패 ${d.failed}`;
-            day.appendChild(dash_el("strong", "", String(d.total)));
+            day.appendChild(com_el("strong", "", String(d.total)));
 
-            const bar = dash_el("div", "dash-bar");
+            const bar = com_el("div", "dash-bar");
             [["seg-ok", d.ok], ["seg-ng", d.ng], ["seg-fail", d.failed]].forEach(function ([cls, count]) {
-                const seg = dash_el("div", cls);
+                const seg = com_el("div", cls);
                 seg.style.height = `${count * unit}px`;
                 if (count > 0 && count * unit >= 12) {   // 칸이 글자보다 크면 숫자를 막대 안에
                     seg.textContent = count;
@@ -205,7 +197,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 bar.appendChild(seg);
             });
             day.appendChild(bar);
-            day.appendChild(dash_el("span", "", d.date.slice(5)));   // "12-04"
+            day.appendChild(com_el("span", "", d.date.slice(5)));   // "12-04"
             dailyChart.appendChild(day);
         });
     }
@@ -341,37 +333,37 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
             dash_clear_image_detail("");
-            detailBox.appendChild(dash_el("p", "error-text", com_get_error_message(error)));   // 403 · 404 서버 문장
+            detailBox.appendChild(com_el("p", "error-text", com_get_error_message(error)));   // 403 · 404 서버 문장
         }
     }
 
-    // ⑬ 상세 지표 (05 KPI 4장) — 실패한 검사는 이유만
+    // ⑬ 상세 지표 (03 · 4_KPI 4장) — 실패한 검사는 이유만
     function dash_render_image_detail(detail) {
         const result = detail.result;
         detailBox.replaceChildren();
 
         if (!result) {
-            const top = dash_el("p");
+            const top = com_el("p");
             top.appendChild(dash_badge(detail));
             detailBox.appendChild(top);
-            detailBox.appendChild(dash_el("p", "error-text", detail.error_message));
-            detailBox.appendChild(dash_el("p", "hint", "실패한 검사는 이미지와 실패 이유만 표시합니다."));
+            detailBox.appendChild(com_el("p", "error-text", detail.error_message));
+            detailBox.appendChild(com_el("p", "hint", "실패한 검사는 이미지와 실패 이유만 표시합니다."));
             return;
         }
 
-        const top = dash_el("p");
+        const top = com_el("p");
         top.appendChild(dash_badge({ status: detail.status, decision: result.decision }));
-        top.appendChild(dash_el("strong", "", `  박스 ${result.box_count}개`));
+        top.appendChild(com_el("strong", "", `  박스 ${result.box_count}개`));
         detailBox.appendChild(top);
 
-        detailBox.appendChild(dash_el("p", "",
+        detailBox.appendChild(com_el("p", "",
             `확신도 최고 ${dash_to_percent(result.max_confidence)} · 최저 ${dash_to_percent(result.min_confidence)} · 평균 ${dash_to_percent(result.avg_confidence)}`));
 
-        const table = dash_el("table", "dash-table");
-        const head = dash_el("tr");
-        ["클래스", "개수", "비율", "평균", "최고", "최저"].forEach((text) => head.appendChild(dash_el("th", "", text)));
-        table.appendChild(dash_el("thead")).appendChild(head);
-        const body = table.appendChild(dash_el("tbody"));
+        const table = com_el("table", "dash-table");
+        const head = com_el("tr");
+        ["클래스", "개수", "비율", "평균", "최고", "최저"].forEach((text) => head.appendChild(com_el("th", "", text)));
+        table.appendChild(com_el("thead")).appendChild(head);
+        const body = table.appendChild(com_el("tbody"));
         if (result.classes.length) {
             result.classes.forEach((c) => body.appendChild(dash_class_row(c, result.box_count)));
         } else {
@@ -379,7 +371,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         detailBox.appendChild(table);
 
-        detailBox.appendChild(dash_el("p", "hint", `모델 ${detail.model_key} · 추론 ${result.inference_ms} ms`));
+        detailBox.appendChild(com_el("p", "hint", `모델 ${detail.model_key} · 추론 ${result.inference_ms} ms`));
     }
 
     // 박스 라벨이 이미지 폭보다 길면 글씨를 줄이고, 그래도 길면 끝을 "…" 로 (STEP 05)
@@ -396,7 +388,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // F04 : 원본 이미지 + 박스
-    // <img src> 는 Bearer 를 못 붙이므로 api 로 바이트(blob)를 받아 canvas 에 그림 (15 공통개발규약 5장)
+    // <img src> 는 Bearer 를 못 붙이므로 api 로 바이트(blob)를 받아 canvas 에 그림 (07 공통개발규약 6장 "모든 요청")
     async function dash_draw_image(detail) {
         const attemptId = String(detail.attempt_id);
         const boxes = detail.result ? detail.result.boxes : [];
