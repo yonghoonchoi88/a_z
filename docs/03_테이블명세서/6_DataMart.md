@@ -3,8 +3,8 @@
 | 항목 | 내용 |
 | --- | --- |
 | 문서 | 03 테이블명세서 — [목차](README.md) |
-| 버전 | v1.9 |
-| 작성일 | 2026-12-09 |
+| 버전 | v1.10 |
+| 작성일 | 2026-12-10 |
 | 구현 | 테이블 `dash_inspection_mart` · `dash_class_mart`, 함수 `dashboard/services.py` 의 `dash_build_mart()` · `dash_build_class_mart()` |
 | 관련 문서 | [02 ERD 6장 Data Mart 구조](../02_ERD.md) · 4_KPI · 7_데이터매핑 3 · 4장 |
 
@@ -47,7 +47,7 @@ Grain: 검사 1회 × 검출된 클래스 1종당 1줄 · 박스가 있는 클�
 | requested_at | TIMESTAMP WITH TIME ZONE |  | 불가 | 요청 시각 (기간 필터용) |
 | username | VARCHAR(150) |  | 불가 | 요청자 ID (사용자 필터용) |
 | label | VARCHAR(50) | UK(attempt_id, label) | 불가 | 클래스 이름 (7종) |
-| box_count | INTEGER (≥ 1) |  | 불가 | 그 클래스의 박스 개수 |
+| box_count | INTEGER (≥ 0) |  | 불가 | 그 클래스의 박스 개수 (실제 값은 1 이상, 아래 설명 · v1.10 RF23) |
 | max_confidence | DOUBLE PRECISION |  | 불가 | 그 클래스의 최고 확신도 |
 | min_confidence | DOUBLE PRECISION |  | 불가 | 그 클래스의 최저 확신도 |
 | avg_confidence | DOUBLE PRECISION |  | 불가 | 그 클래스의 평균 확신도 |
