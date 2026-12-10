@@ -26,7 +26,7 @@ Grain: 검사 요청 1회당 1줄 (실패 포함) · 통계 화면용으로 여�
 | status | VARCHAR(10) |  | 불가 | `SUCCESS` / `FAILED` |
 | error_message | TEXT |  | 허용 | 실패 이유 (성공이면 NULL) |
 | decision | VARCHAR(2) |  | 허용 | `OK` / `NG` (실패면 NULL) |
-| max_confidence | DOUBLE PRECISION |  | 허용 | 최고 확신도 (실패 또는 박스 0개면 NULL) |
+| max_confidence | DOUBLE PRECISION |  | 허용 | 최고 확신도 — 불량 박스 기준 (실패 또는 불량 박스 0개면 NULL · 최저 · 평균은 전체 박스 기준 · RF19) |
 | min_confidence | DOUBLE PRECISION |  | 허용 | 최저 확신도 (실패 또는 박스 0개면 NULL) |
 | avg_confidence | DOUBLE PRECISION |  | 허용 | 평균 확신도 = 박스 전체 평균 (실패 또는 박스 0개면 NULL) |
 | box_count | INTEGER (≥ 0) |  | 허용 | 박스 개수 (실패면 NULL) |

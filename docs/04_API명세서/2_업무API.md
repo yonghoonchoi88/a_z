@@ -51,7 +51,7 @@
 | device_code · is_device_on | 검사한 장치 · 그 순간 상태 | insp_inference_attempt.device_id · is_device_on |
 | is_defect | 불량 여부 → `true` = NG. **DRF 가 판정** ([01 기능정의서 4-1](../01_기능정의서.md), v1.8) | insp_inference_result.decision |
 | detections[] | 검출 박스 (class_id, label, confidence, bbox = [x1, y1, x2, y2] 원본 픽셀). FastAPI API-6-2 결과 그대로 (`class_id` 는 v1.8 추가) | insp_detection_box 1개당 1줄 (`class_id` 는 저장 안 함) |
-| confidence | 불량 클래스 박스 중 최고 확신도, DRF 가 계산 (없으면 0.0) | insp_inference_result.confidence (박스 0개면 NULL) |
+| confidence | 불량 클래스 박스 중 최고 확신도, DRF 가 계산 (없으면 0.0) | insp_inference_result.confidence (불량 박스 0개면 NULL · RF19) |
 | model_name · inference_ms | 사용한 모델 · 모델 추론 시간 (ms) | insp_inference_attempt.ai_model_id · insp_inference_result.inference_ms |
 
 오류 (실제 응답)
@@ -187,12 +187,12 @@ JSON 만 · `Authorization: Bearer` 필요
 | 연결 실패 (서버 꺼짐) | FAILED | `AI 서버에 연결할 수 없습니다.` | 503 |
 | 시간 초과 (8초) | FAILED | `AI 서버 응답 시간이 초과되었습니다.` | 503 |
 | 오류 응답 (200 이 아님) | FAILED | `AI 서버가 오류를 응답했습니다. (코드 500)` | 503 |
-| 잘못된 응답 (JSON 아님 · 필드 빠짐 · 모르는 모델 이름) | FAILED | `AI 서버 응답 형식이 올바르지 않습니다.` | 503 |
+| 잘못된 응답 (JSON 아님 · 필드 빠짐 · 모르는 모델 이름 · 확신도가 0 ~ 1 밖이거나 NaN) | FAILED | `AI 서버 응답 형식이 올바르지 않습니다.` | 503 |
 
 - 어떤 실패도 OK / NG 로 저장하지 않고, 가짜 결과로 대신하지 않습니다.
 - 시간 초과 8초는 브라우저 요청 제한(10초, `static/js/api.js`)보다 짧게 둡니다. 그래야 화면이 실패를 보여 줄 때 서버에도 실패로 저장됩니다.
 - DRF 는 업로드된 원본 파일을 **다시 압축하지 않고 그대로** 보냅니다. 다시 압축하면 픽셀이 바뀌어 확신도가 FastAPI 단독 결과와 달라집니다. ([06 · 1-2_인증화면AI검증 17장](../06_실행검증및연결도/1-2_인증화면AI검증.md) AI4)
-- 판정은 `inspections/services.py` 의 `insp_judge_inference()` 가 합니다. 불량 클래스(`settings.NOT_DEFECT_CLASSES` 에 없는 클래스) 박스가 1개 이상이면 `is_defect = true`, `confidence` = 불량 박스 중 최고 확신도입니다.
+- 판정은 `inspections/services.py` 의 `_insp_judge_inference()` 가 합니다. 불량 클래스(`settings.NOT_DEFECT_CLASSES` 에 없는 클래스) 박스가 1개 이상이면 `is_defect = true`, `confidence` = 불량 박스 중 최고 확신도입니다.
 - DRF 가 이미지 · 10MB 검사(API-4-1 의 400)를 먼저 하므로 FastAPI 의 400 · 413 · 422 는 보통 나오지 않습니다. 나오면 "오류 응답" 으로 처리합니다.
 
 ---

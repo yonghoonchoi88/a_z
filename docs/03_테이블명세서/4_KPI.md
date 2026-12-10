@@ -92,8 +92,8 @@
 | --- | --- | --- | --- |
 | 판정 | OK / NG | insp_inference_result.decision | 실패면 "실패" + 실패 이유 (insp_inference_attempt.error_message) |
 | 박스 수 | 박스 개수 | insp_inference_result.box_count | 0개면 0 |
-| 이미지 최고 확신도 | 박스 확신도 최댓값 | insp_inference_result.confidence | 표시 안 함 (NULL) |
-| 이미지 최저 · 평균 확신도 | 박스 확신도 최솟값 · 평균 | insp_detection_box.confidence | 표시 안 함 (NULL) |
+| 이미지 최고 확신도 | 불량 박스 확신도 최댓값 (불량 박스 0개면 NULL · RF19) | insp_inference_result.confidence | 표시 안 함 (NULL) |
+| 이미지 최저 · 평균 확신도 | 전체 박스 확신도 최솟값 · 평균 | insp_detection_box.confidence | 표시 안 함 (NULL) |
 | 클래스별 개수 · 평균 · 최고 · 최저 확신도 | `label` 별로 묶어 개수 · 평균 · 최댓값 · 최솟값 | insp_detection_box.label, confidence | 표 없음 |
 | 클래스 비율 | 클래스 개수 ÷ 박스 수 × 100 (화면에서 계산) | insp_detection_box.label | 표 없음 |
 

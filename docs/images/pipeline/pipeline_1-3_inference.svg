@@ -35,10 +35,10 @@
 <text x="823.0" y="235.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">POST /predict</text>
 <text x="823.0" y="252.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">YOLO11 final_best.pt</text>
 <rect x="390.0" y="288.0" width="220" height="58" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
-<text x="500.0" y="313.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">insp_judge_inference()</text>
+<text x="500.0" y="313.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">_insp_judge_inference()</text>
 <text x="500.0" y="330.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">불량 박스 1개 이상 = NG</text>
 <rect x="390.0" y="366.0" width="220" height="58" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#s)"/>
-<text x="500.0" y="391.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">insp_save_inference()</text>
+<text x="500.0" y="391.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">_insp_save_inference()</text>
 <text x="500.0" y="408.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#1E293B">한 트랜잭션 · 실패도 저장</text>
 <path d="M723.0,370.0 A100.0,7 0 0 1 923.0,370.0 L923.0,420.0 A100.0,7 0 0 1 723.0,420.0 Z" fill="#ECFDF5" stroke="#2FA67F" stroke-width="1.5" filter="url(#s)"/>
 <path d="M723.0,370.0 A100.0,7 0 0 0 923.0,370.0" fill="none" stroke="#2FA67F" stroke-width="1.5"/>
@@ -56,7 +56,7 @@
 <text x="312.5" y="94.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">/insp/api/inference/</text>
 <rect x="633.7" y="205.0" width="65.5" height="20" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
 <text x="666.5" y="219.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">② 이미지</text>
-<rect x="623.3" y="253.0" width="86.5" height="20" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<rect x="623.3" y="253.0" width="86.4" height="20" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
 <text x="666.5" y="267.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">③ 검출 JSON</text>
 <rect x="639.4" y="385.0" width="54.2" height="20" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
 <text x="666.5" y="399.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">④ 저장</text>

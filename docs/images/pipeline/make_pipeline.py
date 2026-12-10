@@ -195,8 +195,8 @@ DIAGRAMS = {
             "s":  B(1, 1, "insp_run_inference()", "장치 켜짐 확인"),
             "g":  B(1, 2, "aig_analyze_image()", "원본 그대로 전송 · 8초 제한"),
             "p":  B(2, 2, "POST /predict", "YOLO11 final_best.pt"),
-            "j":  B(1, 3, "insp_judge_inference()", "불량 박스 1개 이상 = NG"),
-            "w":  B(1, 4, "insp_save_inference()", "한 트랜잭션 · 실패도 저장"),
+            "j":  B(1, 3, "_insp_judge_inference()", "불량 박스 1개 이상 = NG"),
+            "w":  B(1, 4, "_insp_save_inference()", "한 트랜잭션 · 실패도 저장"),
             "t":  B(2, 4, "DB 6개 테이블", "insp_ · dash_ · media/raw/", style="store", shape="db", h=64),
             "e":  B(0, 2, "추론 실패: …", "409 · 503 (NG 와 구분)", style="err"),
             "r":  B(0, 4, "결과 표시", "insp_render_inference_result()", "배지 · 신뢰도 · 검출 목록", style="ui", h=64),
@@ -387,7 +387,7 @@ DIAGRAMS.update({
             "cam": B(0, 1, "컨베이어 카메라", "(나중 · F-16)", dash=True),
             "api": B(1, 0, "추론 API", "POST /insp/api/inference/"),
             "run": B(1, 1, "insp_run_inference()", "장치 확인 · AI 호출 · 판정"),
-            "svc": B(1, 2, "insp_save_inference()", "한 트랜잭션 (5장)"),
+            "svc": B(1, 2, "_insp_save_inference()", "한 트랜잭션 (5장)"),
             "ai":  B(2, 1, "POST /predict", "YOLO11", dx=-30),
             "sil": B(2, 2, "운영 DB (Silver 역할)", "추론 시도 · 추론 결과 · 상세 결과", style="store", shape="db", dx=-110, w=210, h=66),
             "raw": B(2, 3, "Bronze 원본 행", "dash_save_raw()", "위치 · 해시 · 업로드 정보", style="store", shape="db", dx=-110, w=210, h=76),
@@ -418,7 +418,7 @@ DIAGRAMS.update({
         lane_w=[300, 320, 520], box_w=[230, 240, 210], lane_dx=[0, 0, 0], row_h=86,
     ),
     "pipeline_5_save_order.svg": dict(
-        lanes=["Django DRF · insp_save_inference() 한 트랜잭션", "저장소"],
+        lanes=["Django DRF · _insp_save_inference() 한 트랜잭션", "저장소"],
         nodes={
             "t0": B(0, 0, "트랜잭션 시작", "transaction.atomic()"),
             "t1": B(0, 1, "① 추론 시도", "장치 상태 · 모델 · 요청 시각"),
