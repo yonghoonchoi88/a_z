@@ -3,3 +3,8 @@
 2026-12-10,최용훈,Docs,정리 후보 시점별로 나눔,07 5-1 표에 시점 칸 · 이번 리팩토링 RF1 ~ RF8 · RF13 / Docker 때 RF9 · RF10 / 개발이 끝난 뒤 RF12 / 끝남 RF11,완료,07 5-1
 2026-12-10,최용훈,Docs,리팩토링 기록 문서 만듦,06 · 4_코드리뷰리팩토링.md (진행 방식 · 파일별 검토 순서 01 ~ 07 · STEP 01 확인 표 B1 ~ B12) · 06 목차 · 3_코드구조 · docs 안내 v1.10 (진행 중) · 07 검증 번호에 B,완료,06 · 4 · v1.10
 2026-12-10,최용훈,Todo,STEP 01 수정 전 기존 기능 확인,Git 상태 · 백업 (B1 ~ B3) · check · showmigrations · makemigrations --check · test (B4 ~ B7) · 실행 확인 (B8 ~ B12) → 결과를 06 · 4 3장에 기록,예정,06 · 4 3장
+2026-12-10,최용훈,Test,로컬 자동 테스트 accounts,DRF/local_tests/test_accounts.py 15개 (API-3-1 ~ API-3-5 상태 코드 · 응답 모양 · 비밀번호 해시) · Git 제외 (.gitignore) · 07 5장 규칙,완료,06 · 4 3-4
+2026-12-10,최용훈,Test,로컬 자동 테스트 inspections,DRF/local_tests/test_inspections.py 21개 (AI 검사 성공 · 판정 · 원본 그대로 전송 · AI 실패 5가지 503 · 장치 꺼짐 409 · 400 · 401 · 장치 API) · AI 서버는 requests.post 가짜 응답 · 임시 media 폴더 · 일부러 코드를 틀리게 바꾸면 테스트가 실패하는 것도 확인,완료,06 · 4 3-4
+2026-12-10,최용훈,Todo,원본 저장 경로 검토 (RF14),dash_save_raw 가 object_uri 를 BASE_DIR 기준으로 만들어 MEDIA_ROOT 가 DRF/ 밖이면 오류 → STEP 02 에서 판단,예정,07 5-1 RF14
+2026-12-10,최용훈,Fix,잘못된 위치에 커밋한 문서 정리,~/a_z/DRF 에서 압축을 풀어 DRF/docs/ 에 문서 3개가 새로 커밋됨 (48c8224) → DRF/docs/ 삭제 · 원래 docs/ 에 반영 · 명령 블록 첫 줄에 cd 로 폴더 적기,완료,48c8224
+2026-12-10,최용훈,Test,STEP 01 기본 점검 결과,check 이상 없음 · showmigrations 모두 [X] · makemigrations --check No changes · test 15개 OK (local_tests 까지 찾음) → 06 · 4 3-2 B4 ~ B7-1 기록,완료,06 · 4 3장
