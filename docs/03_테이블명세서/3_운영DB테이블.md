@@ -3,8 +3,8 @@
 | 항목 | 내용 |
 | --- | --- |
 | 문서 | 03 테이블명세서 — [목차](README.md) |
-| 버전 | v1.9 |
-| 작성일 | 2026-12-09 |
+| 버전 | v1.10 |
+| 작성일 | 2026-12-10 |
 | 기준 | `DRF/accounts`, `DRF/inspections`, `DRF/dashboard` 의 models.py 에서 추출 |
 | DB | 현재 SQLite (개발용) · 운영 PostgreSQL 기준 자료형으로 표기 |
 | 관련 문서 | [02 ERD](../02_ERD.md) · 5_Lakehouse · 6_DataMart (원본 · 마트 테이블) |
@@ -50,7 +50,7 @@ Grain: 장치 1대당 1줄
 | id | BIGINT | PK | 불가 | 디바이스 번호 |
 | code | VARCHAR(50) | UK | 불가 | 디바이스 코드 (예: `web-upload`) |
 | name | VARCHAR(100) |  | 불가 | 이름 (예: 웹 업로드) |
-| type | VARCHAR(20) |  | 불가 | `upload` / `camera` |
+| type | VARCHAR(20) |  | 불가 | `upload` / `camera` 만 (CHECK, v1.10) |
 | created_at | TIMESTAMP WITH TIME ZONE |  | 불가 | 등록 시각 (자동) |
 | is_device_on | BOOLEAN |  | 불가 | 지금 켜져 있는지 (기본 true). 관리자가 변경. **카메라만 false 가능** (CHECK) |
 
@@ -130,6 +130,7 @@ Grain: 검출된 이물 1개당 1줄
 | --- | --- | --- | --- | --- |
 | insp_device | (자동) | UNIQUE | code | 같은 장치 중복 등록 방지 |
 | insp_device | device_only_camera_can_turn_off | CHECK | type = 'camera' OR is_device_on = true | 웹 업로드는 끌 수 없음 (카메라만 켜고 끔) |
+| insp_device | device_type_valid | CHECK | type IN ('upload', 'camera') | 장치 종류 표준화 (v1.10 · 마이그레이션 `inspections/0007_device_type_check`) |
 | insp_ai_model | (자동) | UNIQUE | model_key | 같은 모델 중복 등록 방지 |
 | insp_inference_attempt | attempt_status_valid | CHECK | status IN ('SUCCESS', 'FAILED') | 상태값 표준화 |
 | insp_inference_result | (자동) | UNIQUE | attempt_id | 시도 1건당 결과 1건 (1:1) |

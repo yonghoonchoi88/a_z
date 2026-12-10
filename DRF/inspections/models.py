@@ -39,6 +39,10 @@ class InspDevice(models.Model):
                 name="device_only_camera_can_turn_off",
                 violation_error_message=DEVICE_ONLY_CAMERA_MESSAGE,
             ),
+            models.CheckConstraint(   # choices 는 화면 · 검사용이라 DB 에서도 두 값만 허용 (RF18)
+                condition=Q(type__in=["upload", "camera"]),
+                name="device_type_valid",
+            ),
         ]
 
     def __str__(self):
