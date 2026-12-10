@@ -19,14 +19,14 @@ class AigServerError(Exception):
 def aig_load_image(image_file):
     """
     [이미지 읽기]
-    업로드된 파일 → Pillow 이미지(RGB)
+    업로드된 파일 → Pillow 이미지 (가로 · 세로 크기용)
 
     - serializer 검사 과정에서 파일을 한 번 읽었기 때문에
       seek(0) 으로 처음 위치로 되돌린 뒤 다시 읽습니다.
+    - 크기만 쓰므로 머리 부분만 읽고 픽셀 전체는 풀지 않음 (RF50)
     """
     image_file.seek(0)
-    image = Image.open(image_file)
-    return image.convert("RGB")
+    return Image.open(image_file)
 
 
 def aig_analyze_image(image_file):
@@ -40,7 +40,7 @@ def aig_analyze_image(image_file):
         "model_name": str,
         "inference_ms": float,
     }
-    - OK / NG 판정은 하지 않음 → inspections.services.insp_judge_inference() 가 함
+    - OK / NG 판정은 하지 않음 → inspections.services._insp_judge_inference() 가 함
     - 실패하면 AigServerError (실패 이유 4가지를 나눠서)
     - 라이브 이벤트(이미지 들어오면 → 저장 → 분석)에서도 이 함수를 그대로 호출합니다.
     """
@@ -72,10 +72,13 @@ def aig_analyze_image(image_file):
             bbox = [float(v) for v in d["bbox"]]
             if len(bbox) != 4:
                 raise ValueError("bbox 는 4개 값")
+            confidence = float(d["confidence"])
+            if not 0 <= confidence <= 1:   # 0 ~ 1 밖 · NaN → 잘못된 응답 (DB CHECK 에서 500 이 나지 않게 · RF48)
+                raise ValueError("confidence 는 0 ~ 1")
             detections.append({
                 "class_id": int(d["class_id"]),
                 "label": str(d["label"]),
-                "confidence": float(d["confidence"]),
+                "confidence": confidence,
                 "bbox": bbox,
             })
         return {

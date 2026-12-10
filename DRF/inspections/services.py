@@ -2,7 +2,7 @@ from django.conf import settings
 from django.db import transaction
 
 from ai_gateway.services import BAD_RESPONSE_MESSAGE, AigServerError, aig_analyze_image, aig_load_image   # AI 서버 호출은 통로(ai_gateway)에 맡김
-from dashboard.services import dash_build_class_mart, dash_build_mart, dash_save_raw
+from dashboard.services import dash_build_class_mart, dash_build_mart, dash_remove_raw_file, dash_save_raw
 
 from .models import InspAIModel, InspDetectionBox, InspInferenceAttempt, InspInferenceResult
 
@@ -11,7 +11,7 @@ from .models import InspAIModel, InspDetectionBox, InspInferenceAttempt, InspInf
 DEVICE_OFF_MESSAGE = "{name} 장치가 꺼져 있습니다."
 
 
-def insp_judge_inference(detections):
+def _insp_judge_inference(detections):
     """
     [OK / NG 판정] 01 기능정의서 4-1 — FastAPI 가 아니라 DRF 가 판정
     - 불량 클래스(NOT_DEFECT_CLASSES 에 없는 클래스) 박스가 1개 이상이면 NG
@@ -37,7 +37,7 @@ def insp_run_inference(*, user, device, image_file, requested_at):
 
     # 1️⃣ 장치가 꺼져 있으면 AI 를 부르지 않고 실패로 기록
     if not device.is_device_on:
-        attempt = insp_save_inference(
+        attempt = _insp_save_inference(
             user=user, device=device, image_file=image_file, requested_at=requested_at,
             error_message=DEVICE_OFF_MESSAGE.format(name=device.name),
         )
@@ -47,74 +47,83 @@ def insp_run_inference(*, user, device, image_file, requested_at):
     image = aig_load_image(image_file)
     try:
         ai_result = aig_analyze_image(image_file)   # 원본 그대로 전송 (image 는 가로 · 세로 크기용)
-        if not InspAIModel.objects.filter(model_key=ai_result["model_name"]).exists():
+        ai_model = InspAIModel.objects.filter(model_key=ai_result["model_name"]).first()   # 한 번 읽어 저장에도 씀 (RF52)
+        if ai_model is None:
             raise AigServerError(BAD_RESPONSE_MESSAGE)   # 등록되지 않은 모델 이름 = 잘못된 응답
     except AigServerError as error:
-        attempt = insp_save_inference(
+        attempt = _insp_save_inference(
             user=user, device=device, image_file=image_file, requested_at=requested_at,
             error_message=str(error),
         )
         return attempt, None, None
 
     # 3️⃣ 판정 (DRF 업무 규칙) → 결과까지 저장
-    ai_result = {**ai_result, **insp_judge_inference(ai_result["detections"])}
-    attempt = insp_save_inference(
+    ai_result = {**ai_result, **_insp_judge_inference(ai_result["detections"])}
+    attempt = _insp_save_inference(
         user=user, device=device, image_file=image_file, requested_at=requested_at,
-        ai_result=ai_result,
+        ai_model=ai_model, ai_result=ai_result,
     )
     return attempt, ai_result, (image.width, image.height)
 
 
-@transaction.atomic
-def insp_save_inference(*, user, device, image_file, requested_at, ai_result=None, error_message=None) -> InspInferenceAttempt:
+def _insp_save_inference(
+    *, user, device, image_file, requested_at, ai_model=None, ai_result=None, error_message=None,
+) -> InspInferenceAttempt:
     """
     [검사 기록 저장] 검사 요청 1회 → 추론 시도 · 원본 · 결과 · 박스 · 검사 마트 · 클래스별 마트
 
-    - 한 트랜잭션: 중간에 하나라도 실패하면 DB 저장은 전부 없던 일로 되돌림
+    - 한 트랜잭션: 중간에 하나라도 실패하면 DB 저장은 전부 없던 일로 되돌리고, 이미 쓴 원본 파일도 지움 (RF49)
     - 성공 : ai_result = FastAPI 검출 결과 + DRF 판정 (is_defect · confidence)
     - 실패 : ai_result 없이 error_message 만 (장치 꺼짐 · AI 서버 장애)
     → 추론 시도 · 원본 · 검사 마트만 생기고, 결과 · 박스 · 클래스별 마트는 없음
     """
 
-    # 실제로 추론한 모델 (실패해서 응답이 없으면 설정의 기본 모델)
-    model_key = ai_result["model_name"] if ai_result else settings.AI_MODEL_KEY
-    ai_model = InspAIModel.objects.get(model_key=model_key)
+    raw = None   # 원본을 쓴 뒤 DB 가 되돌려지면 파일을 지우기 위해 기억 (RF49)
+    try:
+        with transaction.atomic():
+            # 실제로 추론한 모델 (실패해서 응답이 없으면 설정의 기본 모델)
+            if ai_model is None:
+                ai_model = InspAIModel.objects.get(model_key=settings.AI_MODEL_KEY)
 
-    # 1️⃣ 추론 시도 (장치 상태는 지금 값을 복사 → 검사 당시 값으로 남음)
-    attempt = InspInferenceAttempt.objects.create(
-        user=user,
-        device=device,
-        ai_model=ai_model,
-        is_device_on=device.is_device_on,
-        file_name=image_file.name,
-        status=InspInferenceAttempt.Status.SUCCESS if ai_result else InspInferenceAttempt.Status.FAILED,
-        error_message=error_message,
-        requested_at=requested_at,
-    )
-
-    # 2️⃣ 원본 (실패해도 저장)
-    dash_save_raw(attempt, image_file)
-
-    # 3️⃣ 결과 · 박스 (성공했을 때만)
-    if ai_result:
-        detections = ai_result["detections"]
-        result = InspInferenceResult.objects.create(
-            attempt=attempt,
-            decision="NG" if ai_result["is_defect"] else "OK",
-            confidence=ai_result["confidence"] if detections else None,   # 0개면 0.0 → NULL
-            box_count=len(detections),
-            inference_ms=ai_result["inference_ms"],
-        )
-        InspDetectionBox.objects.bulk_create([
-            InspDetectionBox(
-                result=result, label=d["label"], confidence=d["confidence"],
-                x1=d["bbox"][0], y1=d["bbox"][1], x2=d["bbox"][2], y2=d["bbox"][3],
+            # 1️⃣ 추론 시도 (장치 상태는 지금 값을 복사 → 검사 당시 값으로 남음)
+            attempt = InspInferenceAttempt.objects.create(
+                user=user,
+                device=device,
+                ai_model=ai_model,
+                is_device_on=device.is_device_on,
+                file_name=image_file.name,
+                status=InspInferenceAttempt.Status.SUCCESS if ai_result else InspInferenceAttempt.Status.FAILED,
+                error_message=error_message,
+                requested_at=requested_at,
             )
-            for d in detections
-        ])
 
-    # 4️⃣ 마트 2개
-    dash_build_mart(attempt)
-    dash_build_class_mart(attempt)
+            # 2️⃣ 원본 (실패해도 저장)
+            raw = dash_save_raw(attempt, image_file)
+
+            # 3️⃣ 결과 · 박스 (성공했을 때만)
+            if ai_result:
+                detections = ai_result["detections"]
+                result = InspInferenceResult.objects.create(
+                    attempt=attempt,
+                    decision="NG" if ai_result["is_defect"] else "OK",
+                    confidence=ai_result["confidence"] if ai_result["is_defect"] else None,   # 불량 박스 0개면 0.0 → NULL (03 5장 · RF19)
+                    box_count=len(detections),
+                    inference_ms=ai_result["inference_ms"],
+                )
+                InspDetectionBox.objects.bulk_create([
+                    InspDetectionBox(
+                        result=result, label=d["label"], confidence=d["confidence"],
+                        x1=d["bbox"][0], y1=d["bbox"][1], x2=d["bbox"][2], y2=d["bbox"][3],
+                    )
+                    for d in detections
+                ])
+
+            # 4️⃣ 마트 2개
+            dash_build_mart(attempt)
+            dash_build_class_mart(attempt)
+    except Exception:
+        if raw is not None:
+            dash_remove_raw_file(raw)
+        raise
 
     return attempt

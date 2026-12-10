@@ -9,7 +9,7 @@ from django.db.models.functions import TruncDate
 from django.utils import timezone
 from django.utils.text import get_valid_filename
 
-from inspections.models import InspDetectionBox, InspInferenceAttempt, InspInferenceResult
+from inspections.models import InspInferenceAttempt, InspInferenceResult
 
 from .models import DashClassMart, DashInspectionMart, DashLakehouseRaw
 
@@ -49,21 +49,38 @@ def dash_save_raw(attempt: InspInferenceAttempt, image_file) -> DashLakehouseRaw
     target.parent.mkdir(parents=True, exist_ok=True)
 
     sha256 = hashlib.sha256()
-    with open(target, "wb") as f:
-        for chunk in image_file.chunks():    # chunks() 는 처음 위치부터 읽음
-            f.write(chunk)
-            sha256.update(chunk)
+    try:
+        with open(target, "wb") as f:
+            for chunk in image_file.chunks():    # chunks() 는 처음 위치부터 읽음
+                f.write(chunk)
+                sha256.update(chunk)
 
-    return DashLakehouseRaw.objects.create(
-        attempt=attempt,
-        object_uri=target.relative_to(settings.BASE_DIR).as_posix(),   # "media/raw/2026/12/04/12_kimchi.jpg"
-        file_sha256=sha256.hexdigest(),
-        raw_payload={
-            "file_name": image_file.name,
-            "size": image_file.size,
-            "content_type": getattr(image_file, "content_type", None),
-        },
-    )
+        return DashLakehouseRaw.objects.create(
+            attempt=attempt,
+            object_uri=target.relative_to(settings.BASE_DIR).as_posix(),   # "media/raw/2026/12/04/12_kimchi.jpg"
+            file_sha256=sha256.hexdigest(),
+            raw_payload={
+                "file_name": image_file.name,
+                "size": image_file.size,
+                "content_type": getattr(image_file, "content_type", None),
+            },
+        )
+    except Exception:
+        target.unlink(missing_ok=True)   # 쓰다가 · 기록하다가 실패하면 파일도 지움 (RF49)
+        raise
+
+
+def dash_remove_raw_file(raw: DashLakehouseRaw) -> None:
+    """
+    [원본 파일 지우기] 검사 기록 저장이 중간에 실패해 DB 가 되돌려졌을 때, 이미 쓴 원본 파일을 지움 (RF49)
+    - DB 는 트랜잭션으로 되돌아가지만 디스크 파일은 따로 지워야 함
+    """
+    (Path(settings.BASE_DIR) / raw.object_uri).unlink(missing_ok=True)
+
+
+def _dash_box_stats(result: InspInferenceResult) -> dict:
+    """박스 확신도 최저 · 평균 (박스 0개면 둘 다 None) — 검사 마트 · 이미지 상세가 같이 씀 (RF51)"""
+    return result.boxes.aggregate(min=Min("confidence"), avg=Avg("confidence"))
 
 
 def _dash_label_stats(attempt: InspInferenceAttempt) -> list[dict]:
@@ -103,7 +120,7 @@ def dash_build_mart(attempt: InspInferenceAttempt) -> DashInspectionMart:
 
     min_confidence = avg_confidence = None
     if result is not None:
-        stats = result.boxes.aggregate(min=Min("confidence"), avg=Avg("confidence"))
+        stats = _dash_box_stats(result)
         min_confidence = stats["min"]
         avg_confidence = stats["avg"]          # 박스 전체 평균 (박스 0개면 None)
 
@@ -149,11 +166,10 @@ def dash_build_class_mart(attempt: InspInferenceAttempt) -> list[DashClassMart]:
     return DashClassMart.objects.bulk_create(rows)
 
 
-
 # ─────────────────────────────────────────────
 # 조회 (이미지 목록 · 상세 · 기간 분석)
 # ─────────────────────────────────────────────
-def dash_period_range(date_from, date_to):
+def _dash_period_range(date_from, date_to):
     """
     한국시간 날짜 → 실제 비교할 시각 범위 [시작, 끝)
     - from 2026-12-04 → 2026-12-04 00:00 부터
@@ -175,14 +191,13 @@ def dash_list_images(*, user, date_from, date_to):
     if user is not None:
         attempts = attempts.filter(user=user)
 
-    start, end = dash_period_range(date_from, date_to)
+    start, end = _dash_period_range(date_from, date_to)
     if start:
         attempts = attempts.filter(requested_at__gte=start)
     if end:
         attempts = attempts.filter(requested_at__lt=end)
 
     return attempts
-
 
 
 def dash_get_image_detail(attempt_id):
@@ -209,7 +224,7 @@ def dash_get_image_stats(result: InspInferenceResult) -> dict:
     - 확신도는 모두 소수 넷째 자리 (최고는 추론 결과 confidence 를 반올림 · RF40)
     - 박스 0개면 확신도 None, classes 빈 목록
     """
-    stats = InspDetectionBox.objects.filter(result=result).aggregate(min=Min("confidence"), avg=Avg("confidence"))
+    stats = _dash_box_stats(result)
     classes = [
         {
             "label": row["label"],
@@ -249,7 +264,6 @@ def dash_get_image_file(attempt: InspInferenceAttempt):
     return path, content_type
 
 
-
 # ─────────────────────────────────────────────
 # 기간 분석 (Gold : 마트 2개를 조회할 때 집계 · 05 KPI 1 · 2장)
 # ─────────────────────────────────────────────
@@ -263,7 +277,7 @@ def _dash_in_period(queryset, *, user, date_from, date_to):
     if user is not None:
         queryset = queryset.filter(username=user.username)
 
-    start, end = dash_period_range(date_from, date_to)
+    start, end = _dash_period_range(date_from, date_to)
     if start:
         queryset = queryset.filter(requested_at__gte=start)
     if end:

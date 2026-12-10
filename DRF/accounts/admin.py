@@ -14,7 +14,7 @@ from inspections.models import InspAIModel, InspDetectionBox, InspDevice, InspIn
 from .models import User
 
 
-def acc_is_manager(request) -> bool:
+def _acc_is_manager(request) -> bool:
     """관리자(is_staff) 인가"""
     return request.user.is_active and request.user.is_staff
 
@@ -24,19 +24,19 @@ class AccStaffAdmin(admin.ModelAdmin):
     """[편집 가능] 관리자(is_staff)면 보기 · 추가 · 수정 · 삭제"""
 
     def has_module_permission(self, request):
-        return acc_is_manager(request)
+        return _acc_is_manager(request)
 
     def has_view_permission(self, request, obj=None):
-        return acc_is_manager(request)
+        return _acc_is_manager(request)
 
     def has_add_permission(self, request):
-        return acc_is_manager(request)
+        return _acc_is_manager(request)
 
     def has_change_permission(self, request, obj=None):
-        return acc_is_manager(request)
+        return _acc_is_manager(request)
 
     def has_delete_permission(self, request, obj=None):
-        return acc_is_manager(request)
+        return _acc_is_manager(request)
 
 
 class AccReadOnlyAdmin(AccStaffAdmin):
@@ -106,7 +106,7 @@ class AccDetectionBoxInline(admin.TabularInline):
     extra = 0
 
     def has_view_permission(self, request, obj=None):
-        return acc_is_manager(request)
+        return _acc_is_manager(request)
 
     def has_add_permission(self, request, obj=None):
         return False
