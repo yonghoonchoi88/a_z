@@ -205,7 +205,8 @@ def _dash_round4(value):
 def dash_get_image_stats(result: InspInferenceResult) -> dict:
     """
     [이미지 1장 지표] 05 KPI 4장 · 검사 마트 · 클래스별 마트와 같은 계산
-    → {"min_confidence", "avg_confidence", "classes": [{label, box_count, avg/max/min_confidence}, ...]}
+    → {"max_confidence", "min_confidence", "avg_confidence", "classes": [{label, box_count, avg/max/min_confidence}, ...]}
+    - 확신도는 모두 소수 넷째 자리 (최고는 추론 결과 confidence 를 반올림 · RF40)
     - 박스 0개면 확신도 None, classes 빈 목록
     """
     stats = InspDetectionBox.objects.filter(result=result).aggregate(min=Min("confidence"), avg=Avg("confidence"))
@@ -220,6 +221,7 @@ def dash_get_image_stats(result: InspInferenceResult) -> dict:
         for row in _dash_label_stats(result.attempt)
     ]
     return {
+        "max_confidence": _dash_round4(result.confidence),
         "min_confidence": _dash_round4(stats["min"]),
         "avg_confidence": _dash_round4(stats["avg"]),
         "classes": classes,
