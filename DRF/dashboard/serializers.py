@@ -111,7 +111,6 @@ class DashImageListSerializer(serializers.ModelSerializer):
         ]
 
 
-
 class DashImageBoxSerializer(serializers.ModelSerializer):
     """
     [박스 1개] 화면이 원본 이미지 위에 그릴 위치 (원본 픽셀 기준)

@@ -22,6 +22,7 @@ def dash_page(request):
     """
     return render(request, "dashboard/dashboard.html")
 
+
 def _dash_get_visible_image(request, attempt_id, not_found_message):
     """
     볼 수 있는 검사 1건 찾기 (본인 데이터 제한 · JWT STEP 08)
@@ -30,7 +31,7 @@ def _dash_get_visible_image(request, attempt_id, not_found_message):
     attempt = dash_get_image_detail(attempt_id)
     if attempt is None:
         raise NotFound(not_found_message)
-    if not request.user.is_staff and attempt.user.pk != request.user.pk:
+    if not request.user.is_staff and attempt.user_id != request.user.pk:
         raise PermissionDenied(OTHER_USER_MESSAGE)
     return attempt
 
