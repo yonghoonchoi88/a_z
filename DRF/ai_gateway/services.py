@@ -8,6 +8,9 @@ TIMEOUT_MESSAGE = "AI 서버 응답 시간이 초과되었습니다."
 BAD_STATUS_MESSAGE = "AI 서버가 오류를 응답했습니다. (코드 {code})"
 BAD_RESPONSE_MESSAGE = "AI 서버 응답 형식이 올바르지 않습니다."
 
+# 클래스 이름 최대 길이 = insp_detection_box.label (max_length=50) · PostgreSQL 은 넘으면 저장 오류 (RF67)
+LABEL_MAX_LENGTH = 50
+
 
 class AigServerError(Exception):
     """
@@ -72,12 +75,15 @@ def aig_analyze_image(image_file):
             bbox = [float(v) for v in d["bbox"]]
             if len(bbox) != 4:
                 raise ValueError("bbox 는 4개 값")
+            label = str(d["label"])
+            if len(label) > LABEL_MAX_LENGTH:   # DB 칸보다 긴 이름 → 잘못된 응답 (RF67)
+                raise ValueError("label 은 50자 이하")
             confidence = float(d["confidence"])
             if not 0 <= confidence <= 1:   # 0 ~ 1 밖 · NaN → 잘못된 응답 (DB CHECK 에서 500 이 나지 않게 · RF48)
                 raise ValueError("confidence 는 0 ~ 1")
             detections.append({
                 "class_id": int(d["class_id"]),
-                "label": str(d["label"]),
+                "label": label,
                 "confidence": confidence,
                 "bbox": bbox,
             })

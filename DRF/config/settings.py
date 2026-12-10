@@ -151,7 +151,8 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
-        "rest_framework.permissions.AllowAny",
+        # 기본은 로그인 필요 · 열어 둘 API(회원가입)는 view 에 AllowAny 를 적음 (RF2)
+        "rest_framework.permissions.IsAuthenticated",
     ],
 }
 
