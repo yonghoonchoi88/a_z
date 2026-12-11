@@ -305,9 +305,10 @@ erDiagram
 
 ## 8. 다음 변경 후보 (검토 중)
 
+- DB 전환 (SQLite → PostgreSQL) 은 2026-12-11 끝났습니다. 모델 코드는 그대로이고 `settings.py` 의 `DATABASES` 만 바뀌었습니다. ([06 · 5](06_실행검증및연결도/5_PostgreSQL전환.md))
+
 | 후보 | 내용 | 이유 | 영향 범위 |
 | --- | --- | --- | --- |
-| DB 전환 | SQLite → PostgreSQL | 운영 환경용 DB. 모델 코드는 그대로, `settings.py` 의 `DATABASES` 만 변경 | settings · 배포 |
 | Gold 집계 테이블 | `agg_daily_quality`(날짜 × 장치별 OK · NG · 실패 건수) 등 일별 집계 테이블 추가 | 지금은 조회할 때 마트를 GROUP BY 로 집계(데이터가 적어 충분히 빠름). 데이터가 많아져 기간 분석이 느려지면 추가 | 02 ERD · 03 테이블명세서 (4_KPI · 6_DataMart · 7_데이터매핑) |
 | Bronze AI 응답 | 원본 테이블에 FastAPI 응답 JSON 그대로 저장 | 판정 규칙이 바뀌었을 때 AI 를 다시 부르지 않고 결과를 다시 만들 수 있음 | 02 ERD · models · 03 · 7_데이터매핑 |
 | 판정값 | `UNKNOWN` 추가 여부 | 일반적인 판정 체계는 OK / NG / UNKNOWN. 이물 검출은 "판정 불가" 상황이 있는지 팀 확인 필요 | 01 기능정의서 4장 · models (CHECK) · 03 · 4_KPI |

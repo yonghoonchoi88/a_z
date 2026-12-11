@@ -6,7 +6,7 @@
 | 버전 | v1.10 |
 | 작성일 | 2026-12-10 |
 | 기준 | `DRF/accounts`, `DRF/inspections`, `DRF/dashboard` 의 models.py 에서 추출 |
-| DB | 현재 SQLite (개발용) · 운영 PostgreSQL 기준 자료형으로 표기 |
+| DB | PostgreSQL 17 (2026-12-11 SQLite 에서 전환) · 아래 자료형은 실제 DB 에서 읽어 확인함 ([06 · 5](../06_실행검증및연결도/5_PostgreSQL전환.md) G16) |
 | 관련 문서 | [02 ERD](../02_ERD.md) · 5_Lakehouse · 6_DataMart (원본 · 마트 테이블) |
 
 ---
@@ -153,6 +153,8 @@ Grain: 검출된 이물 1개당 1줄
 | Inference Attempt → Result · Raw · Mart · Class Mart | CASCADE | 시도를 지우면 함께 삭제 |
 | Inference Result → Detection Box | CASCADE | 결과를 지우면 박스도 함께 삭제 |
 
+- 이 삭제 규칙은 **Django 가 Python 에서** 처리합니다. 실제 DB 의 FK 8개에는 `ON DELETE` 가 없고 `DEFERRABLE INITIALLY DEFERRED` 입니다 (DBeaver 에는 NO ACTION 으로 보임). 그래서 Django (관리자 화면 · ORM) 를 거쳐 지울 때만 PROTECT · CASCADE 가 지켜지고, DB 에서 직접 지우면 FK 오류가 납니다. (06 · 5 G16)
+
 ---
 
 ## 8. 인덱스
@@ -166,3 +168,5 @@ Grain: 검출된 이물 1개당 1줄
 | dash_inspection_mart | requested_at | 일별 · 기간별 통계 집계 |
 | dash_class_mart | requested_at | 기간별 클래스 통계 집계 |
 | dash_class_mart | (attempt_id, label) | UK 제약이 만드는 인덱스 (검사별 클래스 조회에도 사용) |
+
+- 위 표는 목적이 있는 인덱스만 적었습니다. 실제 DB 에는 PK · UNIQUE 가 만드는 인덱스, `dash_class_mart.attempt_id` FK 인덱스, PostgreSQL 에서만 Django 가 자동으로 만드는 `*_like` 인덱스 4개 (`varchar_pattern_ops` · username · code · model_key · file_sha256, `LIKE 'abc%'` 검색용) 까지 모두 29개가 있습니다. (06 · 5 G16)

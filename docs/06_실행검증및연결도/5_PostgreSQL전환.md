@@ -64,9 +64,32 @@
 
 | 번호 | 확인 | 기대 결과 | 결과 | 상태 |
 | --- | --- | --- | --- | --- |
-| G11 | Django · AI 서버를 다시 켬 | 다시 켠 Django 가 PostgreSQL 을 씀 (전환 전에 켠 서버는 SQLite 를 씀) | | 미검증 |
-| G12 | 기존 계정 로그인 (관리자 · 일반) | 옮긴 비밀번호 해시로 로그인 · 권한 그대로 · PostgreSQL 의 `last_login` 이 바뀌고 SQLite 는 그대로 | | 미검증 |
-| G13 | 기록 화면 기존 기록 | 옮긴 기록 · 원본 이미지 · 기간 분석이 전환 전과 같음 | | 미검증 |
-| G14 | AI 검사 (김치 이미지) | 새 검사 번호 73 · 화면 = API = DB (결과 · 박스 · 마트) | | 미검증 |
-| G15 | 서버 재시작 뒤 유지 | Django 를 다시 켜도 G14 기록이 그대로 | | 미검증 |
-| G16 | DBeaver 구조 비교 | 표 · 칸 · 자료형 · PK · FK · 제약 · 인덱스가 02 ERD · 03 테이블명세서와 같음 | | 미검증 |
+| G11 | Django · AI 서버를 다시 켬 | 다시 켠 Django 가 PostgreSQL 을 씀 (전환 전에 켠 서버는 SQLite 를 씀) | 2026-12-11 사용자가 다시 켬: Django · AI 서버 08:41 시작 (`DRF/.env` 를 만든 뒤 · 그 전 서버는 08:21 시작이라 SQLite 를 쓰고 있었음). SQLite 는 내보낸 복사본과 `cmp` 로 같음 → 두 DB 가 어긋나지 않음. PostgreSQL 에 실제로 쓰는지는 G14 로 확인 | 성공 |
+| G12 | 기존 계정 로그인 (관리자 · 일반) | 옮긴 비밀번호 해시로 로그인 · 권한 그대로 (관리자: 회원 선택 칸 · 장치 체크박스 / 일반: 없음). JWT 로그인은 `last_login` 을 바꾸지 않음 (`UPDATE_LAST_LOGIN` 기본값 False) → DB 쪽 증거는 G14 | 2026-12-11 사용자 확인: 관리자 (admin) 로그인 · 회원 선택 칸 있음 / 일반 회원 로그인 · 회원 선택 칸 없음 | 성공 |
+| G13 | 기록 화면 기존 기록 | 옮긴 기록 · 원본 이미지 · 기간 분석이 전환 전과 같음 | 2026-12-11 사용자 확인 (admin): 맨 위 72번 (실패 · 12-10 17:43) · 회원 선택 기본 (본인) 42건 · 전체 71건 · user001 5건 · 원본 이미지 열림 · 기간 분석 나옴. API 를 PostgreSQL 에 직접 불러 같은 건수 확인 (본인 42 · `user=all` 71 · user001 5 · 전체 + 12-04 ~ 12-10 71). 기간 분석 숫자를 전환 전과 하나씩 비교하지는 않음 (데이터는 G6 스냅숏 비교로 같음) | 성공 |
+| G14 | AI 검사 (김치 이미지) | 새 검사 번호 73 · 화면 = API = DB (결과 · 박스 · 마트) | 2026-12-11 사용자 확인 (admin): 화면 73번 · 이물 · 박스 6개. PostgreSQL 읽기: 시도 73 (SUCCESS · 장치 1 · 모델 1 · 10:16 KST) · 결과 65 (NG · 0.9209 · box_count 6 · 314.4ms) · 박스 6줄 · lakehouse_raw 76 · inspection_mart 73 · class_mart 2줄 (최대 121) → G7 의 다음 번호대로 이어짐 · 검사 수 71 → 72. SQLite 는 `cmp` 로 그대로 → 새 기록은 PostgreSQL 에만 | 성공 |
+| G15 | 서버 재시작 뒤 유지 | Django 를 다시 켜도 G14 기록이 그대로 | 2026-12-11 사용자 확인: Django 를 10:16:58 에 다시 켬 (73번 검사 10:16:06 뒤 · 프로세스 시작 시각으로 확인) → 기록 화면 맨 위 73번 그대로 · 전체 72건. 컨테이너 (`kimchi-postgres`) 재시작 뒤 유지는 미확인 | 성공 |
+| G16 | DBeaver 구조 비교 | 표 · 칸 · 자료형 · PK · FK · 제약 · 인덱스가 02 ERD · 03 테이블명세서와 같음 | 2026-12-11 사용자: DBeaver 접속 성공 · 표 · 연결선 보임 (ER 그림에 `insp_detection_box` 가 빠져 보임 → 표는 있음, 박스 6줄 읽음). Claude: `information_schema` · `pg_constraint` · `pg_indexes` 를 읽어 03 · 3 / 5 / 6 과 비교 → a_z 표 9개 · 칸 73개 자료형 · 길이 · NULL 모두 같음 · PK 9 · FK 8 · UNIQUE · CHECK 모두 03 · 3 7장과 같음 · 03 · 3 8장 인덱스 모두 있음. 문서에 없는 점 3가지는 아래 "G16 에서 찾은 것" | 성공 |
+
+**G16 에서 찾은 것 (문서에 없는 점 · 잘못은 아님)**
+
+| 번호 | 실제 PostgreSQL | 03 문서 | 이유 |
+| --- | --- | --- | --- |
+| 1 | FK 8개가 모두 `DEFERRABLE INITIALLY DEFERRED` 이고 `ON DELETE` 가 없음 (DBeaver 에는 NO ACTION 으로 보임) | 03 · 3 7장 삭제 규칙 (PROTECT · CASCADE) | Django 는 `on_delete` 를 DB 가 아니라 Python 에서 처리함 → 삭제 규칙은 Django 를 거칠 때만 지켜짐 (DB 에서 직접 지우면 FK 오류) |
+| 2 | 인덱스 29개 · 03 · 3 8장에 없는 것: UNIQUE · PK 가 만드는 인덱스, `dash_class_mart.attempt_id` FK 인덱스, `*_like` (`varchar_pattern_ops`) 4개 (username · code · model_key · file_sha256) | 03 · 3 8장 (목적이 있는 인덱스만) | `*_like` 는 PostgreSQL 에서만 Django 가 자동으로 만듦 (`LIKE 'abc%'` 검색용) · SQLite 에는 없음 |
+| 3 | 제약 · 인덱스 이름이 옛 이름 (`accounts_user_pkey` · `inspections_*` · `dashboard_*`) | 03 은 "(자동)" | 표 이름을 `acc_` · `insp_` · `dash_` 로 바꾼 migration 이 표 이름만 바꾸고 제약 · 인덱스 이름은 그대로 둠 · 동작에는 영향 없음 |
+
+- 1 · 2 번은 사용자 결정으로 03 · 3 (7장 삭제 규칙 아래 · 8장 인덱스 아래) 에 설명을 넣음. 3 번은 이 기록으로 둠.
+
+## 5. 문서 표기 갱신 (2026-12-11)
+
+| 문서 | 바꾼 곳 |
+| --- | --- |
+| `README.md` | 3장 DB 줄 → PostgreSQL 17 · 7장 준비물 (Docker) · 실행 순서에 "2) DB 컨테이너" · `.env.example` 복사 · 실행 확인에 `docker ps` · 07 10장 안내 |
+| `docs/01_기능정의서.md` | 1-1 DB 줄 → PostgreSQL 17 (전환 날짜 · 06 · 5 링크) |
+| `docs/02_ERD.md` | 8장 다음 변경 후보에서 "DB 전환" 줄을 빼고 끝났다는 문장으로 |
+| `docs/03_테이블명세서/3_운영DB테이블.md` | 머리 표 DB 줄 · 7장 삭제 규칙은 Django 가 처리 (G16 1) · 8장 실제 인덱스 29개 (G16 2) |
+| `docs/06_실행검증및연결도/3_코드구조.md` | DRF 트리에 `.env.example` · `settings.py` 줄에 `DATABASES` 분기 |
+| `docs/07_공통개발규약.md` | 마이그레이션 전 백업 문장 → `~/a_z_backup/<날짜>/` · 전환 뒤는 10장 |
+| `docs/README.md` | v1.10 줄 "PostgreSQL 전환 전 · SQLite 그대로" → "SQLite 에서 진행" |
+| 그대로 | 06 · 2-1 / 2-2 · README 아키텍처 그림 (`make_pipeline.py`) 은 "저장소" · "DB" 로만 적혀 있어 SQLite 표기가 없음 · 06 · 4-x · 07 5장 리뷰 블록은 그때의 기록이라 그대로 |
