@@ -93,3 +93,5 @@
 | `docs/07_공통개발규약.md` | 마이그레이션 전 백업 문장 → `~/a_z_backup/<날짜>/` · 전환 뒤는 10장 |
 | `docs/README.md` | v1.10 줄 "PostgreSQL 전환 전 · SQLite 그대로" → "SQLite 에서 진행" |
 | 그대로 | 06 · 2-1 / 2-2 · README 아키텍처 그림 (`make_pipeline.py`) 은 "저장소" · "DB" 로만 적혀 있어 SQLite 표기가 없음 · 06 · 4-x · 07 5장 리뷰 블록은 그때의 기록이라 그대로 |
+
+**`DRF/requirements.txt` 다시 만듦 (2026-12-11 · 사용자 결정)**: 첫 무렵 커밋 (`a593aa4`) 뒤로 바뀌지 않아 `djangorestframework-simplejwt` · `psycopg` 가 빠져 있었음 (`pip install -r` 로는 JWT · PostgreSQL 동작 안 함). `uv export --format requirements-txt --no-hashes --no-dev` 로 다시 만듦 → 기존 10개 버전 그대로 · simplejwt 5.5.1 · pyjwt 2.15.1 · psycopg 3.3.10 · psycopg-binary 3.3.10 · typing-extensions 4.16.0 · tzdata (Windows 만) 추가. 확인: 빈 가상환경 (Python 3.12) 에 이 파일만으로 설치 → import 성공 (psycopg `binary`) · `check` 이상 없음 · PostgreSQL `kimchi` 연결 · 로컬 테스트 79개 OK → 07 8장 버전 기록 규칙에 DRF 추가.

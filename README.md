@@ -39,7 +39,7 @@
 | 웹 서버 · API | Python 3.12 · Django 6.1 · Django REST framework 3.18 · Simple JWT 5.5 |
 | AI 서버 | Python 3.10 · FastAPI · Uvicorn · Ultralytics 8.4.175 YOLO11 (`final_best.pt`, imgsz 1280, conf 0.25) · PyTorch 2.14.1 (CUDA 13.0) |
 | 화면 | Django 템플릿 · HTML · CSS · JavaScript (axios) |
-| DB | SQLite (개발) → PostgreSQL (운영 예정) |
+| DB | PostgreSQL 17 (Docker 컨테이너 `kimchi-postgres` 하나 · 드라이버 psycopg 3) · 전환 전 SQLite 는 되돌리기 · 비교용으로 남김 |
 | 개발 환경 | Windows + WSL2 (Ubuntu) · uv · VS Code · Git / GitHub |
 | 설계 도구 | Figma (화면) · Lucidchart (ERD) · SVG 흐름 그림 (`docs/images/pipeline/make_pipeline.py`) · Mermaid (분기 · 순서 그림) |
 
@@ -86,7 +86,7 @@ a_z/
 
 | 서버 | Python | 패키지 관리 | 준비물 |
 | --- | --- | --- | --- |
-| 웹 서버 `DRF/` | 3.12 | [uv](https://docs.astral.sh/uv/) | - |
+| 웹 서버 `DRF/` | 3.12 | [uv](https://docs.astral.sh/uv/) (`requirements.txt` 도 있음) | Docker (PostgreSQL 컨테이너 하나 · 없으면 SQLite 로 실행 가능) |
 | AI 서버 `ai-server/` | 3.10 (학습 환경과 같음) | uv (`requirements.txt` 도 있음) | 모델 파일 `ai-server/models/final_best.pt` (NDA, Git 에 없음 → 따로 받아서 넣기) · NVIDIA GPU (없으면 CPU 로 동작, 느림) |
 
 ```bash
@@ -97,9 +97,24 @@ uv run uvicorn main:app --host 127.0.0.1 --port 8001
 ```
 
 ```bash
-# 2) 웹 서버 (터미널 2, a_z 최상위에서)
+# 2) DB (PostgreSQL 17 컨테이너 하나 · 처음 한 번만, Docker 필요)
+#    관리자 비밀번호는 저장소 밖 파일에만 둠: ~/a_z_secrets/kimchi_pg_admin.env 에 POSTGRES_PASSWORD=<임의 값>
+docker run -d --name kimchi-postgres --restart unless-stopped \
+  --env-file ~/a_z_secrets/kimchi_pg_admin.env \
+  -e POSTGRES_INITDB_ARGS="--encoding=UTF8 --locale=C.UTF-8" \
+  -p 127.0.0.1:5433:5432 -v kimchi_pgdata:/var/lib/postgresql/data postgres:17-alpine
+#    컨테이너 안에서 앱 계정 kimchi_app (LOGIN · CREATEDB) 과 DB kimchi (소유자 kimchi_app · UTF8) 를 만듦
+#    → 자세한 순서 · 이유는 docs/06_실행검증및연결도/5_PostgreSQL전환.md 2 · 3장
+```
+
+```bash
+# 3) 웹 서버 (터미널 2, a_z 최상위에서)
 cd DRF
 uv sync
+
+# DB 접속 정보: 예시를 복사한 뒤 DB_PASSWORD 에 kimchi_app 비밀번호를 넣음 (.env 는 Git 제외)
+# .env 가 없거나 DB_ENGINE 이 postgresql 이 아니면 SQLite (db.sqlite3) 를 씀
+cp .env.example .env
 
 # 테이블 생성 + 기본 장치(web-upload · camera-01) · AI 모델 등록
 uv run python manage.py migrate
@@ -120,11 +135,13 @@ uv run python manage.py runserver
 | `http://127.0.0.1:8001/docs` | AI 서버 Swagger |
 
 - AI 서버가 꺼져 있어도 웹 서버는 동작하고, 검사는 실패로 기록됩니다.
+- DB 규칙 (접속 정보 위치 · 지우는 작업 · 백업 · 데이터 이전 · SQLite 로 되돌리기) 은 [07 공통개발규약 10장](docs/07_공통개발규약.md) 에 있습니다. `.env` 를 바꾸면 `runserver` 를 다시 켭니다.
 
 **실행 확인**
 
 ```bash
 cd ~/a_z/DRF
+docker ps --filter name=kimchi-postgres  # DB 컨테이너가 Up
 uv run python manage.py check            # 설정 · 모델 점검 (no issues 가 나와야 함)
 uv run python manage.py showmigrations   # 모든 migration 이 [X]
 curl http://127.0.0.1:8001/health         # AI 서버 · 모델 준비 (200)
