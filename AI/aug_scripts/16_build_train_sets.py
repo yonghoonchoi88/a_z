@@ -38,7 +38,7 @@ OUT_ROOT = AUG_V2 / "train_sets"
 SUMMARY = AUG_V2 / "reports" / "train_sets_summary.csv"
 
 NAMES = {0: "leaf_paper", 1: "plastic_stone_metal", 2: "branch", 3: "insect",
-         4: "rubber_glove_unused", 5: "disease_browning", 6: "green_onion_pepper"}   # configs/dataset.yaml 과 같음
+        4: "rubber_glove_unused", 5: "disease_browning", 6: "green_onion_pepper"}   # configs/dataset.yaml 과 같음
 
 
 # ---------- 2. 도구 ----------
@@ -119,7 +119,7 @@ real_names = {img.name for img, _ in real}
 
 # (1) 파일 있음
 for title, items in [("train_real", real), ("train_600", t600), ("aug", aug), ("val", val),
-                     ("final_test", final_test), ("reserve", reserve)]:
+                    ("final_test", final_test), ("reserve", reserve)]:
     miss = [str(p) for img, lbl in items for p in (img, lbl) if not p.exists()]
     if miss:
         problems.append(f"[없는 파일] {title} {len(miss)}개 · 예: {miss[:3]}")
@@ -167,7 +167,7 @@ for plan, items in plans.items():
         rows.append({"plan": plan, "split": split, "images": len(its), "boxes": sum(c.values()),
                      **{NAMES[k]: c.get(k, 0) for k in NAMES}})
         print(f"  {plan} {split:<5} 사진 {len(its):>4} · 박스 {sum(c.values()):>5} · "
-              + " ".join(f"{k}:{c.get(k, 0)}" for k in NAMES))
+            + " ".join(f"{k}:{c.get(k, 0)}" for k in NAMES))
 if args.check_only:
     print("--check-only: 복사하지 않음")
     sys.exit(0)
