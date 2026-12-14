@@ -2,6 +2,7 @@
 # 3단계: 갈변 HSV 분리 증강 "본 생성" 37장 (H 13 · S 12 · V 12)
 # ------------------------------------------------------------------
 # - 범위는 [20]에서 확정: H ±2~4 (OpenCV 기준) · S, V ×0.80~0.90 또는 ×1.10~1.20
+#   ※ 탈락 8장을 다시 만든 04_hsv_regen.py 에서 최종 범위를 좁힘 (H + 방향 +2 까지 · V 밝게 ×1.05~1.10) → 처음부터 다시 만들 때는 03 → 04 순서
 # - 바꾸는 곳: 갈변 박스 안의 "갈변 얼룩" 픽셀만 (2단계 v2 와 같은 방법, [18][19])
 # - 재료: 실제 학습 80장 안의 갈변 사진 17장만 (Final Test · 보존분은 절대 안 씀)
 #   · 한 그룹 안에서는 같은 원본을 두 번 쓰지 않는다 → 원본 한 장은 최대 3번(H · S · V 각 1번)
@@ -15,6 +16,7 @@
 
 import random
 import shutil
+import sys
 from datetime import date
 from pathlib import Path
 import cv2
@@ -177,6 +179,9 @@ while any(by_group.values()):
 assert len(order) >= max(COUNTS.values()), "재료가 부족해요: 한 그룹 안에서 원본이 겹치게 돼요"
 
 # ---------- 4. 생성 ----------
+# 이 스크립트는 기록표를 새로 쓴다 (덮어씀). 이미 결과가 있으면 뒤 단계(04 · 06 ~ 15)의 기록이 지워지므로 멈춘다.
+if list(OUT_IMG.glob("aug_browning_[HSV]_*.jpg")) or MANIFEST.exists():
+    sys.exit("이미 갈변 HSV 결과나 기록표가 있어요. 기록표를 덮어쓰지 않도록 멈췄어요. (처음부터 다시 만들 때만 aug_v2/aug · 기록표를 따로 옮긴 뒤 실행)")
 OUT_IMG.mkdir(parents=True, exist_ok=True)
 OUT_LBL.mkdir(parents=True, exist_ok=True)
 PREVIEW.mkdir(parents=True, exist_ok=True)

@@ -6,7 +6,7 @@
 # - CSV(목록표)에 적힌 파일 이름만 골라 aug_v2/ 아래로 "복사"한다.
 # - 복사 후 세 가지를 검증하고, 결과를 reports/step1_copy_check.csv 로 남긴다.
 #   (1) 장수: 80장 · 70장 · 600장이 사진·라벨 모두 맞는지
-#   (2) 겹침: 네 묶음(보존분 포함)끼리 같은 사진이 없는지 (Final Test 가 학습에 섞이면 시험 부정)
+#   (2) 겹침: 네 묶음(보존분 포함)과 Val 74장끼리 같은 사진이 없는지 (Final Test · Val 이 학습에 섞이면 시험 부정)
 #   (3) 박스 수: 라벨 파일 속 클래스별 박스 수가 CSV에 적힌 숫자와 같은지 (80 · 70만, 600은 CSV에 박스 수가 없음)
 # - Train 600 은 강사님 지시에 따른 비교 실험용이다 (A: 600 미사용 / B: 600 사용, 학습은 따로 2번).
 # 실행: ~/exe_01/.venv/bin/python /mnt/c/Users/user1/Documents/kimchi_data/aug_v2/scripts/01_copy_split.py
@@ -96,11 +96,15 @@ for folder, df in jobs:
     names_by_split[folder] = set(df["file_name"])
 
 # ---------- 4. (2) 겹침 검사 ----------
-# 보존분은 이름 목록만 읽어서 검사에 넣는다 (사진은 복사하지 않음)
+# 보존분 · Val 은 이름 목록만 읽어서 검사에 넣는다 (사진은 복사하지 않음)
+names_by_split["val"] = set(v1.loc[v1["role"] == "val", "file_name"])          # 예전 분할표의 Val 74장
+print(f"\n[val] 학습 중 검증 {len(names_by_split['val'])}장 (복사 안 함 · 학습 폴더 만들 때 씀)")
+report.append({"split": "val", "check": "images", "expected": 74, "actual": len(names_by_split["val"])})
 names_by_split["bridge_reserve"] = set(pd.read_csv(RESERVE_CSV, encoding="utf-8-sig")["file_name"])
 print(f"\n[bridge_reserve] 보존분 {len(names_by_split['bridge_reserve'])}장 (복사 안 함)")
 pairs = [("train_real", "final_test"), ("train_600", "final_test"), ("train_600", "train_real"),
-         ("bridge_reserve", "train_real"), ("bridge_reserve", "final_test"), ("bridge_reserve", "train_600")]
+         ("bridge_reserve", "train_real"), ("bridge_reserve", "final_test"), ("bridge_reserve", "train_600"),
+         ("val", "train_real"), ("val", "final_test"), ("val", "train_600"), ("val", "bridge_reserve")]
 for a, b in pairs:
     overlap = names_by_split[a] & names_by_split[b]     # & = 두 묶음에 모두 있는 이름
     print(f"[겹침] {a} ∩ {b} = {len(overlap)}장")
