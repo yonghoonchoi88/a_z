@@ -64,17 +64,29 @@ def checks(cfg: dict, mode: str) -> list[tuple[str, bool, str]]:
 
 
 def build_model(cfg: dict):
-    """P2 모델을 만들고 exp001 가중치를 옮긴다. (모델, 옮긴 수, 전체 수)"""
+    """P2 모델을 만들고 exp001 가중치를 옮긴다. (모델, 옮긴 수, 전체 수)
+
+    - Ultralytics 의 model.load() 로 옮겨야 한다. load() 가 체크포인트(ckpt)를 기억해 두어야
+      model.train() 이 "옮긴 가중치" 에서 학습을 시작한다.
+    - state_dict 를 직접 넣으면 ckpt 가 비어 있어서, train() 이 설정 파일로 모델을 새로 만들고
+      가중치를 모두 버린다 (무작위로 시작 · 2026-12-14 bundle01_A 첫 학습 mAP50 0.004 의 원인).
+    """
     import torch
     from ultralytics import YOLO
 
+    if cfg["model_cfg"] == cfg["base_weights"]:
+        # 구조가 시작 가중치와 같을 때 (예: exp001 그대로 이어 학습) → .pt 를 바로 열면 전부 옮겨짐
+        model = YOLO(str(PROJECT_ROOT / cfg["base_weights"]))
+        n = len(model.model.state_dict())
+        return model, n, n
     model = YOLO(str(PROJECT_ROOT / cfg["model_cfg"]))
-    ckpt = torch.load(PROJECT_ROOT / cfg["base_weights"], map_location="cpu", weights_only=False)
-    src = (ckpt.get("ema") or ckpt["model"]).float().state_dict()
-    dst = model.model.state_dict()
-    same = {k: v for k, v in src.items() if k in dst and v.shape == dst[k].shape}
-    model.model.load_state_dict(same, strict=False)
-    return model, len(same), len(dst)
+    before = {k: v.clone() for k, v in model.model.state_dict().items()}
+    model.load(str(PROJECT_ROOT / cfg["base_weights"]))
+    if not model.ckpt:
+        sys.exit("[중단] 가중치를 옮겼지만 ckpt 가 비어 있어요 → train() 이 무작위로 시작해요")
+    after = model.model.state_dict()
+    changed = sum(1 for k, v in after.items() if v.dtype.is_floating_point and not torch.equal(v, before[k]))
+    return model, changed, len(after)
 
 
 def write_md(cfg: dict, rows: list, run: dict | None, transferred: str):
@@ -113,7 +125,7 @@ def main():
         sys.exit("검사 실패 → 멈춤")
 
     model, n_same, n_all = build_model(cfg)
-    transferred = f"{n_same} / {n_all} (0 ~ 16 층은 모두 옮겨져야 함)"
+    transferred = f"{n_same} / {n_all} (값이 바뀐 가중치 수 · 0 ~ 16 층은 모두 옮겨져야 함 · 학습 로그의 Transferred 줄과 같이 확인)"
     print(f"  가중치 옮김: {transferred}")
     if mode == "dry":
         write_md(cfg, rows, None, transferred)

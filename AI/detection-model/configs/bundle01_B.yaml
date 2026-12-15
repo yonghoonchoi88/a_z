@@ -1,31 +1,32 @@
 # 묶음 실험 bundle01 · B안 — 19_train_bundle.py 가 읽음
 # confirmed: false 인 동안은 --dry-run · --smoke 만 됨 (값을 팀에서 확정한 뒤 true)
 name: bundle01_B
-confirmed: false
+confirmed: true                                  # 2026-12-14 값 확정
 base_weights: models/improved/exp001_best.pt      # exp001 에서 이어 학습
-model_cfg: configs/yolo11n-p2.yaml               # P2 추가 (0 ~ 16 층은 exp001 그대로 옮김)
+model_cfg: models/improved/exp001_best.pt       # exp001 과 같은 구조 (yolo11n) · 가중치 전부 이어짐
 data: /mnt/c/Users/user1/Documents/kimchi_data/aug_v2/train_sets/B/data.yaml   # 16_build_train_sets.py 결과 (Final Test 없음)
 
 changes:                                         # exp001 대비 바꾼 것 (기록용 · 묶음 효과로만 해석)
   - "데이터: B안 (16_build_train_sets.py · 증강 PASS)"
-  - "모델: yolo11n → yolo11n + P2"
+  - "모델: 그대로 yolo11n (P2 는 검출 층 번호가 바뀌어 이어 학습이 안 됨 → 처음부터 학습하는 다음 묶음으로 · 2026-12-14)"
   - "출발: yolo11n.pt (COCO) → exp001_best.pt 이어 학습"
   - "학습률: 0.000909 → 0.0001 · epoch 50 → 30"
-  - "batch: 16 → 8 (P2 메모리 · smoke 15.3GB)"
-  - "색 증강: hsv_h 0.015 → 0 (색조 고정 · 갈변 단서 보호) · hsv_s · hsv_v 조정"
+  - "색 증강: hsv_h 0.015 → 0 · hsv_s 0.7 → 0.2 · hsv_v 0.4 → 0.3 (갈변 색 · 채도 단서 보호)"
+  - "예열: warmup_epochs 3 → 1 · warmup_bias_lr 0.1 → 0.0001 (이어 학습)"
 
 train:                                           # Ultralytics model.train() 에 그대로 넘김
   epochs: 30
   patience: 30
   imgsz: 1280
-  batch: 8               # 16 → 8: P2 로 GPU 15.3GB (smoke 2026-12-14) · 12GB 안으로
+  batch: 16              # exp001 과 같음 (P2 를 빼서 8 로 줄일 이유가 없어짐 · exp001 10.1GB)
   workers: 2
   optimizer: AdamW
   lr0: 0.0001
-  warmup_epochs: 1       # 이어 학습이라 짧게 (기본 3 · 시작 때 큰 학습률로 흔들리는 것 줄이기) · 결정 필요
+  warmup_epochs: 1       # 이어 학습이라 짧게 (기본 3)
+  warmup_bias_lr: 0.0001 # 기본 0.1 은 lr0 의 1000배 · 이어 학습 초반에 exp001 가중치가 흔들림 · lr0 와 같게
   seed: 42
   deterministic: true
   amp: true
   hsv_h: 0.0             # 색조 고정
-  hsv_s: 0.3             # 채도 (기본 0.7 → 약하게) · 결정 필요
-  hsv_v: 0.4             # 밝기 (기본 그대로 · 조명 변화 대비) · 결정 필요
+  hsv_s: 0.2             # 채도 ×0.8~1.2 (기본 0.7 = ×0.3~1.7) · 오프라인 S 증강 범위와 같게 · 채도 차이가 의미 있는 단서
+  hsv_v: 0.3             # 밝기 ×0.7~1.3 (기본 0.4) · 조명 대비는 남기되 밝게 하면 갈변이 정상처럼 보여서 줄임

@@ -1,0 +1,33 @@
+# 묶음 실험 bundle02 · B안 — 19_train_bundle.py 가 읽음
+# bundle01 과 학습 값은 같고, 데이터만 "1280 창(타일)" 으로 바꿈 (갈변을 줄이지 않고 원래 크기로 보게)
+name: bundle02_B
+confirmed: true
+base_weights: models/improved/exp001_best.pt      # exp001 에서 이어 학습 (구조 그대로 · 가중치 전부 옮김)
+model_cfg: models/improved/exp001_best.pt
+data: /mnt/c/Users/user1/Documents/kimchi_data/aug_v2/tile_sets/B_data.yaml   # 22_build_tile_sets.py 결과 (Final Test 없음)
+
+changes:                                         # exp001 대비 바꾼 것 (기록용 · 묶음 효과로만 해석)
+  - "데이터: B안 → 1280 창(타일)으로 자름 (22_build_tile_sets.py · configs/roi.yaml) · 빈 창 전부 · 김치 없는 사진은 이물 있는 창만"
+  - "보는 크기: 전체 사진을 1280 으로 줄여 봄 → 원본 1280 창을 줄이지 않고 봄 (갈변 약 20px → 약 80px)"
+  - "Val: 74장 → 김치 창 (학습 중 점수용) · 최종 비교는 20번 --roi-models 로 원본 74장 기준"
+  - "출발: yolo11n.pt (COCO) → exp001_best.pt 이어 학습"
+  - "학습률: 0.000909 → 0.0001 · epoch 50 → 30"
+  - "색 증강: hsv_h 0.015 → 0 · hsv_s 0.7 → 0.2 · hsv_v 0.4 → 0.3"
+  - "예열: warmup 3 → 1 epoch · warmup_bias_lr 0.1 → 0.0001"
+
+train:                                           # Ultralytics model.train() 에 그대로 넘김 (bundle01 과 같음)
+  epochs: 30
+  patience: 30
+  imgsz: 1280
+  batch: 16
+  workers: 2
+  optimizer: AdamW
+  lr0: 0.0001
+  warmup_epochs: 1
+  warmup_bias_lr: 0.0001
+  seed: 42
+  deterministic: true
+  amp: true
+  hsv_h: 0.0
+  hsv_s: 0.2
+  hsv_v: 0.3
