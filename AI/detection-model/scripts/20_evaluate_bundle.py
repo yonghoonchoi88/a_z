@@ -76,35 +76,6 @@ def count(gt, pred, stats, thr=0.5):
         stats[c]["fp"] += len(p) - tp
 
 
-def merge_boxes(pred, iou_thr=0.5, ios_thr=0.7):
-    """창끼리 겹친 곳의 중복 박스 합치기: 같은 클래스에서 점수 높은 것부터 남기고,
-    IoU ≥ 0.5 이거나 작은 박스의 70% 이상이 겹치면(창 경계에서 잘린 조각) 버림.
-    점수 높은 박스는 낮은 박스에 지워지지 않으므로, conf 0.001 로 합친 뒤 0.25 로 거른 결과 = 0.25 로 합친 결과."""
-    import numpy as np
-    keep = []
-    for c in sorted({k for k, _, _ in pred}):
-        items = sorted([(s, b) for k, s, b in pred if k == c], key=lambda x: -x[0])
-        sc = np.array([s for s, _ in items])
-        bx = np.array([b for _, b in items], dtype=float).reshape(-1, 4)
-        area = (bx[:, 2] - bx[:, 0]) * (bx[:, 3] - bx[:, 1])
-        alive = np.ones(len(items), bool)
-        for i in range(len(items)):
-            if not alive[i]:
-                continue
-            keep.append((c, float(sc[i]), tuple(bx[i])))
-            r = np.where(alive)[0]
-            r = r[r > i]
-            if not len(r):
-                break
-            iw = np.clip(np.minimum(bx[r, 2], bx[i, 2]) - np.maximum(bx[r, 0], bx[i, 0]), 0, None)
-            ih = np.clip(np.minimum(bx[r, 3], bx[i, 3]) - np.maximum(bx[r, 1], bx[i, 1]), 0, None)
-            inter = iw * ih
-            iou_v = inter / np.maximum(area[r] + area[i] - inter, 1e-9)
-            ios_v = inter / np.maximum(np.minimum(area[r], area[i]), 1e-9)
-            alive[r[(iou_v >= iou_thr) | (ios_v >= ios_thr)]] = False
-    return keep
-
-
 MAP_CONF = 0.001          # mAP 계산용 (Ultralytics val 과 같음)
 IOU_THRS = [0.5 + 0.05 * i for i in range(10)]
 
@@ -163,15 +134,10 @@ def compute_map(all_pred, gts):
 
 
 def roi_predict(model, img_path, tiles, args, conf=None):
-    """김치 창마다 원래 크기로 추론 → 원래 사진 좌표로 옮겨 합치기."""
+    """김치 창마다 원래 크기로 추론 → 원래 사진 좌표로 옮겨 합치기 (roi_mask.predict_tiles · ai-server 와 같은 함수)."""
     import cv2
-    img = cv2.imread(str(img_path))
-    crops = [img[t[1]:t[3], t[0]:t[2]] for t in tiles]
-    pred = []
-    for t, r in zip(tiles, model.predict(crops, imgsz=args.imgsz, conf=conf or args.conf, verbose=False)):
-        for c, s, b in zip(r.boxes.cls.tolist(), r.boxes.conf.tolist(), r.boxes.xyxy.tolist()):
-            pred.append((int(c), float(s), (b[0] + t[0], b[1] + t[1], b[2] + t[0], b[3] + t[1])))
-    return merge_boxes(pred)
+    from roi_mask import predict_tiles
+    return predict_tiles(model, cv2.imread(str(img_path)), tiles, imgsz=args.imgsz, conf=conf or args.conf)
 
 
 def main():
@@ -205,10 +171,10 @@ def main():
     if args.roi_models:
         import cv2
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        from roi_mask import load_cfg, make_mask, make_tiles
+        from roi_mask import load_cfg, kimchi_tiles
         roi_cfg = load_cfg()
         for p in imgs:                                   # 김치 창은 모델과 상관없으니 한 번만
-            roi_tiles[p] = [t for t in make_tiles(make_mask(cv2.imread(str(p)), roi_cfg), roi_cfg) if t[5]]
+            roi_tiles[p] = kimchi_tiles(cv2.imread(str(p)), roi_cfg)
     for spec, is_roi in jobs:
         name, path = spec.split("=", 1)
         wpath = PROJECT_ROOT / path

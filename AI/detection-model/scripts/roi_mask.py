@@ -6,6 +6,10 @@
     out = apply_roi(img_bgr, keep, cfg)   # 배경을 fill 색으로 칠한 사진 (크기 · 라벨 좌표 그대로)
     tiles = make_tiles(keep, cfg)         # 1280 창 나누기 + 김치 창 고르기 (bundle02)
     labels = boxes_in_tile(gt, tile, cfg) # 정답 박스 → 창 좌표 라벨
+
+    # 창 추론 (20번 평가 · ai-server 가 같이 씀 → 결과가 같음)
+    tiles = kimchi_tiles(img_bgr, cfg)                         # 김치 창 (하나도 없으면 전체 창)
+    pred = predict_tiles(model, img_bgr, tiles, imgsz=1280, conf=0.25)   # [(클래스, 점수, (x1,y1,x2,y2))]
 """
 from pathlib import Path
 
@@ -103,3 +107,51 @@ def boxes_in_tile(boxes, tile, cfg):
         if r >= cfg["box_keep_ratio"]:
             out.append((c, (ix1 - tx1, iy1 - ty1, ix2 - tx1, iy2 - ty1), r))
     return out
+
+
+# ---------- 창 추론 (20번 평가 · ai-server 공통) ----------
+def kimchi_tiles(img: np.ndarray, cfg: dict):
+    """추론에 쓸 창: 김치 비율 기준을 넘는 창. 하나도 없으면(김치가 안 보이는 사진) 모든 창을 써서
+    이물이 있는데도 검사를 건너뛰는 일이 없게 한다."""
+    tiles = make_tiles(make_mask(img, cfg), cfg)
+    kept = [t for t in tiles if t[5]]
+    return kept or tiles
+
+
+def merge_boxes(pred, iou_thr=0.5, ios_thr=0.7):
+    """창끼리 겹친 곳의 중복 박스 합치기: 같은 클래스에서 점수 높은 것부터 남기고,
+    IoU ≥ 0.5 이거나 작은 박스의 70% 이상이 겹치면(창 경계에서 잘린 조각) 버림.
+    점수 높은 박스는 낮은 박스에 지워지지 않으므로, conf 0.001 로 합친 뒤 0.25 로 거른 결과 = 0.25 로 합친 결과."""
+    keep = []
+    for c in sorted({k for k, _, _ in pred}):
+        items = sorted([(s, b) for k, s, b in pred if k == c], key=lambda x: -x[0])
+        sc = np.array([s for s, _ in items])
+        bx = np.array([b for _, b in items], dtype=float).reshape(-1, 4)
+        area = (bx[:, 2] - bx[:, 0]) * (bx[:, 3] - bx[:, 1])
+        alive = np.ones(len(items), bool)
+        for i in range(len(items)):
+            if not alive[i]:
+                continue
+            keep.append((c, float(sc[i]), tuple(float(v) for v in bx[i])))
+            r = np.where(alive)[0]
+            r = r[r > i]
+            if not len(r):
+                break
+            iw = np.clip(np.minimum(bx[r, 2], bx[i, 2]) - np.maximum(bx[r, 0], bx[i, 0]), 0, None)
+            ih = np.clip(np.minimum(bx[r, 3], bx[i, 3]) - np.maximum(bx[r, 1], bx[i, 1]), 0, None)
+            inter = iw * ih
+            iou_v = inter / np.maximum(area[r] + area[i] - inter, 1e-9)
+            ios_v = inter / np.maximum(np.minimum(area[r], area[i]), 1e-9)
+            alive[r[(iou_v >= iou_thr) | (ios_v >= ios_thr)]] = False
+    return keep
+
+
+def predict_tiles(model, img: np.ndarray, tiles, imgsz: int = 1280, conf: float = 0.25, iou: float = 0.7):
+    """창마다 원래 크기로 추론 → 원래 사진 좌표로 옮김 → 겹친 박스 합치기.
+    반환: [(클래스, 점수, (x1, y1, x2, y2))] (원본 사진 픽셀)."""
+    crops = [img[t[1]:t[3], t[0]:t[2]] for t in tiles]
+    pred = []
+    for t, r in zip(tiles, model.predict(crops, imgsz=imgsz, conf=conf, iou=iou, verbose=False)):
+        for c, s, b in zip(r.boxes.cls.tolist(), r.boxes.conf.tolist(), r.boxes.xyxy.tolist()):
+            pred.append((int(c), float(s), (b[0] + t[0], b[1] + t[1], b[2] + t[0], b[3] + t[1])))
+    return merge_boxes(pred)

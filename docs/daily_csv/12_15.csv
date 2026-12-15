@@ -4,3 +4,4 @@
 2026-12-15,최용훈,Docs,결과 보고 PDF v2,학습 결과 보고 · 학습 방법 개념 정리에 mAP50 · mAP50-95 · 클래스별 AP50 추가 (데이터 증강 결과 보고는 내용 같음),완료,Git 밖
 2026-12-15,최용훈,Done,팀 모델 결정 · 공유,B안 창 학습 모델로 진행 / 코드 (20 · roi_mask.py · roi.yaml) 는 Git · 모델 bundle02_B_best.pt + roi.yaml 은 팀 보안 채널,완료,7fabaf2
 2026-12-15,최용훈,Docs,작업 기록 · 규약 보완,12-14 작업 기록 / 07 11장 모델 개선 실험 규칙 (데이터 위치 · 나누기 · 증강 · 비교 평가 · 이어 학습 · 창 학습 · 공유),완료,07 11장
+2026-12-15,최용훈,Done,ai-server 추론 방식 스위치,INFER_MODE=full (기본 · exp001) / roi (bundle02 B · 김치 창 추론 후 합치기) · 창 함수를 roi_mask.py 로 옮겨 20번 평가와 ai-server 가 같은 함수 · roi.yaml 사용 · 김치가 안 보이면 모든 창 검사 / Swagger 확인: kimchi-yolo11-bundle02b · 창 15개 · 352.6ms (첫 요청 655ms) · 원본 좌표 박스 · 응답 형식 같음 / DRF 연결은 Final Test 뒤 (AI_MODEL_KEY · DB 모델 키),완료,07 8-2
