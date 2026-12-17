@@ -313,3 +313,5 @@ erDiagram
 | Bronze AI 응답 | 원본 테이블에 FastAPI 응답 JSON 그대로 저장 | 판정 규칙이 바뀌었을 때 AI 를 다시 부르지 않고 결과를 다시 만들 수 있음 | 02 ERD · models · 03 · 7_데이터매핑 |
 | 판정값 | `UNKNOWN` 추가 여부 | 일반적인 판정 체계는 OK / NG / UNKNOWN. 이물 검출은 "판정 불가" 상황이 있는지 팀 확인 필요 | 01 기능정의서 4장 · models (CHECK) · 03 · 4_KPI |
 | 모델 버전 | AI 모델에 `version` 컬럼 추가 | 같은 모델의 재학습 버전을 구분해야 할 때 | 02 ERD · models |
+
+
